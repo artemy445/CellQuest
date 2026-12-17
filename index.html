@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CellQuest BIO-205</title>
-<meta name="claude:search" content="A calm pixel-art study game set in a vast research hall at night, seen wide-angle, lit by soft neon tubes, glowing bioreactors, a DNA hologram, a jellyfish aquarium, monitors and server racks, with soft digital night music and lab ambience. A small lab robot wanders the floor, hops when answers are right and sparks when they are wrong. Players do a daily challenge of concept cards and eight timed questions where each answer can be used only once, plus an arcade of popular-or-niche rounds, ordering duels, true-or-false blitzes, quizzes and mock exams.">
+<meta name="claude:search" content="A calm pixel-art study game set in a vast research hall at night, seen wide-angle, with windows onto a sleeping campus, glowing fluid pipes, ceiling light rails and a glossy tiled floor, lit by soft neon tubes, glowing bioreactors, a DNA hologram, a jellyfish aquarium, monitors and server racks, with soft digital night music and lab ambience. A small lab robot wanders the floor, hops when answers are right and sparks when they are wrong. Players do a daily challenge of concept cards and eight timed questions where each answer can be used only once, plus an arcade of popular-or-niche rounds, ordering duels, true-or-false blitzes, quizzes and mock exams.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -44,8 +44,8 @@ main{max-width:820px;margin:0 auto;padding:0 16px 60px}
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="wrap">
 <header class="top">
-  <button class="logo" id="home" aria-label="Accueil">CellQuest</button>
-  <div class="pills"><span id="pills"></span><button class="snd" id="snd" aria-label="Réglages du son" aria-expanded="false"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button><div id="sndp" class="panel" hidden></div></div>
+  <button class="logo" id="home" aria-label="Home">CellQuest</button>
+  <div class="pills"><span id="pills"></span><button class="snd" id="snd" aria-label="Sound settings" aria-expanded="false"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button><div id="sndp" class="panel" hidden></div></div>
 </header>
 <style>
 .hero{margin-top:min(22vh,190px)}
@@ -80,7 +80,7 @@ main{max-width:820px;margin:0 auto;padding:0 16px 60px}
 .chip{background:#0a1024;color:var(--mute);border:2px solid var(--edge);padding:4px 10px;min-height:36px;font-size:14px}
 .chip.on{background:var(--gold);color:#2b2300;border-color:#fff3b0}
 </style>
-<main id="view"><div class="panel hero"><p class="px" style="font-size:22px">Allumage du labo…</p><p class="mute" id="ld">Chargement des 137 notions et ~600 questions.</p></div></main>
+<main id="view"><div class="panel hero"><p class="px" style="font-size:22px">Powering up the lab…</p><p class="mute" id="ld">Loading 137 notes and ~600 questions.</p></div></main>
 </div>
 
 <style>
@@ -190,7 +190,7 @@ textarea{border-radius:6px}
 <script>
 {
 const START=new Date(2026,11,17),EXAM=new Date(2027,0,22),NDAYS=36,LEARN=32,QTIME=30;
-const LEVELS=['Nucléotide','Codon','Gène','Opéron','Nucléosome','Chromatine','Chromosome','Ribosome','Spliceosome','Génome','Protéome','Cellule souche','Prix Nobel'];
+const LEVELS=['Nucleotide','Codon','Gene','Operon','Nucleosome','Chromatin','Chromosome','Ribosome','Spliceosome','Genome','Proteome','Stem cell','Nobel Prize'];
 const KEY='cellquest-bio205-v1';
 let D=null,S=null,DBREF=null,pushT=null,pushing=false,TICK=null;
 const $=s=>document.querySelector(s);
@@ -205,9 +205,9 @@ const midnight=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
 const dayNum=()=>Math.round((midnight()-START)/864e5)+1;
 const daysLeft=()=>Math.round((EXAM-midnight())/864e5);
 const dateOf=n=>{const d=new Date(START);d.setDate(d.getDate()+n-1);return d};
-const fmt=d=>d.toLocaleDateString('fr-CH',{day:'numeric',month:'short'});
+const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const L=id=>D.lectures.find(l=>l.id===id);
-const lname=id=>id===13?'Paper 1':id===14?'Paper 2':'Cours '+id;
+const lname=id=>id===13?'Paper 1':id===14?'Paper 2':'Lecture '+id;
 const stopTick=()=>{clearInterval(TICK);TICK=null};
 
 /* ===== wide-angle night research hall, soft neon, with a small lab robot ===== */
@@ -216,7 +216,7 @@ const SC=(()=>{const cv=$('#scene'),cx=cv.getContext('2d');const bg=document.cre
  let W=320,H=240,f,VX,VY,t=0,raf=0,lvl=.2,tl=.2,mood=0,moodT=0,jump=0,shake=0;
  const CAM=1.7,HW=4.4,HT=3.8,ZB=15;
  const R={x:0,tx:0,z:6,dir:1,step:0,pause:0,moving:false,sx:0,sy:0};
- let sparks=[],dust=[],bubs=[],stars=[],monitors=[],reactors=[],plants=[],tubes=[],racks=[],jelly=[],tank=null,hood=null,cent=[],holo=null;
+ let rails=[],pipes=[],sparks=[],dust=[],bubs=[],stars=[],monitors=[],reactors=[],plants=[],tubes=[],racks=[],jelly=[],tank=null,hood=null,cent=[],holo=null;
  const P=(x,y,z)=>[VX+x*f/z,VY+(CAM-y)*f/z];
  function poly(c,pts,col){c.fillStyle=col;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill()}
  function line(c,a,b,col,w=1){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
@@ -234,10 +234,28 @@ const SC=(()=>{const cv=$('#scene'),cx=cv.getContext('2d');const bg=document.cre
   // distant city glow on the horizon of back windows
   for(let i=0;i<40;i++){const x=-4+i*.2,h=.1+((i*37)%7)*.06;const [a,b]=P(x,1.1+h,ZB),[d,e]=P(x+.17,1.1,ZB);c.fillStyle='#121842';c.fillRect(a,b,Math.max(1,d-a),e-b);if(i%3===0){c.fillStyle='#3a3f7a';c.fillRect(a+1,b+1,1,1)}}
   {const [mx,my]=P(2.9,3.0,ZB);c.fillStyle='#e3ebff';c.fillRect(mx|0,my|0,3,3);c.fillStyle='#0b1030';c.fillRect((mx|0)+1,my|0,2,2)}
-  // side windows
-  for(const s of [-1,1])for(const [za,zb] of [[2,3],[4.2,5.6],[7,8.6],[10,11.8]])poly(c,[P(s*HW,3.1,za),P(s*HW,3.1,zb),P(s*HW,1.3,zb),P(s*HW,1.3,za)],'#0f173e');
+  // glossy checker floor
+  {const xs=[];for(let x=-HW;x<=HW+.01;x+=.8)xs.push(x);const zs=[.6,.8,1,1.25,1.55,1.9,2.3,2.8,3.4,4.1,5,6,7.2,8.6,10.2,12.2,15];for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){const z0=zs[j],z1=Math.min(ZB,zs[j+1]);poly(c,[P(xs[i],0,z0),P(xs[i+1],0,z0),P(xs[i+1],0,z1),P(xs[i],0,z1)],(i+j)%2?'#0a0f25':'#0d132e')}}
+  // side windows: sleeping campus outside
+  for(const s of [-1,1])for(const [za,zb] of [[1.6,3.2],[4,6],[7.2,9.6],[10.6,13.4]]){const q=[P(s*HW,3.4,za),P(s*HW,3.4,zb),P(s*HW,1.0,zb),P(s*HW,1.0,za)];c.save();c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.clip();
+   const top=Math.min(q[0][1],q[1][1]),bot=Math.max(q[2][1],q[3][1]),l=Math.min(q[0][0],q[1][0]),r=Math.max(q[0][0],q[1][0]);const g=c.createLinearGradient(0,top,0,bot);g.addColorStop(0,'#050821');g.addColorStop(.7,'#141a4a');g.addColorStop(1,'#232158');c.fillStyle=g;c.fillRect(l,top,r-l,bot-top);
+   for(let k=0;k<(r-l)*(bot-top)/90;k++){c.fillStyle=Math.random()<.2?'#ffe9a8':'#c9d6ff';c.fillRect(l+Math.random()*(r-l),top+Math.random()*(bot-top)*.55,1,1)}
+   const L=u=>[q[3][0]+(q[2][0]-q[3][0])*u,q[3][1]+(q[2][1]-q[3][1])*u,(q[3][1]-q[0][1])+((q[2][1]-q[1][1])-(q[3][1]-q[0][1]))*u];
+   for(let u=0;u<1;u+=.02){const [x,y,h]=L(u);c.fillStyle='#0b0f2c';c.fillRect(x,y-h*(.12+.05*Math.sin(u*9+za)),3,h)}
+   let u=.03;while(u<.97){const bw=.1+Math.random()*.16,bh=.22+Math.random()*.32;const [x0,y0,h0]=L(u),[x1,y1]=L(Math.min(.99,u+bw));const hh=h0*bh;c.fillStyle='#0e1336';c.fillRect(x0,Math.min(y0,y1)-hh,Math.max(1,x1-x0),hh+2);
+    for(let wy=2;wy<hh-2;wy+=3)for(let wx=1;wx<Math.abs(x1-x0)-1;wx+=3)if(Math.random()<.22){c.fillStyle=Math.random()<.7?'#ffd99a':'#9fd8ff';c.fillRect(x0+wx*(x1>x0?1:-1),Math.min(y0,y1)-hh+wy,1,1)}
+    if(Math.random()<.5){const [tx,ty,th]=L(Math.min(.99,u+bw+.02));c.fillStyle='#0a1a24';c.beginPath();c.arc(tx,ty-th*.1,Math.max(2,th*.08),0,7);c.fill()}
+    u+=bw+.04+Math.random()*.06}
+   for(let k=1;k<4;k++){const [x,y,h]=L(k/4);c.fillStyle='#2a2f55';c.fillRect(x,y-h*.14,1,h*.14);const gg=c.createRadialGradient(x,y-h*.14,0,x,y-h*.14,h*.12);gg.addColorStop(0,'rgba(255,214,150,.55)');gg.addColorStop(1,'rgba(255,214,150,0)');c.fillStyle=gg;c.fillRect(x-h*.12,y-h*.26,h*.24,h*.24)}
+   c.restore();c.strokeStyle='#18214e';c.lineWidth=1;c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();const mz=(za+zb)/2;line(c,P(s*HW,3.4,mz),P(s*HW,1,mz),'#18214e')}
+  // ceiling light rails (housings) + pipes (bases)
+  rails=[];for(const x of [-3.2,-1.2,1.2,3.2]){line(c,P(x,HT,.8),P(x,HT,ZB),'#151c44',1);rails.push(x)}
+  pipes=[];const pipe=(pts,col)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const zm=(a[2]+b[2])/2;line(c,P(...a),P(...b),'#1a2250',Math.max(1,f/zm*.07))}pipes.push({pts,col})};
+  pipe([[-3.9,3.05,14.6],[-.2,3.05,14.6]],'cy');pipe([[.2,3.05,14.6],[3.9,3.05,14.6]],'pk');
+  pipe([[-4.25,3.25,14.6],[-4.25,3.25,1]],'cy');pipe([[4.25,3.25,14.6],[4.25,3.25,1]],'pk');
+  for(const [x,col] of [[-3.5,'cy'],[-2.9,'lm'],[2.9,'li'],[3.5,'pk']])pipe([[x,3.05,14.4],[x,2.6,14.3]],col);
   // floor & ceiling grid
-  c.globalAlpha=.5;for(let x=-HW;x<=HW+.01;x+=.8){line(c,P(x,0,zn),P(x,0,ZB),'#131a3b');line(c,P(x,HT,zn),P(x,HT,ZB),'#0d1330')}
+  c.globalAlpha=.35;for(let x=-HW;x<=HW+.01;x+=.8){line(c,P(x,0,zn),P(x,0,ZB),'#1a2350');line(c,P(x,HT,zn),P(x,HT,ZB),'#0d1330')}
   for(const z of [1,1.4,2,2.8,3.8,5,6.5,8.2,10.2,12.5]){line(c,P(-HW,0,z),P(HW,0,z),'#131a3b');line(c,P(-HW,HT,z),P(HW,HT,z),'#0d1330')}c.globalAlpha=1;
   // server racks on left wall (blinking LEDs)
   racks=[];for(const z0 of [5,5.8,6.6]){const z1=z0+.6;poly(c,[P(-HW,2.3,z0),P(-HW,2.3,z1),P(-HW,0,z1),P(-HW,0,z0)],'#151b40');for(let k=0;k<7;k++){const [lx,ly]=P(-HW,.3+k*.28,z0+.3);racks.push({x:lx,y:ly,ph:Math.random()*20,col:pick(['cy','lm','bl'])})}}
@@ -277,17 +295,19 @@ const SC=(()=>{const cv=$('#scene'),cx=cv.getContext('2d');const bg=document.cre
   cx.imageSmoothingEnabled=false;cx.drawImage(bg,0,0);
   for(const s of stars){const [a,b]=P(-4+s.x*8,1.6+s.y*1.8,ZB);if(Math.sin(t/90+s.p)>-.2){cx.fillStyle=s.p>5?'#ffe9a8':'#cfe0ff';cx.fillRect(a|0,b|0,1,1)}}
   cx.globalCompositeOperation='lighter';
-  for(const tb of tubes){const a=(.5+.2*Math.sin(t/220+tb.z))*L;cx.globalAlpha=a;line(cx,tb.A,tb.B,tb.col==='cy'?'#7ff3dc':'#c7a6ff',Math.max(1,f/tb.z*.04));cx.globalAlpha=1;glow((tb.A[0]+tb.B[0])/2,tb.A[1],f/tb.z*.9,C[tb.col],.06*a);glow(tb.F[0],tb.F[1],f/tb.z*.8,C[tb.col],.045*a)}
-  for(const r of reactors){const lv=.45+.45*lvl+.04*Math.sin(t/120+r.ph),top=r.bt-(r.bt-r.tp)*lv;cx.fillStyle=C[r.col].replace('A',.5+.2*Math.sin(t/150+r.ph));cx.fillRect(r.l+1,top,Math.max(1,r.r-r.l-2),r.bt-top-1);glow((r.l+r.r)/2,(top+r.bt)/2,(r.r-r.l)*3.5,C[r.col],.12*br*(.6+lvl*.6));if(Math.random()<.04+lvl*.06)bubs.push({x:r.l+1+Math.random()*Math.max(1,r.r-r.l-2),y:r.bt-2,top,v:.12+Math.random()*.2})}
+  for(const tb of tubes){const a=(.5+.2*Math.sin(t/220+tb.z))*L;cx.globalAlpha=a;line(cx,tb.A,tb.B,tb.col==='cy'?'#7ff3dc':'#c7a6ff',Math.max(1,f/tb.z*.04));cx.globalAlpha=1;glow((tb.A[0]+tb.B[0])/2,tb.A[1],f/tb.z*.9,C[tb.col],.06*a);glow(tb.F[0],tb.F[1],f/tb.z*.8,C[tb.col],.07*a);cx.globalAlpha=.18*a;line(cx,[tb.A[0],tb.F[1]+(tb.F[1]-tb.A[1])*.02],[tb.B[0],tb.F[1]+(tb.F[1]-tb.A[1])*.02],tb.col==='cy'?'#7ff3dc':'#c7a6ff',1);cx.globalAlpha=1}
+  for(const x of rails){cx.globalAlpha=.22*L;line(cx,P(x,HT-.02,.8),P(x,HT-.02,ZB),Math.abs(x)>2?'#c7a6ff':'#7ff3dc',1);cx.globalAlpha=1;for(let k=0;k<3;k++){const z=ZB-((t*.02+k*4.7+x*3)%(ZB-1));const [a,b]=P(x,HT-.02,z);glow(a,b,f/z*.25,Math.abs(x)>2?C.li:C.cy,.35*L);cx.fillStyle='#e9fff9';cx.fillRect(a|0,b|0,1,1)}}
+  for(const pp of pipes){cx.setLineDash([2,5]);cx.lineDashOffset=-t*.35;cx.globalAlpha=.75;for(let i=0;i<pp.pts.length-1;i++){const a=pp.pts[i],b=pp.pts[i+1],zm=(a[2]+b[2])/2;line(cx,P(...a),P(...b),C[pp.col].replace('A',1),Math.max(1,f/zm*.03))}cx.globalAlpha=1;cx.setLineDash([])}
+  for(const r of reactors){const lv=.45+.45*lvl+.04*Math.sin(t/120+r.ph),top=r.bt-(r.bt-r.tp)*lv;cx.fillStyle=C[r.col].replace('A',.5+.2*Math.sin(t/150+r.ph));cx.fillRect(r.l+1,top,Math.max(1,r.r-r.l-2),r.bt-top-1);glow((r.l+r.r)/2,(top+r.bt)/2,(r.r-r.l)*3.5,C[r.col],.12*br*(.6+lvl*.6));{const hgt=r.bt-top,g2=cx.createLinearGradient(0,r.bt,0,r.bt+hgt*.7);g2.addColorStop(0,C[r.col].replace('A',.28));g2.addColorStop(1,C[r.col].replace('A',0));cx.fillStyle=g2;cx.fillRect(r.l+1,r.bt+1,Math.max(1,r.r-r.l-2),hgt*.7)}if(Math.random()<.04+lvl*.06)bubs.push({x:r.l+1+Math.random()*Math.max(1,r.r-r.l-2),y:r.bt-2,top,v:.12+Math.random()*.2})}
   bubs=bubs.filter(b=>{b.y-=b.v;if(b.y<b.top)return false;cx.fillStyle='rgba(235,255,250,.75)';cx.fillRect(b.x|0,b.y|0,1,1);return true});
   // DNA hologram
   if(holo){const z=holo.z,s=f/z,[bx0,by0]=P(0,.25,z),hgt=2.3*s,amp=.38*s;glow(bx0,by0-hgt/2,hgt*.7,C.cy,.07*L);
    for(let i=0;i<34;i++){const yy=by0-i*hgt/34,ph=i*.42+t/70,xa=bx0+Math.sin(ph)*amp,xb=bx0+Math.sin(ph+Math.PI)*amp,fa=Math.cos(ph)>0;
-    cx.fillStyle=C.cy.replace('A',fa?.85:.35);cx.fillRect(xa|0,yy|0,1,1);cx.fillStyle=C.pk.replace('A',fa?.35:.85);cx.fillRect(xb|0,yy|0,1,1);
+    cx.fillStyle=C.cy.replace('A',fa?.85:.35);cx.fillRect(xa|0,yy|0,1,1);if(i<14){const ry=by0+(by0-yy)*.8;cx.fillStyle=C.cy.replace('A',.12);cx.fillRect(xa|0,ry|0,1,1);cx.fillStyle=C.pk.replace('A',.12);cx.fillRect(xb|0,ry|0,1,1)}cx.fillStyle=C.pk.replace('A',fa?.35:.85);cx.fillRect(xb|0,yy|0,1,1);
     if(i%3===0){cx.fillStyle=C.li.replace('A',.25);const l=Math.min(xa,xb),w=Math.abs(xa-xb);cx.fillRect(l|0,yy|0,w|0,1)}}
    cx.fillStyle=C.cy.replace('A',.12);cx.beginPath();cx.moveTo(bx0-amp*1.4,by0);cx.lineTo(bx0+amp*1.4,by0);cx.lineTo(bx0+amp*.3,by0-hgt);cx.lineTo(bx0-amp*.3,by0-hgt);cx.fill()}
   // aquarium & jellyfish
-  if(tank){const tw=tank.r-tank.l,th=tank.b-tank.t;cx.fillStyle=C.bl.replace('A',.1);cx.fillRect(tank.l,tank.t,tw,th);glow(tank.l+tw/2,tank.t+th/2,tw,C.bl,.08*br);
+  if(tank){const tw=tank.r-tank.l,th=tank.b-tank.t;cx.fillStyle=C.bl.replace('A',.1);cx.fillRect(tank.l,tank.t,tw,th);glow(tank.l+tw/2,tank.t+th/2,tw,C.bl,.08*br);cx.fillStyle=C.bl.replace('A',.05);cx.fillRect(tank.l,tank.b+1,tw,th*.6);
    for(const j of jelly){const jx=tank.l+tw*(j.x+.08*Math.sin(t/300+j.ph)),jy=tank.t+th*(j.y+.12*Math.sin(t/160+j.ph));cx.fillStyle=C.pk.replace('A',.85);cx.fillRect(jx|0,jy|0,3,1);cx.fillRect((jx|0)+1,(jy|0)-1,1,1);cx.fillStyle=C.pk.replace('A',.4);for(const dx of [0,2])cx.fillRect((jx|0)+dx,(jy|0)+1+((t/20+dx)%2|0),1,2);glow(jx+1,jy,4,C.pk,.25)}}
   // fume hood
   if(hood){cx.fillStyle=C.li.replace('A',.1+.05*Math.sin(t/200));cx.beginPath();hood.q.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.fill();glow(hood.c[0],hood.c[1],f/6*.9,C.li,.07*br)}
@@ -364,8 +384,8 @@ const need=l=>Math.round(120*l*l+80*l);
 const level=()=>{let lv=0;while(S.xp>=need(lv+1))lv++;return lv};
 function addXP(n){S.xp+=Math.max(0,Math.round(n));pills()}
 function rec(id,ok){const s=S.st[id]||[0,0,0,0];if(ok){s[0]++;if(s[1]>0)s[2]=Math.min(5,s[2]+1)}else{s[1]++;s[2]=0}s[3]=dayNum()+[1,1,2,4,8,16][s[2]];S.st[id]=s}
-function pills(){$('#pills').innerHTML=`<span class="pill">Série <b style="color:var(--gold)">${S.streak}</b> · <b style="color:var(--glow)">${S.xp}</b> XP</span>`}
-function sndPanel(){const p=$('#sndp');p.innerHTML=`<p class="px" style="margin:0 0 6px">Son</p>${[['mus','Musique'],['amb','Ambiance du labo'],['fx','Effets et robot']].map(([k,t])=>`<label class="tog"><input type="checkbox" data-k="${k}" ${S.snd[k]?'checked':''}> ${t}</label>`).join('')}`;p.querySelectorAll('input').forEach(i=>i.onchange=()=>{S.snd[i.dataset.k]=i.checked;save();AU.start();AU.apply()})}
+function pills(){$('#pills').innerHTML=`<span class="pill">Streak <b style="color:var(--gold)">${S.streak}</b> · <b style="color:var(--glow)">${S.xp}</b> XP</span>`}
+function sndPanel(){const p=$('#sndp');p.innerHTML=`<p class="px" style="margin:0 0 6px">Sound</p>${[['mus','Music'],['amb','Lab ambience'],['fx','Effects and robot']].map(([k,t])=>`<label class="tog"><input type="checkbox" data-k="${k}" ${S.snd[k]?'checked':''}> ${t}</label>`).join('')}`;p.querySelectorAll('input').forEach(i=>i.onchange=()=>{S.snd[i.dataset.k]=i.checked;save();AU.start();AU.apply()})}
 $('#snd').onclick=e=>{e.stopPropagation();AU.start();const p=$('#sndp');p.hidden=!p.hidden;$('#snd').setAttribute('aria-expanded',!p.hidden);if(!p.hidden)sndPanel()};
 document.addEventListener('click',e=>{const p=$('#sndp');if(p&&!p.hidden&&!p.contains(e.target)&&e.target!==$('#snd')){p.hidden=true}});
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>AU.start(),{passive:true}));
@@ -385,61 +405,61 @@ function buildIdx(){IDX=new Map();for(const [id,e] of Object.entries(D.ents))for
 function matchEnts(txt){const n=norm(txt);if(n.length<2)return[];if(IDX.has(n))return[...IDX.get(n)];const out=new Set();const tol=n.length>=10?2:n.length>=5?1:0;if(tol)for(const [k,ids] of IDX)if(lev(n,k)<=tol)ids.forEach(i=>out.add(i));return[...out]}
 
 /* ===== shared UI ===== */
-const head=t=>`<div class="gh"><button class="b back" data-act="home" aria-label="Retour">←</button><h2 class="grow">${esc(t)}</h2></div><div class="stage"></div>`;
+const head=t=>`<div class="gh"><button class="b back" data-act="home" aria-label="Back">←</button><h2 class="grow">${esc(t)}</h2></div><div class="stage"></div>`;
 const pips=(n,st,cur)=>`<div class="prog">${Array.from({length:n},(_,k)=>`<i class="${st[k]===1?'on':st[k]===0?'ko':k===cur?'cur':''}"></i>`).join('')}</div>`;
 V().addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&b.dataset.act==='home'){const h=location.hash.slice(1);location.hash=['pop','niche','order','size','grid','seq','tf','mcq','open','review','exam'].includes(h)?'arcade':'home'}});
 $('#home').onclick=()=>{location.hash='home'};
 function clock(sec,onTick,onEnd){stopTick();let s=sec;const draw=()=>{const c=$('#clk');if(c){c.textContent=s;c.classList.toggle('low',s<=5)}};draw();TICK=setInterval(()=>{s--;draw();onTick&&onTick(s);if(s<=5&&s>0)sfx.tick();if(s<=0){stopTick();onEnd()}},1000);return()=>s}
-function endScreen(title,big,sub,extra,again){stopTick();V().innerHTML=head(title)+`<div class="panel" style="display:grid;gap:14px;text-align:center"><div class="score">${big}</div><p class="px" style="font-size:22px;margin:0">${sub}</p>${extra?`<div style="text-align:left">${extra}</div>`:''}<div class="row" style="justify-content:center">${again?`<button class="g" id="again">Rejouer</button>`:''}<button class="b" data-act="home">Retour</button></div></div>`;if(again)$('#again').onclick=again;sfx.win();save()}
+function endScreen(title,big,sub,extra,again){stopTick();V().innerHTML=head(title)+`<div class="panel" style="display:grid;gap:14px;text-align:center"><div class="score">${big}</div><p class="px" style="font-size:22px;margin:0">${sub}</p>${extra?`<div style="text-align:left">${extra}</div>`:''}<div class="row" style="justify-content:center">${again?`<button class="g" id="again">Play again</button>`:''}<button class="b" data-act="home">Back</button></div></div>`;if(again)$('#again').onclick=again;sfx.win();save()}
 function best(k,v){if(S.best[k]==null||v>S.best[k])S.best[k]=v}
-function errList(res){const bad=res.filter(r=>!r.ok&&!r.skip);if(!bad.length)return '<p>Aucune erreur. Parfait.</p>';return `<div class="list">${bad.map(r=>`<div class="err"><b>${esc(r.type==='tf'?r.q.s:r.q.q)}</b><br>${r.type==='tf'?`Réponse : ${r.q.a?'Vrai':'Faux'}`:`Réponse : ${esc(r.q.o[r.q.c])}`}. ${esc(r.q.e)} <span class="src">· ${esc(r.q.r)}</span></div>`).join('')}</div>`}
+function errList(res){const bad=res.filter(r=>!r.ok&&!r.skip);if(!bad.length)return '<p>No mistakes. Perfect.</p>';return `<div class="list">${bad.map(r=>`<div class="err"><b>${esc(r.type==='tf'?r.q.s:r.q.q)}</b><br>${r.type==='tf'?`Answer: ${r.q.a?'True':'False'}`:`Answer: ${esc(r.q.o[r.q.c])}`}. ${esc(r.q.e)} <span class="src">· ${esc(r.q.r)}</span></div>`).join('')}</div>`}
 
 /* ===== home ===== */
 const curDay=()=>{for(let n=1;n<=NDAYS;n++)if(!S.done[n])return n;return NDAYS};
 const dayKind=n=>n<=LEARN?'learn':n<NDAYS?'review':'mock';
 const dayLecs=n=>n>LEARN?lecIds():[...new Set(D.plan[n-1].map(x=>x[0]))];
 function lecsUpTo(n){if(n>LEARN)return lecIds();const s=new Set();for(let d=1;d<=n;d++)D.plan[d-1].forEach(x=>s.add(x[0]));return [...s]}
-function dayTitle(n){const k=dayKind(n);if(k==='review')return 'Révision générale ciblée sur tes erreurs';if(k==='mock')return 'Mini-examen final';return dayLecs(n).map(lname).join(' + ')+' · '+D.plan[n-1].map(([l,i])=>L(l).cards[i].t).join(', ')}
+function dayTitle(n){const k=dayKind(n);if(k==='review')return 'General review focused on your mistakes';if(k==='mock')return 'Final mini-exam';return dayLecs(n).map(lname).join(' + ')+' · '+D.plan[n-1].map(([l,i])=>L(l).cards[i].t).join(', ')}
 function home(){stopTick();SC.idle();
  const n=curDay(),cal=Math.max(1,Math.min(NDAYS,dayNum())),left=daysLeft(),doneToday=S.last===today();
  SC.level(Object.keys(S.done).length/NDAYS);
- const short=dayKind(n)==='learn'?dayLecs(n).map(id=>L(id).short).join(' + '):dayKind(n)==='review'?'Révision ciblée':'Mini-examen';
- const note=doneToday?'Fait aujourd\'hui · tu peux continuer':n<cal?`${cal-n} jour(s) de retard`:'';
+ const short=dayKind(n)==='learn'?dayLecs(n).map(id=>L(id).short).join(' + '):dayKind(n)==='review'?'Targeted review':'Mini-exam';
+ const note=doneToday?'Done today · you can keep going':n<cal?`${cal-n} day(s) behind`:'';
  V().innerHTML=`<div class="hero home">
   <h1 class="title">CellQuest</h1>
-  <p class="sub">${left>0?`Examen dans ${left} jour${left>1?'s':''}`:left===0?'C\'est le jour J':'Examen passé'}</p>
-  <button class="g big daybtn" data-go="daily"><span>Jour ${n}</span><small>${esc(short)}${note?' · '+esc(note):''}</small></button>
-  <div class="row two"><button class="b" data-go="arcade">Arcade</button><button class="b" data-go="progress">Progrès</button></div>
+  <p class="sub">${left>0?`Exam in ${left} day${left>1?'s':''}`:left===0?'Exam day!':'Exam passed'}</p>
+  <button class="g big daybtn" data-go="daily"><span>Day ${n}</span><small>${esc(short)}${note?' · '+esc(note):''}</small></button>
+  <div class="row two"><button class="b" data-go="arcade">Arcade</button><button class="b" data-go="progress">Progress</button></div>
  </div>`;
  V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();location.hash=b.dataset.go});pills()}
 function arcade(){stopTick();SC.level(.3);const due=Object.values(S.st).filter(s=>s[1]>0&&s[2]<5&&s[3]<=dayNum()).length;
  V().innerHTML=head('Arcade')+`<div class="modes">
-  <button class="mode m1" data-go="pop"><b>Populaire</b><span>la réponse la plus centrale</span></button>
-  <button class="mode m2" data-go="niche"><b>Niche</b><span>la réponse la plus pointue</span></button>
-  <button class="mode m3" data-go="order"><b>Avant / après</b><span>l'ordre des étapes</span></button>
-  <button class="mode m4" data-go="size"><b>Plus grand ?</b><span>les ordres de grandeur</span></button></div>
- <div class="list2">${[['grid','Grille de 8'],['seq','Dans l\'ordre'],['tf','Vrai/Faux éclair'],['mcq','QCM'],['open','Question ouverte'],['review','Mes erreurs'+(due?' · '+due:'')],['exam','Examen blanc']].map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
- <details class="filt"><summary>Cours utilisés : ${S.filt.length?esc(S.filt.map(lname).join(', ')):'tout le programme'}</summary><div class="chips" id="chips"></div></details>`;
+  <button class="mode m1" data-go="pop"><b>Popular</b><span>the most central answer</span></button>
+  <button class="mode m2" data-go="niche"><b>Niche</b><span>the most specialised answer</span></button>
+  <button class="mode m3" data-go="order"><b>Before / after</b><span>the order of steps</span></button>
+  <button class="mode m4" data-go="size"><b>Bigger?</b><span>orders of magnitude</span></button></div>
+ <div class="list2">${[['grid','Grid of 8'],['seq','In order'],['tf','True/False blitz'],['mcq','MCQ'],['open','Open question'],['review','My mistakes'+(due?' · '+due:'')],['exam','Mock exam']].map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
+ <details class="filt"><summary>Lectures used: ${S.filt.length?esc(S.filt.map(lname).join(', ')):'whole course'}</summary><div class="chips" id="chips"></div></details>`;
  renderChips();V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();location.hash=b.dataset.go})}
 function progress(){stopTick();const n=curDay();SC.level(Object.keys(S.done).length/NDAYS);
  const lecRows=D.order.map(id=>{let r=0,w=0;for(const [k,s] of Object.entries(S.st)){const m=k.match(/^[tm](\d+)_/);if(m&&+m[1]===id){r+=s[0];w+=s[1]}}const tot=r+w,p=tot?Math.round(100*r/tot):0;return `<div class="lec"><span>${esc(lname(id))} · ${esc(L(id).short)}</span><div class="meter"><i style="width:${p}%"></i></div><span class="mute" style="text-align:right">${tot?p+'%':'–'}</span></div>`}).join('');
- V().innerHTML=head('Progrès')+`<div class="panel"><p class="px" style="margin:0 0 10px">Parcours · niveau ${level()+1} ${esc(LEVELS[Math.min(level(),LEVELS.length-1)])}</p><div class="map">${Array.from({length:NDAYS},(_,i)=>{const d=i+1;return `<button class="dot ${S.done[d]?'done':''} ${d===n?'now':''} ${d===NDAYS?'exam':''}" data-day="${d}" aria-label="Jour ${d}">${d}</button>`}).join('')}</div><p class="legend" id="dayinfo">Touche un jour pour voir son programme. 1 à 32 : les notions · 33 à 35 : révisions · 36 : mini-examen.</p></div>
- <div class="panel" style="margin-top:14px"><p class="px" style="margin:0 0 6px">Réussite par cours</p>${lecRows}</div>
- <div class="panel" style="margin-top:14px"><p class="px" style="margin:0 0 8px">Records</p><div class="row" style="gap:14px">${[['grid','Grille'],['pop','Populaire'],['niche','Niche'],['order','Avant/après'],['size','Plus grand'],['seq','Ordre'],['tf','V/F'],['mcq','QCM'],['exam','Examen /90']].map(([k,t])=>`<span><span class="mute">${t}</span> <b class="px" style="color:var(--gold)">${S.best[k]??'–'}</b></span>`).join('')}</div></div>
- <div class="panel" style="margin-top:14px;display:grid;gap:10px"><p class="px" style="margin:0">Sauvegarde</p><p class="mute" style="margin:0">Ta progression est gardée sur cet appareil${DBREF?' et sur ton compte claude.ai':''}. Pour changer d'appareil, copie ton code ici et colle-le là-bas.</p><div class="row"><button class="b" id="exp">Copier mon code</button><button class="b" id="imp">Coller un code</button></div><div id="sv"></div></div>`;
- V().querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=+b.dataset.day;$('#dayinfo').textContent=`Jour ${d} (${fmt(dateOf(d))}) : ${dayTitle(d)}${S.done[d]?' · fait':''}`});
- $('#exp').onclick=async()=>{const code='CQ1-'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#sv').innerHTML=`<textarea id="cq" readonly style="min-height:90px;font-size:12px"></textarea><p class="src" id="cqm"></p>`;$('#cq').value=code;try{await navigator.clipboard.writeText(code);$('#cqm').textContent='Code copié. Sur l\'autre appareil : « Coller un code ».'}catch(e){$('#cq').select();$('#cqm').textContent='Sélectionne le texte et copie-le.'}};
- $('#imp').onclick=()=>{$('#sv').innerHTML=`<textarea id="cq" placeholder="Colle ici ton code CQ1-…" style="min-height:90px;font-size:12px"></textarea><button class="g" id="cqok" style="margin-top:8px">Charger ce code</button><p class="src" id="cqm">Remplace la progression de cet appareil.</p>`;$('#cqok').onclick=()=>{try{const v=$('#cq').value.trim().replace(/^CQ1-/,'');const o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o||typeof o.xp!=='number')throw 0;S=Object.assign(fresh(),o);if(!S.snd)S.snd={mus:true,amb:true,fx:true};save();progress();$('#sv').innerHTML='<p class="src">Progression chargée.</p>'}catch(e){$('#cqm').textContent='Code invalide : vérifie qu\'il est complet.'}}};
+ V().innerHTML=head('Progress')+`<div class="panel"><p class="px" style="margin:0 0 10px">Journey · level ${level()+1} ${esc(LEVELS[Math.min(level(),LEVELS.length-1)])}</p><div class="map">${Array.from({length:NDAYS},(_,i)=>{const d=i+1;return `<button class="dot ${S.done[d]?'done':''} ${d===n?'now':''} ${d===NDAYS?'exam':''}" data-day="${d}" aria-label="Day ${d}">${d}</button>`}).join('')}</div><p class="legend" id="dayinfo">Tap a day to see its plan. 1–32: notes · 33–35: review · 36: mini-exam.</p></div>
+ <div class="panel" style="margin-top:14px"><p class="px" style="margin:0 0 6px">Success by lecture</p>${lecRows}</div>
+ <div class="panel" style="margin-top:14px"><p class="px" style="margin:0 0 8px">Records</p><div class="row" style="gap:14px">${[['grid','Grid'],['pop','Popular'],['niche','Niche'],['order','Before/after'],['size','Bigger'],['seq','Order'],['tf','T/F'],['mcq','MCQ'],['exam','Exam /90']].map(([k,t])=>`<span><span class="mute">${t}</span> <b class="px" style="color:var(--gold)">${S.best[k]??'–'}</b></span>`).join('')}</div></div>
+ <div class="panel" style="margin-top:14px;display:grid;gap:10px"><p class="px" style="margin:0">Save</p><p class="mute" style="margin:0">Your progress is saved on this device${DBREF?' and in your claude.ai account':''}. To switch devices, copy your code here and paste it there.</p><div class="row"><button class="b" id="exp">Copy my code</button><button class="b" id="imp">Paste a code</button></div><div id="sv"></div></div>`;
+ V().querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=+b.dataset.day;$('#dayinfo').textContent=`Day ${d} (${fmt(dateOf(d))}): ${dayTitle(d)}${S.done[d]?' · done':''}`});
+ $('#exp').onclick=async()=>{const code='CQ1-'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#sv').innerHTML=`<textarea id="cq" readonly style="min-height:90px;font-size:12px"></textarea><p class="src" id="cqm"></p>`;$('#cq').value=code;try{await navigator.clipboard.writeText(code);$('#cqm').textContent='Code copied. On the other device: "Paste a code".'}catch(e){$('#cq').select();$('#cqm').textContent='Select the text and copy it.'}};
+ $('#imp').onclick=()=>{$('#sv').innerHTML=`<textarea id="cq" placeholder="Paste your CQ1-… code here" style="min-height:90px;font-size:12px"></textarea><button class="g" id="cqok" style="margin-top:8px">Load this code</button><p class="src" id="cqm">Replaces the progress on this device.</p>`;$('#cqok').onclick=()=>{try{const v=$('#cq').value.trim().replace(/^CQ1-/,'');const o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o||typeof o.xp!=='number')throw 0;S=Object.assign(fresh(),o);if(!S.snd)S.snd={mus:true,amb:true,fx:true};save();progress();$('#sv').innerHTML='<p class="src">Progress loaded.</p>'}catch(e){$('#cqm').textContent='Invalid code: check that it is complete.'}}};
  pills()}
-function renderChips(){const c=$('#chips');if(!c)return;c.innerHTML=`<button class="chip ${!S.filt.length?'on':''}" data-l="all">Tout</button>`+D.order.map(id=>`<button class="chip ${S.filt.includes(id)?'on':''}" data-l="${id}">${esc(lname(id))}</button>`).join('');c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l==='all')S.filt=[];else{const id=+l;S.filt=S.filt.includes(id)?S.filt.filter(x=>x!==id):[...S.filt,id]}save();renderChips()})}
+function renderChips(){const c=$('#chips');if(!c)return;c.innerHTML=`<button class="chip ${!S.filt.length?'on':''}" data-l="all">All</button>`+D.order.map(id=>`<button class="chip ${S.filt.includes(id)?'on':''}" data-l="${id}">${esc(lname(id))}</button>`).join('');c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l==='all')S.filt=[];else{const id=+l;S.filt=S.filt.includes(id)?S.filt.filter(x=>x!==id):[...S.filt,id]}save();renderChips()})}
 
 /* ===== TF / MCQ runner ===== */
 function runQs(o){let i=0;const res=[];
- const fin=(q,ok,b,isTF)=>{V().querySelectorAll('.opt').forEach(x=>{x.disabled=true;const good=isTF?(x.dataset.a==='1')===q.a:+x.dataset.k===q.c;if(good)x.classList.add('ok');else if(x===b)x.classList.add('ko')});ok?(SC.good(),sfx.ok(),addXP(isTF?5:8)):(SC.bad(),sfx.ko());SC.level(res.filter(r=>r.ok).length/o.qs.length);$('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b class="px">${ok?'Juste !':'Raté.'}</b> ${esc(q.e)} <span class="src">· ${esc(q.r)}</span></div><button class="g big" style="margin-top:12px" id="nx">Suivant</button>`;$('#nx').onclick=()=>{i++;next()};$('#nx').focus()};
+ const fin=(q,ok,b,isTF)=>{V().querySelectorAll('.opt').forEach(x=>{x.disabled=true;const good=isTF?(x.dataset.a==='1')===q.a:+x.dataset.k===q.c;if(good)x.classList.add('ok');else if(x===b)x.classList.add('ko')});ok?(SC.good(),sfx.ok(),addXP(isTF?5:8)):(SC.bad(),sfx.ko());SC.level(res.filter(r=>r.ok).length/o.qs.length);$('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b class="px">${ok?'Correct!':'Missed.'}</b> ${esc(q.e)} <span class="src">· ${esc(q.r)}</span></div><button class="g big" style="margin-top:12px" id="nx">Next</button>`;$('#nx').onclick=()=>{i++;next()};$('#nx').focus()};
  const next=()=>{if(i>=o.qs.length){o.onEnd(res);return}const q=o.qs[i];const st=res.map(r=>o.exam?null:r.ok?1:0);
-  if(q.s!==undefined){V().innerHTML=head(o.title)+pips(o.qs.length,st,i)+`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">Vrai ou faux ? · ${i+1}/${o.qs.length} · ${esc(lname(q.l))}</p><p class="stmt">${esc(q.s)}</p><div class="opts" style="grid-template-columns:repeat(${o.exam?3:2},minmax(0,1fr))"><button class="opt" data-a="1">Vrai</button><button class="opt" data-a="0">Faux</button>${o.exam?'<button class="opt" data-a="-">Je ne sais pas</button>':''}</div><div id="fb"></div></div>`;
+  if(q.s!==undefined){V().innerHTML=head(o.title)+pips(o.qs.length,st,i)+`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">True or false? · ${i+1}/${o.qs.length} · ${esc(lname(q.l))}</p><p class="stmt">${esc(q.s)}</p><div class="opts" style="grid-template-columns:repeat(${o.exam?3:2},minmax(0,1fr))"><button class="opt" data-a="1">True</button><button class="opt" data-a="0">False</button>${o.exam?'<button class="opt" data-a="-">I don&#39;t know</button>':''}</div><div id="fb"></div></div>`;
    V().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const a=b.dataset.a,ans=a==='-'?null:a==='1',ok=ans===q.a;if(ans!==null)rec(q.id,ok);res.push({q,ok,skip:ans===null,type:'tf'});if(o.exam){sfx.click();i++;next();return}fin(q,ok,b,true)})}
-  else{const ord=shuf([0,1,2,3]);V().innerHTML=head(o.title)+pips(o.qs.length,st,i)+`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">QCM · ${i+1}/${o.qs.length} · ${esc(lname(q.l))}</p><p class="stmt">${esc(q.q)}</p><div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join('')}</div><div id="fb"></div></div>`;
+  else{const ord=shuf([0,1,2,3]);V().innerHTML=head(o.title)+pips(o.qs.length,st,i)+`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">MCQ · ${i+1}/${o.qs.length} · ${esc(lname(q.l))}</p><p class="stmt">${esc(q.q)}</p><div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join('')}</div><div id="fb"></div></div>`;
    V().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=k===q.c;rec(q.id,ok);res.push({q,ok,type:'mcq'});if(o.exam){sfx.click();i++;next();return}fin(q,ok,b,false)})}
   save()};
  SC.level(.1);next()}
@@ -454,109 +474,109 @@ function makeGrid(lecs,focus){const allowed=new Set(lecs);
   for(const c of cand.map(c=>[c,sc(c)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]))if(canMatch([...chosen,c])){chosen.push(c);c.ok.forEach(a=>used.add(a));added=true;break}
   if(!added)break}
  return chosen}
-function playGrid(o){const qs=makeGrid(o.lecs,o.focus);if(qs.length<3){endScreen(o.title,'–','Pas assez de questions pour ces cours : élargis le filtre.','',null);return}
+function playGrid(o){const qs=makeGrid(o.lecs,o.focus);if(qs.length<3){endScreen(o.title,'–','Not enough questions for these lectures: widen the filter.','',null);return}
  const st=[],got=[],usedE=new Set();let k=0,score=0;SC.level(.1);
  const ask=()=>{if(k>=qs.length){const n=st.filter(x=>x===1).length;if(n===qs.length){SC.good()}addXP(score/2);o.onEnd(score,n,qs.length,qs,got);return}const c=qs[k];let wrong=0,locked=false;
-  V().innerHTML=head(o.title)+`<div class="qbox"><div class="qh"><span class="grow">Question ${k+1} sur ${qs.length}</span><span>${score} pts</span></div>${pips(qs.length,st,k)}<p class="qt" style="margin-top:12px">${esc(c.q)}.</p></div>
-  <div class="answer"><div class="clock" id="clk">${QTIME}</div><input id="gin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse (en anglais)" aria-label="Réponse"><button class="lock" id="gok">Valider</button></div>
-  <div class="msg info" id="msg" role="status">${usedE.size?'Déjà utilisées : '+esc([...usedE].map(i=>D.ents[i].n).join(', ')):''}</div><div class="row"><button class="b" id="gskip">Passer</button></div><div id="gres"></div>`;
+  V().innerHTML=head(o.title)+`<div class="qbox"><div class="qh"><span class="grow">Question ${k+1} of ${qs.length}</span><span>${score} pts</span></div>${pips(qs.length,st,k)}<p class="qt" style="margin-top:12px">${esc(c.q)}.</p></div>
+  <div class="answer"><div class="clock" id="clk">${QTIME}</div><input id="gin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Answer"><button class="lock" id="gok">Submit</button></div>
+  <div class="msg info" id="msg" role="status">${usedE.size?'Already used: '+esc([...usedE].map(i=>D.ents[i].n).join(', ')):''}</div><div class="row"><button class="b" id="gskip">Skip</button></div><div id="gres"></div>`;
   const inp=$('#gin');inp.focus();
   const out=(hit)=>{locked=true;const left=getLeft();stopTick();inp.disabled=true;$('#gok').disabled=true;$('#gskip').remove();
-   if(hit){const e=D.ents[hit];const pts=10+Math.round(left/3)+(5-e.p)*3;score+=pts;st[k]=1;got[k]=hit;usedE.add(hit);SC.good();sfx.ok();SC.level(st.filter(x=>x===1).length/qs.length);$('#msg').className='msg ok';$('#msg').textContent=`+${pts} · ${e.n}${e.p<=2?' (réponse pointue : bonus)':''}`}
-   else{st[k]=0;SC.bad();sfx.ko();$('#msg').className='msg ko';$('#msg').textContent='Raté pour cette question.'}
+   if(hit){const e=D.ents[hit];const pts=10+Math.round(left/3)+(5-e.p)*3;score+=pts;st[k]=1;got[k]=hit;usedE.add(hit);SC.good();sfx.ok();SC.level(st.filter(x=>x===1).length/qs.length);$('#msg').className='msg ok';$('#msg').textContent=`+${pts} · ${e.n}${e.p<=2?' (niche answer: bonus)':''}`}
+   else{st[k]=0;SC.bad();sfx.ko();$('#msg').className='msg ko';$('#msg').textContent='Missed this one.'}
    const others=c.a.filter(a=>a!==hit).map(a=>D.ents[a].n);
-   $('#gres').innerHTML=`<div class="qbox" style="margin-top:10px;padding:12px 16px"><p class="alts" style="margin:0">${hit?'Autres réponses acceptées':'Réponses acceptées'} : ${esc(others.join(', ')||'–')}</p></div><button class="g big" style="margin-top:12px" id="gn">${k+1<qs.length?'Question suivante':'Voir le score'}</button>`;$('#gn').onclick=()=>{k++;ask()};$('#gn').focus()};
+   $('#gres').innerHTML=`<div class="qbox" style="margin-top:10px;padding:12px 16px"><p class="alts" style="margin:0">${hit?'Other accepted answers':'Accepted answers'} : ${esc(others.join(', ')||'–')}</p></div><button class="g big" style="margin-top:12px" id="gn">${k+1<qs.length?'Next question':'See score'}</button>`;$('#gn').onclick=()=>{k++;ask()};$('#gn').focus()};
   const getLeft=clock(QTIME,null,()=>{if(!locked)out(null)});
   const go=()=>{if(locked)return;const t=inp.value.trim();if(!t)return;const ids=matchEnts(t);const m=$('#msg');
-   if(!ids.length){m.className='msg info';m.textContent=`« ${t} » : inconnu. Essaie le terme anglais du cours.`;return}
-   const freshIds=ids.filter(i=>!usedE.has(i));if(!freshIds.length){m.className='msg ko';m.textContent='Déjà utilisée dans cette partie !';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);sfx.ko();return}
+   if(!ids.length){m.className='msg info';m.textContent=`"${t}": unknown. Try the course's English term.`;return}
+   const freshIds=ids.filter(i=>!usedE.has(i));if(!freshIds.length){m.className='msg ko';m.textContent='Already used in this game!';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);sfx.ko();return}
    const hit=freshIds.find(i=>c.a.includes(i));if(hit){out(hit);return}
-   wrong++;SC.bad();sfx.ko();m.className='msg ko';m.textContent=`« ${D.ents[freshIds[0]].n} » ne répond pas à cette question. Réessaie !`;inp.value='';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400)};
+   wrong++;SC.bad();sfx.ko();m.className='msg ko';m.textContent=`"${D.ents[freshIds[0]].n}" doesn't answer this question. Try again!`;inp.value='';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400)};
   $('#gok').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};$('#gskip').onclick=()=>out(null)};
  ask()}
-function gridEnd(title,again){return(score,n,tot,qs,got)=>{best('grid',score);endScreen(title,score,`${n}/${tot} réponses trouvées`,`<div class="list">${qs.map((c,k)=>`<div class="err" style="border-color:${got[k]?'var(--glow)':'var(--bad)'}"><b>${esc(c.q)}</b><br>${got[k]?'Ta réponse : '+esc(D.ents[got[k]].n)+' · ':''}<span class="mute">Acceptées : ${esc(c.a.map(a=>D.ents[a].n).join(', '))}</span></div>`).join('')}</div>`,again)}}
+function gridEnd(title,again){return(score,n,tot,qs,got)=>{best('grid',score);endScreen(title,score,`${n}/${tot} answers found`,`<div class="list">${qs.map((c,k)=>`<div class="err" style="border-color:${got[k]?'var(--glow)':'var(--bad)'}"><b>${esc(c.q)}</b><br>${got[k]?'Your answer: '+esc(D.ents[got[k]].n)+' · ':''}<span class="mute">Accepted: ${esc(c.a.map(a=>D.ents[a].n).join(', '))}</span></div>`).join('')}</div>`,again)}}
 
 /* ===== popular / niche ===== */
-function playPN(mode){const allowed=new Set(filt());const rounds=shuf(D.cats.filter(c=>allowed.has(c.l)&&c.a.length>=4)).slice(0,7);const title=mode==='pop'?'Populaire':'Niche';
- if(!rounds.length){endScreen(title,'–','Pas assez de catégories pour ce filtre.','',null);return}
+function playPN(mode){const allowed=new Set(filt());const rounds=shuf(D.cats.filter(c=>allowed.has(c.l)&&c.a.length>=4)).slice(0,7);const title=mode==='pop'?'Popular':'Niche';
+ if(!rounds.length){endScreen(title,'–','Not enough categories for this filter.','',null);return}
  let r=0,total=0;const st=[];SC.level(.08);
- const ask=()=>{if(r>=rounds.length){best(mode,total);addXP(total/5);endScreen(title,total,`${rounds.length} questions · mode ${title.toLowerCase()}`,'',()=>playPN(mode));return}const c=rounds[r];let locked=false;
-  V().innerHTML=head(title)+`<div class="qbox"><div class="qh"><span class="grow">${mode==='pop'?'Ciel':'Abysses'} · question ${r+1} sur ${rounds.length}</span><span>${total} pts</span></div>${pips(rounds.length,st,r)}<p class="qt" style="margin-top:12px">${esc(c.q)}.</p><p class="hint">${mode==='pop'?'Donne la réponse que tout le cours donnerait.':'Donne la réponse la plus pointue possible.'}</p></div>
-  <div class="answer"><div class="clock" id="clk">20</div><input id="pin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse (en anglais)"><button class="lock" id="pok">Valider</button></div><div class="msg" id="msg"></div><div id="pr"></div>`;
+ const ask=()=>{if(r>=rounds.length){best(mode,total);addXP(total/5);endScreen(title,total,`${rounds.length} questions · ${title.toLowerCase()} mode`,'',()=>playPN(mode));return}const c=rounds[r];let locked=false;
+  V().innerHTML=head(title)+`<div class="qbox"><div class="qh"><span class="grow">${mode==='pop'?'Sky':'Abyss'} · question ${r+1} of ${rounds.length}</span><span>${total} pts</span></div>${pips(rounds.length,st,r)}<p class="qt" style="margin-top:12px">${esc(c.q)}.</p><p class="hint">${mode==='pop'?'Give the answer everyone in the course would give.':'Give the most specialised answer you can.'}</p></div>
+  <div class="answer"><div class="clock" id="clk">20</div><input id="pin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer"><button class="lock" id="pok">Submit</button></div><div class="msg" id="msg"></div><div id="pr"></div>`;
   const inp=$('#pin');inp.focus();
   const out=hit=>{locked=true;stopTick();inp.disabled=true;$('#pok').disabled=true;const pts=hit?Math.round((mode==='pop'?D.ents[hit].p:6-D.ents[hit].p)*20):0;total+=pts;st[r]=hit?1:0;
    if(hit){SC.level(Math.min(1,total/(rounds.length*100)+.1));SC.good();sfx.ok()}else{SC.bad();sfx.ko()}
    const list=c.a.map(a=>({e:D.ents[a],id:a})).sort((x,y)=>mode==='pop'?y.e.p-x.e.p:x.e.p-y.e.p);
-   $('#msg').className='msg '+(hit?'ok':'ko');$('#msg').textContent=hit?`+${pts} pts · ${D.ents[hit].n}`:'0 pt';
-   $('#pr').innerHTML=`<div class="panel" style="display:grid;gap:6px">${list.map(({e,id})=>`<div class="rv ${id===hit?'me':''}"><span>${esc(e.n)}</span><div class="meter"><i style="width:${(mode==='pop'?e.p:6-e.p)*20}%;background:${mode==='pop'?'var(--glow)':'var(--glow2)'}"></i></div></div>`).join('')}<p class="src" style="margin:4px 0 0">Barre = points que chaque réponse aurait rapportés.</p></div><button class="g big" style="margin-top:12px" id="pn">Suivant</button>`;$('#pn').onclick=()=>{r++;ask()};$('#pn').focus()};
+   $('#msg').className='msg '+(hit?'ok':'ko');$('#msg').textContent=hit?`+${pts} pts · ${D.ents[hit].n}`:'0 pts';
+   $('#pr').innerHTML=`<div class="panel" style="display:grid;gap:6px">${list.map(({e,id})=>`<div class="rv ${id===hit?'me':''}"><span>${esc(e.n)}</span><div class="meter"><i style="width:${(mode==='pop'?e.p:6-e.p)*20}%;background:${mode==='pop'?'var(--glow)':'var(--glow2)'}"></i></div></div>`).join('')}<p class="src" style="margin:4px 0 0">Bar = points each answer would have scored.</p></div><button class="g big" style="margin-top:12px" id="pn">Next</button>`;$('#pn').onclick=()=>{r++;ask()};$('#pn').focus()};
   clock(20,null,()=>{if(!locked)out(null)});
-  const go=()=>{if(locked)return;const t=inp.value.trim();if(!t)return;const ids=matchEnts(t);if(!ids.length){$('#msg').className='msg info';$('#msg').textContent='Inconnu : essaie le terme anglais du cours.';return}const hit=ids.find(i=>c.a.includes(i));if(hit)out(hit);else{$('#msg').className='msg ko';$('#msg').textContent=`« ${D.ents[ids[0]].n} » ne fait pas partie de la catégorie.`;SC.bad();sfx.ko();inp.value=''}};
+  const go=()=>{if(locked)return;const t=inp.value.trim();if(!t)return;const ids=matchEnts(t);if(!ids.length){$('#msg').className='msg info';$('#msg').textContent='Unknown: try the course\'s English term.';return}const hit=ids.find(i=>c.a.includes(i));if(hit)out(hit);else{$('#msg').className='msg ko';$('#msg').textContent=`"${D.ents[ids[0]].n}" is not in this category.`;SC.bad();sfx.ko();inp.value=''}};
   $('#pok').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}};
  ask()}
 
 /* ===== duels ===== */
 function playDuel(kind){const allowed=new Set(filt());const rounds=[];
- if(kind==='order'){const seqs=D.seqs.filter(s=>allowed.has(s.l)&&s.s.length>=3);for(let k=0;k<10&&seqs.length;k++){const s=pick(seqs);const i=Math.random()*s.s.length|0;let j;do{j=Math.random()*s.s.length|0}while(j===i);const first=Math.random()<.6;rounds.push({q:`${s.q} : quelle étape vient ${first?'en premier':'en dernier'} ?`,a:s.s[i],b:s.s[j],good:first?(i<j?0:1):(i>j?0:1),info:s.s.map((x,n)=>(n+1)+'. '+x).join('  →  ')})}}
- else{const dims={};D.sizes.filter(s=>allowed.has(s.l)).forEach(s=>(dims[s.d]=dims[s.d]||[]).push(s));const ok=Object.values(dims).filter(a=>a.length>=2);for(let k=0;k<10&&ok.length;k++){const g=pick(ok);let a,b,t=0;do{a=pick(g);b=pick(g);t++}while((a===b||Math.max(a.v,b.v)/Math.min(a.v,b.v)<1.25)&&t<40);if(a===b)continue;const big=Math.random()<.6;rounds.push({q:big?'Lequel est le plus grand ?':'Lequel est le plus petit ?',a:a.n,b:b.n,good:big?(a.v>b.v?0:1):(a.v<b.v?0:1),info:`${a.n} : ${a.t} · ${b.n} : ${b.t}`})}}
- const title=kind==='order'?'Avant / après':'Plus grand ?';if(!rounds.length){endScreen(title,'–','Rien à jouer avec ce filtre.','',null);return}
+ if(kind==='order'){const seqs=D.seqs.filter(s=>allowed.has(s.l)&&s.s.length>=3);for(let k=0;k<10&&seqs.length;k++){const s=pick(seqs);const i=Math.random()*s.s.length|0;let j;do{j=Math.random()*s.s.length|0}while(j===i);const first=Math.random()<.6;rounds.push({q:`${s.q}: which step comes ${first?'first':'last'}?`,a:s.s[i],b:s.s[j],good:first?(i<j?0:1):(i>j?0:1),info:s.s.map((x,n)=>(n+1)+'. '+x).join('  →  ')})}}
+ else{const dims={};D.sizes.filter(s=>allowed.has(s.l)).forEach(s=>(dims[s.d]=dims[s.d]||[]).push(s));const ok=Object.values(dims).filter(a=>a.length>=2);for(let k=0;k<10&&ok.length;k++){const g=pick(ok);let a,b,t=0;do{a=pick(g);b=pick(g);t++}while((a===b||Math.max(a.v,b.v)/Math.min(a.v,b.v)<1.25)&&t<40);if(a===b)continue;const big=Math.random()<.6;rounds.push({q:big?'Which is bigger?':'Which is smaller?',a:a.n,b:b.n,good:big?(a.v>b.v?0:1):(a.v<b.v?0:1),info:`${a.n} : ${a.t} · ${b.n} : ${b.t}`})}}
+ const title=kind==='order'?'Before / after':'Bigger?';if(!rounds.length){endScreen(title,'–','Nothing to play with this filter.','',null);return}
  let r=0,sc=0;const st=[];SC.level(.08);
- const ask=()=>{if(r>=rounds.length){best(kind,sc);addXP(sc*4);endScreen(title,`${sc}/${rounds.length}`,'bonnes réponses','',()=>playDuel(kind));return}const q=rounds[r];let locked=false;
-  V().innerHTML=head(title)+`<div class="qbox"><div class="qh"><span class="grow">Duel ${r+1} sur ${rounds.length}</span><span>${sc} pts</span></div>${pips(rounds.length,st,r)}<p class="qt" style="margin-top:12px;font-size:clamp(19px,4vw,25px)">${esc(q.q)}</p></div><div class="row" style="margin-top:12px"><div class="clock" id="clk">10</div><span class="msg" id="msg"></span></div><div class="duel"><button data-k="0">${esc(q.a)}</button><button data-k="1">${esc(q.b)}</button></div><div id="df"></div>`;
-  const out=k=>{locked=true;stopTick();const ok=k===q.good;st[r]=ok?1:0;if(ok){sc++;SC.good();sfx.ok()}else{SC.bad();sfx.ko()}SC.level(sc/rounds.length);V().querySelectorAll('.duel button').forEach(x=>{x.disabled=true;x.classList.add(+x.dataset.k===q.good?'ok':'ko')});$('#df').innerHTML=`<div class="fb ${ok?'ok':'ko'}">${esc(q.info)}</div><button class="g big" style="margin-top:12px" id="dn">Suivant</button>`;$('#dn').onclick=()=>{r++;ask()};$('#dn').focus()};
+ const ask=()=>{if(r>=rounds.length){best(kind,sc);addXP(sc*4);endScreen(title,`${sc}/${rounds.length}`,'correct answers','',()=>playDuel(kind));return}const q=rounds[r];let locked=false;
+  V().innerHTML=head(title)+`<div class="qbox"><div class="qh"><span class="grow">Duel ${r+1} of ${rounds.length}</span><span>${sc} pts</span></div>${pips(rounds.length,st,r)}<p class="qt" style="margin-top:12px;font-size:clamp(19px,4vw,25px)">${esc(q.q)}</p></div><div class="row" style="margin-top:12px"><div class="clock" id="clk">10</div><span class="msg" id="msg"></span></div><div class="duel"><button data-k="0">${esc(q.a)}</button><button data-k="1">${esc(q.b)}</button></div><div id="df"></div>`;
+  const out=k=>{locked=true;stopTick();const ok=k===q.good;st[r]=ok?1:0;if(ok){sc++;SC.good();sfx.ok()}else{SC.bad();sfx.ko()}SC.level(sc/rounds.length);V().querySelectorAll('.duel button').forEach(x=>{x.disabled=true;x.classList.add(+x.dataset.k===q.good?'ok':'ko')});$('#df').innerHTML=`<div class="fb ${ok?'ok':'ko'}">${esc(q.info)}</div><button class="g big" style="margin-top:12px" id="dn">Next</button>`;$('#dn').onclick=()=>{r++;ask()};$('#dn').focus()};
   clock(10,null,()=>{if(!locked)out(-1)});V().querySelectorAll('.duel button').forEach(b=>b.onclick=()=>{if(!locked)out(+b.dataset.k)})};
  ask()}
 
 /* ===== sequence ===== */
-function playSeq(){const allowed=new Set(filt());const seqs=shuf(D.seqs.filter(s=>allowed.has(s.l)&&s.s.length>=3)).slice(0,5);if(!seqs.length){endScreen('Dans l\'ordre','–','Rien à jouer avec ce filtre.','',null);return}
+function playSeq(){const allowed=new Set(filt());const seqs=shuf(D.seqs.filter(s=>allowed.has(s.l)&&s.s.length>=3)).slice(0,5);if(!seqs.length){endScreen('In order','–','Nothing to play with this filter.','',null);return}
  let r=0,errs=0;const st=[];SC.level(.08);
- const ask=()=>{if(r>=seqs.length){const sc=Math.max(0,seqs.length*10-errs*3);best('seq',sc);addXP(sc);endScreen('Dans l\'ordre',sc,`${errs} erreur(s) sur ${seqs.length} processus`,'',playSeq);return}const s=seqs[r];let k=0,e0=errs;const order=shuf(s.s.map((x,i)=>i));
-  const draw=()=>{V().innerHTML=head('Dans l\'ordre')+`<div class="qbox"><div class="qh"><span class="grow">Processus ${r+1} sur ${seqs.length}</span><span>${esc(lname(s.l))}</span></div>${pips(seqs.length,st,r)}<p class="qt" style="margin-top:12px">${esc(s.q)}</p><p class="hint">Touche les étapes dans l'ordre.</p></div><div class="steps">${order.map(i=>`<button data-i="${i}" class="${i<k?'done':''}" ${i<k?'disabled':''}>${i<k?(i+1)+'. ':''}${esc(s.s[i])}</button>`).join('')}</div><div id="sf"></div>`;
-   V().querySelectorAll('.steps button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===k){k++;sfx.click();SC.level((r+k/s.s.length)/seqs.length);if(k>=s.s.length){st[r]=errs===e0?1:0;SC.good();sfx.ok();draw();$('#sf').innerHTML=`<button class="g big" style="margin-top:12px" id="sn">Suivant</button>`;$('#sn').onclick=()=>{r++;ask()};$('#sn').focus()}else draw()}else{errs++;SC.bad();sfx.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}})};
+ const ask=()=>{if(r>=seqs.length){const sc=Math.max(0,seqs.length*10-errs*3);best('seq',sc);addXP(sc);endScreen('In order',sc,`${errs} mistake(s) over ${seqs.length} processes`,'',playSeq);return}const s=seqs[r];let k=0,e0=errs;const order=shuf(s.s.map((x,i)=>i));
+  const draw=()=>{V().innerHTML=head('In order')+`<div class="qbox"><div class="qh"><span class="grow">Process ${r+1} of ${seqs.length}</span><span>${esc(lname(s.l))}</span></div>${pips(seqs.length,st,r)}<p class="qt" style="margin-top:12px">${esc(s.q)}</p><p class="hint">Tap the steps in order.</p></div><div class="steps">${order.map(i=>`<button data-i="${i}" class="${i<k?'done':''}" ${i<k?'disabled':''}>${i<k?(i+1)+'. ':''}${esc(s.s[i])}</button>`).join('')}</div><div id="sf"></div>`;
+   V().querySelectorAll('.steps button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===k){k++;sfx.click();SC.level((r+k/s.s.length)/seqs.length);if(k>=s.s.length){st[r]=errs===e0?1:0;SC.good();sfx.ok();draw();$('#sf').innerHTML=`<button class="g big" style="margin-top:12px" id="sn">Next</button>`;$('#sn').onclick=()=>{r++;ask()};$('#sn').focus()}else draw()}else{errs++;SC.bad();sfx.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}})};
   draw()};
  ask()}
 
 /* ===== TF blitz ===== */
 function playBlitz(){const qs=weighted(tfPool(filt()),80);let i=0,sc=0;const res=[];SC.level(.1);
- const draw=()=>{const q=qs[i];V().innerHTML=head('Vrai/Faux éclair')+`<div class="row" style="margin-bottom:10px"><div class="clock" id="clk">60</div><span class="score grow" style="font-size:40px;text-align:right">${sc}</span></div><div class="panel"><p class="mute px" style="margin:0">${esc(lname(q.l))} · +1 juste, −1 faux, 0 passer</p><p class="stmt">${esc(q.s)}</p><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="opt" data-a="1">Vrai</button><button class="opt" data-a="0">Faux</button><button class="opt" data-a="-">Passer</button></div></div>`;
+ const draw=()=>{const q=qs[i];V().innerHTML=head('True/False blitz')+`<div class="row" style="margin-bottom:10px"><div class="clock" id="clk">60</div><span class="score grow" style="font-size:40px;text-align:right">${sc}</span></div><div class="panel"><p class="mute px" style="margin:0">${esc(lname(q.l))} · +1 right, −1 wrong, 0 skip</p><p class="stmt">${esc(q.s)}</p><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="opt" data-a="1">True</button><button class="opt" data-a="0">False</button><button class="opt" data-a="-">Skip</button></div></div>`;
   V().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a!=='-'){const ok=(a==='1')===q.a;sc+=ok?1:-1;rec(q.id,ok);res.push({q,ok,type:'tf'});ok?(SC.good(),sfx.ok()):(SC.bad(),sfx.ko());SC.level(Math.max(.08,sc/20))}i++;if(i>=qs.length)end();else{draw();$('#clk').textContent=left()}})};
- const end=()=>{stopTick();best('tf',sc);addXP(Math.max(0,sc)*4);endScreen('Vrai/Faux éclair',sc,`${res.filter(r=>r.ok).length} justes · ${res.filter(r=>!r.ok).length} fausses`,errList(res),playBlitz)};
+ const end=()=>{stopTick();best('tf',sc);addXP(Math.max(0,sc)*4);endScreen('True/False blitz',sc,`${res.filter(r=>r.ok).length} right · ${res.filter(r=>!r.ok).length} wrong`,errList(res),playBlitz)};
  draw();const left=clock(60,null,end)}
 
 /* ===== MCQ / review / open / exam ===== */
-function playMCQ(){const qs=weighted(mcqPool(filt()),10);runQs({title:'QCM',qs,onEnd:res=>{const n=res.filter(r=>r.ok).length;best('mcq',n*2);endScreen('QCM',`${n}/${qs.length}`,`${n*2} pts sur ${qs.length*2} au barème de l'examen`,errList(res),playMCQ)}})}
+function playMCQ(){const qs=weighted(mcqPool(filt()),10);runQs({title:'MCQ',qs,onEnd:res=>{const n=res.filter(r=>r.ok).length;best('mcq',n*2);endScreen('MCQ',`${n}/${qs.length}`,`${n*2} pts out of ${qs.length*2} on the exam scale`,errList(res),playMCQ)}})}
 function playReview(){const dn=dayNum();const all=[...tfPool(lecIds()),...mcqPool(lecIds())];const qs=shuf(all.filter(q=>{const s=S.st[q.id];return s&&s[1]>0&&s[2]<5&&s[3]<=dn})).slice(0,15);
- if(!qs.length){endScreen('Mes erreurs','0','Rien à revoir aujourd\'hui. Joue d\'abord, tes erreurs reviendront ici.','',null);return}
- runQs({title:'Mes erreurs',qs,onEnd:res=>{const n=res.filter(r=>r.ok).length;endScreen('Mes erreurs',`${n}/${qs.length}`,'Les questions réussies reviendront de plus en plus rarement.',errList(res),playReview)}})}
+ if(!qs.length){endScreen('My mistakes','0','Nothing to review today. Play first; your mistakes will come back here.','',null);return}
+ runQs({title:'My mistakes',qs,onEnd:res=>{const n=res.filter(r=>r.ok).length;endScreen('My mistakes',`${n}/${qs.length}`,'Questions you get right will come back less and less often.',errList(res),playReview)}})}
 function playOpen(q,next){q=q||pick(openPool(filt()));SC.level(.1);
- V().innerHTML=head('Question ouverte')+`<div class="panel" style="display:grid;gap:12px"><p class="mute px" style="margin:0">${esc(lname(q.l))} · réponds comme à l'examen</p><p class="stmt" style="margin:0">${esc(q.q)}</p><textarea id="oa" placeholder="Ta réponse…"></textarea><button class="g big" id="os">Voir les points clés</button><div id="okp"></div></div>`;
- $('#os').onclick=()=>{$('#os').remove();$('#okp').innerHTML=`<p class="px" style="font-size:20px;margin:0 0 6px;color:var(--glow)">Coche ce que ta réponse contient</p><div class="kp">${q.k.map((k,i)=>`<label><input type="checkbox" id="k${i}">${esc(k)}</label>`).join('')}</div><p class="src">Source : ${esc(q.r)}</p><button class="g big" id="od">Valider</button>`;
+ V().innerHTML=head('Open question')+`<div class="panel" style="display:grid;gap:12px"><p class="mute px" style="margin:0">${esc(lname(q.l))} · answer as in the exam</p><p class="stmt" style="margin:0">${esc(q.q)}</p><textarea id="oa" placeholder="Your answer…"></textarea><button class="g big" id="os">Show key points</button><div id="okp"></div></div>`;
+ $('#os').onclick=()=>{$('#os').remove();$('#okp').innerHTML=`<p class="px" style="font-size:20px;margin:0 0 6px;color:var(--glow)">Tick what your answer contains</p><div class="kp">${q.k.map((k,i)=>`<label><input type="checkbox" id="k${i}">${esc(k)}</label>`).join('')}</div><p class="src">Source: ${esc(q.r)}</p><button class="g big" id="od">Submit</button>`;
   V().querySelectorAll('.kp input').forEach(c=>c.onchange=()=>{const n=V().querySelectorAll('.kp input:checked').length;SC.level(n/q.k.length);if(c.checked){SC.good();sfx.ok()}});
-  $('#od').onclick=()=>{const n=q.k.filter((_,i)=>$('#k'+i).checked).length;addXP(n*6);if(next){next(n,q.k.length);return}best('open',Math.round(100*n/q.k.length));endScreen('Question ouverte',`${n}/${q.k.length}`,'points clés couverts','',()=>playOpen())}}}
+  $('#od').onclick=()=>{const n=q.k.filter((_,i)=>$('#k'+i).checked).length;addXP(n*6);if(next){next(n,q.k.length);return}best('open',Math.round(100*n/q.k.length));endScreen('Open question',`${n}/${q.k.length}`,'key points covered','',()=>playOpen())}}}
 function playExam(){const lecs=filt();const mq=weighted(mcqPool(lecs),30),tq=weighted(tfPool(lecs),30),op=pick(openPool(lecs));
- V().innerHTML=head('Examen blanc')+`<div class="panel" style="display:grid;gap:12px"><p class="stmt" style="margin:0">Même format que le vrai examen</p><p style="margin:0">${mq.length} QCM (une bonne réponse, 2 pts, pas de points négatifs), puis ${tq.length} Vrai/Faux (+1 juste, −1 faux, 0 si « Je ne sais pas »), puis 1 question ouverte. Pas de correction pendant l'épreuve : tout est détaillé à la fin.</p><p class="mute" style="margin:0">Compte environ 45 minutes.</p><button class="p big" id="ex">Commencer l'examen</button></div>`;
- $('#ex').onclick=()=>runQs({title:'Examen blanc',exam:true,qs:[...mq,...tq],onEnd:res=>{const pm=res.filter(r=>r.type==='mcq'&&r.ok).length*2,pt=res.filter(r=>r.type==='tf'&&!r.skip).reduce((s,r)=>s+(r.ok?1:-1),0);
-  playOpen(op,(n,k)=>{const tot=pm+pt;best('exam',tot);addXP(tot*2);SC.level(tot/90);endScreen('Examen blanc',`${tot}/90`,`QCM ${pm}/60 · Vrai/Faux ${pt}/30 · question ouverte ${n}/${k} points clés`,`<p class="px" style="font-size:20px">Tes erreurs</p>${errList(res)}`,playExam)})}})}
+ V().innerHTML=head('Mock exam')+`<div class="panel" style="display:grid;gap:12px"><p class="stmt" style="margin:0">Same format as the real exam</p><p style="margin:0">${mq.length} MCQs (one correct answer, 2 pts, no negative marking), then ${tq.length} True/False (+1 right, −1 wrong, 0 for "I don't know"), then 1 open question. No feedback during the exam: everything is explained at the end.</p><p class="mute" style="margin:0">Allow about 45 minutes.</p><button class="p big" id="ex">Start the exam</button></div>`;
+ $('#ex').onclick=()=>runQs({title:'Mock exam',exam:true,qs:[...mq,...tq],onEnd:res=>{const pm=res.filter(r=>r.type==='mcq'&&r.ok).length*2,pt=res.filter(r=>r.type==='tf'&&!r.skip).reduce((s,r)=>s+(r.ok?1:-1),0);
+  playOpen(op,(n,k)=>{const tot=pm+pt;best('exam',tot);addXP(tot*2);SC.level(tot/90);endScreen('Mock exam',`${tot}/90`,`MCQ ${pm}/60 · True/False ${pt}/30 · open question ${n}/${k} key points`,`<p class="px" style="font-size:20px">Your mistakes</p>${errList(res)}`,playExam)})}})}
 
 /* ===== DAILY ===== */
 function playDaily(){const n=curDay(),kind=dayKind(n),lecs=lecsUpTo(n),focus=dayLecs(n),xp0=S.xp;SC.level(.08);
  const finish=()=>{const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ymd(y)?S.streak+1:1;S.last=t}S.done[n]=t;addXP(50+Math.min(50,S.streak*5));save();SC.level(1);SC.good();sfx.win();
-  V().innerHTML=head('Jour '+n+' terminé')+`<div class="panel" style="display:grid;gap:12px;text-align:center"><div class="score">+${S.xp-xp0} XP</div><p class="px" style="font-size:24px;margin:0;color:var(--gold)">Série : ${S.streak} jour${S.streak>1?'s':''} d'affilée</p><p class="mute" style="margin:0">${n<NDAYS?`Demain : ${esc(dayTitle(n+1))}`:'Parcours terminé ! Fais un examen blanc complet.'}</p><button class="g big" data-act="home">Retour au labo</button></div>`};
- const grid=()=>playGrid({lecs,focus,title:`Jour ${n} · 8 questions`,onEnd:(score,got,tot)=>{best('grid',score);finish()}});
- const intro=(txt,go)=>{V().innerHTML=head(`Jour ${n}`)+`<div class="panel" style="display:grid;gap:12px"><p class="stmt" style="margin:0;color:var(--glow)">Au programme</p><p style="margin:0">${txt}</p><button class="g big" id="st">C'est parti</button></div>`;$('#st').onclick=()=>{sfx.click();go()}};
+  V().innerHTML=head('Day '+n+' complete')+`<div class="panel" style="display:grid;gap:12px;text-align:center"><div class="score">+${S.xp-xp0} XP</div><p class="px" style="font-size:24px;margin:0;color:var(--gold)">Streak: ${S.streak} day${S.streak>1?'s':''} in a row</p><p class="mute" style="margin:0">${n<NDAYS?`Tomorrow: ${esc(dayTitle(n+1))}`:'Journey complete! Take a full mock exam.'}</p><button class="g big" data-act="home">Back to the lab</button></div>`};
+ const grid=()=>playGrid({lecs,focus,title:`Day ${n} · 8 questions`,onEnd:(score,got,tot)=>{best('grid',score);finish()}});
+ const intro=(txt,go)=>{V().innerHTML=head(`Day ${n}`)+`<div class="panel" style="display:grid;gap:12px"><p class="stmt" style="margin:0;color:var(--glow)">Today's plan</p><p style="margin:0">${txt}</p><button class="g big" id="st">Let's go</button></div>`;$('#st').onclick=()=>{sfx.click();go()}};
  if(kind==='learn'){const cards=D.plan[n-1];let c=0;
-  const show=()=>{if(c>=cards.length){runQs({title:`Jour ${n} · vérification`,qs:weighted(tfPool(focus),Math.min(4,cards.length)),onEnd:grid});return}const [l,i]=cards[c];const k=L(l).cards[i];S.seen[l+'_'+i]=1;SC.level(.08+.3*c/cards.length);
-   V().innerHTML=head(`Jour ${n} · notion ${c+1}/${cards.length}`)+pips(cards.length,cards.map((_,j)=>j<c?1:null),c)+`<div class="panel ncard" style="margin-top:12px"><span class="px" style="color:var(--gold)">${esc(lname(l))} · ${esc(L(l).short)}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source : ${esc(k.r)}</span></div><div class="row" style="margin-top:14px">${c>0?'<button class="b" id="pv">Précédente</button>':''}<button class="g big grow" id="nv" style="width:auto">${c+1<cards.length?'Notion suivante':'Je me teste'}</button></div>`;
+  const show=()=>{if(c>=cards.length){runQs({title:`Day ${n} · check`,qs:weighted(tfPool(focus),Math.min(4,cards.length)),onEnd:grid});return}const [l,i]=cards[c];const k=L(l).cards[i];S.seen[l+'_'+i]=1;SC.level(.08+.3*c/cards.length);
+   V().innerHTML=head(`Day ${n} · note ${c+1}/${cards.length}`)+pips(cards.length,cards.map((_,j)=>j<c?1:null),c)+`<div class="panel ncard" style="margin-top:12px"><span class="px" style="color:var(--gold)">${esc(lname(l))} · ${esc(L(l).short)}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source: ${esc(k.r)}</span></div><div class="row" style="margin-top:14px">${c>0?'<button class="b" id="pv">Previous</button>':''}<button class="g big grow" id="nv" style="width:auto">${c+1<cards.length?'Next note':'Test myself'}</button></div>`;
    $('#nv').onclick=()=>{sfx.click();c++;show()};$('#nv').focus();if($('#pv'))$('#pv').onclick=()=>{c--;show()}};
-  intro(`${esc(dayTitle(n))}<br><br>1. ${cards.length} notions à lire · 2. ${Math.min(4,cards.length)} Vrai/Faux · 3. 8 questions chronométrées sur tout ce que tu as vu jusqu'ici, sans réutiliser une réponse.`,show)}
+  intro(`${esc(dayTitle(n))}<br><br>1. ${cards.length} notes to read · 2. ${Math.min(4,cards.length)} True/False · 3. 8 timed questions on everything seen so far, without reusing an answer.`,show)}
  else{const mock=kind==='mock';const qs=mock?[...weighted(mcqPool(lecIds()),10),...weighted(tfPool(lecIds()),10)]:[...weighted(mcqPool(lecIds()),5),...weighted(tfPool(lecIds()),5)];
-  intro(`${mock?'Mini-examen':'Révision ciblée'} : ${qs.length} questions tirées surtout parmi tes points faibles, puis 8 questions chronométrées sur tout le programme.${mock?' Après ce défi, fais un examen blanc complet si tu as le temps.':''}`,()=>runQs({title:`Jour ${n} · ${mock?'mini-examen':'révision'}`,qs,onEnd:grid}))}}
+  intro(`${mock?'Mini-exam':'Targeted review'}: ${qs.length} questions drawn mostly from your weak points, then 8 timed questions on the whole course.${mock?' After this, take a full mock exam if you have time.':''}`,()=>runQs({title:`Day ${n} · ${mock?'mini-exam':'review'}`,qs,onEnd:grid}))}}
 
 /* ===== router ===== */
 function route(){if(!D)return;stopTick();const sp=$('#sndp');if(sp)sp.hidden=true;const h=location.hash.slice(1)||'home';scrollTo(0,0);
- ({home,arcade,progress,daily:playDaily,grid:()=>playGrid({lecs:filt(),title:'Grille de 8',onEnd:gridEnd('Grille de 8',()=>route())}),pop:()=>playPN('pop'),niche:()=>playPN('niche'),order:()=>playDuel('order'),size:()=>playDuel('size'),seq:playSeq,tf:playBlitz,mcq:playMCQ,open:()=>playOpen(),review:playReview,exam:playExam}[h]||home)();pills()}
+ ({home,arcade,progress,daily:playDaily,grid:()=>playGrid({lecs:filt(),title:'Grid of 8',onEnd:gridEnd('Grid of 8',()=>route())}),pop:()=>playPN('pop'),niche:()=>playPN('niche'),order:()=>playDuel('order'),size:()=>playDuel('size'),seq:playSeq,tf:playBlitz,mcq:playMCQ,open:()=>playOpen(),review:playReview,exam:playExam}[h]||home)();pills()}
 addEventListener('hashchange',route);
 load();pills();
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;buildIdx();route();sync()}).catch(()=>{$('#ld').textContent='Impossible de charger les questions. Recharge la page.'});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;buildIdx();route();sync()}).catch(()=>{$('#ld').textContent='Could not load the questions. Reload the page.'});
 }
 </script>
 </body>
