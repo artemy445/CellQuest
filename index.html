@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CellQuest BIO-205</title>
-<meta name="claude:search" content="A calm pixel-art study game set in a vast research hall at night, lit by soft neon tubes, glowing bioreactors, monitors and bioluminescent plants. A small lab robot wanders the floor, hops when answers are right and sparks when they are wrong. Players do a daily challenge of concept cards and eight timed questions where each answer can be used only once, plus an arcade of popular-or-niche rounds, ordering duels, true-or-false blitzes, quizzes and mock exams.">
+<meta name="claude:search" content="A calm pixel-art study game set in a vast research hall at night, seen wide-angle, lit by soft neon tubes, glowing bioreactors, a DNA hologram, a jellyfish aquarium, monitors and server racks, with soft digital night music and lab ambience. A small lab robot wanders the floor, hops when answers are right and sparks when they are wrong. Players do a daily challenge of concept cards and eight timed questions where each answer can be used only once, plus an arcade of popular-or-niche rounds, ordering duels, true-or-false blitzes, quizzes and mock exams.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -45,7 +45,7 @@ main{max-width:820px;margin:0 auto;padding:0 16px 60px}
 <div class="wrap">
 <header class="top">
   <button class="logo" id="home" aria-label="Accueil">CellQuest</button>
-  <div class="pills"><span id="pills" class="row" style="gap:6px"></span><button class="snd" id="snd" aria-label="Son">Son : oui</button></div>
+  <div class="pills"><span id="pills"></span><button class="snd" id="snd" aria-label="Réglages du son" aria-expanded="false"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c2 1.6 2 6.4 0 8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button><div id="sndp" class="panel" hidden></div></div>
 </header>
 <style>
 .hero{margin-top:min(22vh,190px)}
@@ -168,6 +168,25 @@ textarea{width:100%;min-height:160px;border:3px solid var(--edge);padding:12px;b
 .score{text-shadow:0 0 24px rgba(255,233,168,.45)}
 textarea{border-radius:6px}
 </style>
+<style>
+.top{padding:14px 16px}
+.logo{font-size:20px;opacity:.9}
+.pills{position:relative}
+#sndp{position:absolute;right:0;top:46px;z-index:5;min-width:220px;display:grid;gap:6px;padding:14px}
+.tog{display:flex;gap:10px;align-items:center;font-size:15px;min-height:36px}
+.tog input{width:20px;height:20px;accent-color:#7ff3dc}
+.snd{display:grid;place-items:center;width:40px;height:36px;padding:0;color:var(--glow)}
+.home{display:grid;justify-items:center;gap:14px;margin-top:min(36vh,330px);text-align:center}
+.home .title{margin:0}.home .sub{margin:0}
+.daybtn{display:grid;gap:2px;max-width:420px;padding:14px 22px}
+.daybtn span{font-size:24px}.daybtn small{font-family:Nunito;font-weight:700;font-size:14px;opacity:.8;letter-spacing:0}
+.two{justify-content:center;gap:12px;width:100%;max-width:420px}.two button{flex:1}
+.list2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-top:12px}
+.list2 button{background:var(--panel);color:var(--ink);border:2px solid var(--edge);border-radius:6px;font-size:16px;backdrop-filter:blur(5px)}
+.filt{margin-top:14px;color:var(--mute);font-size:14px}.filt summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.back{width:44px;padding:0;font-size:20px}
+.mode{min-height:96px}
+</style>
 <script>
 {
 const START=new Date(2026,11,17),EXAM=new Date(2027,0,22),NDAYS=36,LEARN=32,QTIME=30;
@@ -191,80 +210,94 @@ const L=id=>D.lectures.find(l=>l.id===id);
 const lname=id=>id===13?'Paper 1':id===14?'Paper 2':'Cours '+id;
 const stopTick=()=>{clearInterval(TICK);TICK=null};
 
-/* ===== vast night research hall, soft neon, with a small lab robot ===== */
+/* ===== wide-angle night research hall, soft neon, with a small lab robot ===== */
 const SC=(()=>{const cv=$('#scene'),cx=cv.getContext('2d');const bg=document.createElement('canvas'),bx=bg.getContext('2d');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let W=320,H=240,f,VX,VY,t=0,raf=0,lvl=.2,tl=.2,mood=0,moodT=0,jump=0,shake=0;
- const CAM=1.6,HW=3.2,HT=3.4,ZB=10;
- const R={x:0,tx:0,z:4,dir:1,step:0,pause:0};let sparks=[],dust=[],bubs=[],stars=[],monitors=[],reactors=[],plants=[],tubes=[];
+ const CAM=1.7,HW=4.4,HT=3.8,ZB=15;
+ const R={x:0,tx:0,z:6,dir:1,step:0,pause:0,moving:false,sx:0,sy:0};
+ let sparks=[],dust=[],bubs=[],stars=[],monitors=[],reactors=[],plants=[],tubes=[],racks=[],jelly=[],tank=null,hood=null,cent=[],holo=null;
  const P=(x,y,z)=>[VX+x*f/z,VY+(CAM-y)*f/z];
  function poly(c,pts,col){c.fillStyle=col;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill()}
  function line(c,a,b,col,w=1){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
- function glow(x,y,r,col,a){if(r<1)return;const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)}
- const C={cy:'rgba(127,243,220,A)',li:'rgba(199,166,255,A)',pk:'rgba(255,156,207,A)',lm:'rgba(198,255,140,A)',bl:'rgba(140,180,255,A)'};
- function size(){const a=innerWidth/innerHeight;H=innerWidth<700?300:240;W=Math.max(140,Math.round(H*a));cv.width=bg.width=W;cv.height=bg.height=H;f=.55*H;VX=W/2;VY=.33*H;
-  stars=Array.from({length:40},(_,i)=>({x:Math.random(),y:Math.random(),p:Math.random()*6}));dust=Array.from({length:Math.round(W/10)},()=>({x:Math.random()*W,y:Math.random()*H,v:.02+Math.random()*.05,c:pick(['cy','li','pk'])}));
-  build()}
- function build(){const c=bx;c.imageSmoothingEnabled=false;
-  c.fillStyle='#070a18';c.fillRect(0,0,W,H);
-  const zn=.6;
-  poly(c,[P(-HW,0,ZB),P(-HW,HT,ZB),P(-HW,HT,zn),P(-HW,0,zn)],'#0b1029');
-  poly(c,[P(HW,0,ZB),P(HW,HT,ZB),P(HW,HT,zn),P(HW,0,zn)],'#0b1029');
-  poly(c,[P(-HW,0,ZB),P(HW,0,ZB),P(HW,0,zn),P(-HW,0,zn)],'#090d20');
-  poly(c,[P(-HW,HT,ZB),P(HW,HT,ZB),P(HW,HT,zn),P(-HW,HT,zn)],'#070a19');
-  const [bx0,by0]=P(-HW,HT,ZB),[bx1,by1]=P(HW,0,ZB);c.fillStyle='#0d1433';c.fillRect(bx0,by0,bx1-bx0,by1-by0);
-  // back windows with night sky
-  for(const [x0,x1] of [[-2.7,-1.0],[-.8,.8],[1.0,2.7]]){const [a,b]=P(x0,3.0,ZB),[d,e]=P(x1,1.0,ZB);const g=c.createLinearGradient(0,b,0,e);g.addColorStop(0,'#0a0f2c');g.addColorStop(1,'#1b1f4d');c.fillStyle=g;c.fillRect(a,b,d-a,e-b);c.fillStyle='#16204a';c.fillRect(a,b,d-a,1);c.fillRect(a,e-1,d-a,1);c.fillRect((a+d)/2,b,1,e-b)}
-  {const [mx,my]=P(.35,2.6,ZB);c.fillStyle='#dfe8ff';c.fillRect(mx|0,my|0,3,3);c.fillStyle='#0f1638';c.fillRect((mx|0)+1,(my|0),2,2)}
+ function glow(x,y,r,col,a){if(r<1||a<=0)return;const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)}
+ const C={cy:'rgba(127,243,220,A)',li:'rgba(199,166,255,A)',pk:'rgba(255,156,207,A)',lm:'rgba(198,255,140,A)',bl:'rgba(140,180,255,A)',am:'rgba(255,214,150,A)'};
+ function size(){const a=innerWidth/innerHeight;H=innerWidth<700?320:260;W=Math.max(150,Math.round(H*a));cv.width=bg.width=W;cv.height=bg.height=H;f=.4*H;VX=W/2;VY=.36*H;
+  stars=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6}));dust=Array.from({length:Math.round(W/9)},()=>({x:Math.random()*W,y:Math.random()*H,v:.015+Math.random()*.04,c:pick(['cy','li','pk'])}));build()}
+ function box(c,x0,x1,y0,y1,za,zb,top,side,front){poly(c,[P(x0,y1,za),P(x1,y1,za),P(x1,y1,zb),P(x0,y1,zb)],top);const xi=Math.abs(x0)<Math.abs(x1)?x0:x1;poly(c,[P(xi,y0,za),P(xi,y1,za),P(xi,y1,zb),P(xi,y0,zb)],side);poly(c,[P(x0,y0,za),P(x1,y0,za),P(x1,y1,za),P(x0,y1,za)],front)}
+ function build(){const c=bx;c.imageSmoothingEnabled=false;c.fillStyle='#060918';c.fillRect(0,0,W,H);const zn=.6;
+  poly(c,[P(-HW,0,ZB),P(-HW,HT,ZB),P(-HW,HT,zn),P(-HW,0,zn)],'#0a0f27');poly(c,[P(HW,0,ZB),P(HW,HT,ZB),P(HW,HT,zn),P(HW,0,zn)],'#0a0f27');
+  poly(c,[P(-HW,0,ZB),P(HW,0,ZB),P(HW,0,zn),P(-HW,0,zn)],'#080c1e');poly(c,[P(-HW,HT,ZB),P(HW,HT,ZB),P(HW,HT,zn),P(-HW,HT,zn)],'#060918');
+  const [b0x,b0y]=P(-HW,HT,ZB),[b1x,b1y]=P(HW,0,ZB);c.fillStyle='#0c1331';c.fillRect(b0x,b0y,b1x-b0x,b1y-b0y);
+  // back windows (tall, panoramic)
+  for(const [x0,x1] of [[-4,-2.2],[-2,-.1],[.1,2],[2.2,4]]){const [a,b]=P(x0,3.4,ZB),[d,e]=P(x1,1.1,ZB);const g=c.createLinearGradient(0,b,0,e);g.addColorStop(0,'#080c26');g.addColorStop(1,'#1c1d4c');c.fillStyle=g;c.fillRect(a,b,d-a,e-b);c.fillStyle='#141c44';c.fillRect(a,e-1,d-a,1)}
+  // distant city glow on the horizon of back windows
+  for(let i=0;i<40;i++){const x=-4+i*.2,h=.1+((i*37)%7)*.06;const [a,b]=P(x,1.1+h,ZB),[d,e]=P(x+.17,1.1,ZB);c.fillStyle='#121842';c.fillRect(a,b,Math.max(1,d-a),e-b);if(i%3===0){c.fillStyle='#3a3f7a';c.fillRect(a+1,b+1,1,1)}}
+  {const [mx,my]=P(2.9,3.0,ZB);c.fillStyle='#e3ebff';c.fillRect(mx|0,my|0,3,3);c.fillStyle='#0b1030';c.fillRect((mx|0)+1,my|0,2,2)}
   // side windows
-  for(const s of [-1,1])for(const [za,zb] of [[2,3],[4,5.2],[6.4,7.6],[8.6,9.6]])poly(c,[P(s*HW,2.9,za),P(s*HW,2.9,zb),P(s*HW,1.1,zb),P(s*HW,1.1,za)],'#111a42');
-  // floor tiles + ceiling beams
-  c.globalAlpha=.55;for(let x=-HW;x<=HW+.01;x+=.8){line(c,P(x,0,zn),P(x,0,ZB),'#141c3e');line(c,P(x,HT,zn),P(x,HT,ZB),'#0f1533')}
-  for(const z of [1,1.4,2,2.7,3.5,4.5,5.6,7,8.5]){line(c,P(-HW,0,z),P(HW,0,z),'#141c3e');line(c,P(-HW,HT,z),P(HW,HT,z),'#0f1533')}c.globalAlpha=1;
+  for(const s of [-1,1])for(const [za,zb] of [[2,3],[4.2,5.6],[7,8.6],[10,11.8]])poly(c,[P(s*HW,3.1,za),P(s*HW,3.1,zb),P(s*HW,1.3,zb),P(s*HW,1.3,za)],'#0f173e');
+  // floor & ceiling grid
+  c.globalAlpha=.5;for(let x=-HW;x<=HW+.01;x+=.8){line(c,P(x,0,zn),P(x,0,ZB),'#131a3b');line(c,P(x,HT,zn),P(x,HT,ZB),'#0d1330')}
+  for(const z of [1,1.4,2,2.8,3.8,5,6.5,8.2,10.2,12.5]){line(c,P(-HW,0,z),P(HW,0,z),'#131a3b');line(c,P(-HW,HT,z),P(HW,HT,z),'#0d1330')}c.globalAlpha=1;
+  // server racks on left wall (blinking LEDs)
+  racks=[];for(const z0 of [5,5.8,6.6]){const z1=z0+.6;poly(c,[P(-HW,2.3,z0),P(-HW,2.3,z1),P(-HW,0,z1),P(-HW,0,z0)],'#151b40');for(let k=0;k<7;k++){const [lx,ly]=P(-HW,.3+k*.28,z0+.3);racks.push({x:lx,y:ly,ph:Math.random()*20,col:pick(['cy','lm','bl'])})}}
+  // fume hood on right wall
+  {const za=5,zb=7;poly(c,[P(HW,2.6,za),P(HW,2.6,zb),P(HW,.9,zb),P(HW,.9,za)],'#141a3c');const q=[P(HW-.02,2.2,za+.2),P(HW-.02,2.2,zb-.2),P(HW-.02,1.1,zb-.2),P(HW-.02,1.1,za+.2)];hood={q,c:P(HW,1.65,(za+zb)/2)}}
   // bioreactors along back wall
-  reactors=[];[[-2.5,'cy'],[-1.75,'lm'],[1.75,'li'],[2.5,'pk']].forEach(([x,col],i)=>{const z=9.3,w=.26,h=2.3;const [l,tp]=P(x-w,h,z),[r,bt]=P(x+w,0,z);c.fillStyle='#1a2350';c.fillRect(l-1,tp-2,r-l+2,2);c.fillRect(l-1,bt-2,r-l+2,2);c.fillStyle='#0c1230';c.fillRect(l,tp,r-l,bt-tp);reactors.push({l,tp,r,bt,col,ph:i*1.7})});
-  // plants (bioluminescent) on floor
-  plants=[];for(const [x,z,col] of [[-1.05,9,'cy'],[1.05,9,'pk'],[-3,8,'lm'],[3,8,'cy'],[-3,6,'li'],[3,6,'lm']]){const [px,py]=P(x,0,z);const s=Math.max(1,Math.round(f/z/22));c.fillStyle='#232a52';c.fillRect(px-2*s,py-3*s,4*s,3*s);plants.push({x:px,y:py-3*s,s,col,ph:Math.random()*6})}
-  // benches
-  monitors=[];const segs=[[7,8.6],[4.6,6.4],[2.2,4.0]];
-  for(const [za,zb] of segs)for(const s of [-1,1]){const x0=s*1.35,x1=s*2.55,y=.95;
-   poly(c,[P(x0,y,za),P(x1,y,za),P(x1,y,zb),P(x0,y,zb)],'#1a2046');
-   poly(c,[P(x0,0,za),P(x0,y,za),P(x0,y,zb),P(x0,0,zb)],'#121735');
-   poly(c,[P(x0,0,za),P(x1,0,za),P(x1,y,za),P(x0,y,za)],'#0e132c');
-   line(c,P(x0,y,za),P(x0,y,zb),'#2c3670');
-   // items: monitor + flasks
-   const zm=(za+zb)/2;const [mx,my]=P(s*1.95,y+.42,zm),[mx2,my2]=P(s*1.95+.3,y+.1,zm);const mw=Math.abs(mx2-mx),mh=Math.abs(my2-my);c.fillStyle='#202852';c.fillRect(Math.min(mx,mx2)-1,my-1,mw+2,mh+2);monitors.push({x:Math.min(mx,mx2),y:my,w:mw,h:mh,col:s<0?'cy':'li',ph:Math.random()*9,kind:(za*3|0)%2});
-   const [sx,sy]=P(s*1.95,y+.08,zm);c.fillStyle='#202852';c.fillRect(sx-.5,sy,1,Math.max(1,f/zm*.06));
-   for(const dz of [-.6,.55]){const [fx,fy]=P(s*1.55,y,zm+dz);const fs=Math.max(1,Math.round(f/(zm+dz)/18));c.fillStyle='#2a3366';c.fillRect(fx-fs,fy-3*fs,2*fs,3*fs)}}
-  // ceiling neon housings
-  tubes=[];for(const z of [2,3.4,5,6.6,8.2])for(const [a,b] of [[-1.7,-.45],[.45,1.7]]){const A=P(a,HT-.12,z),B=P(b,HT-.12,z);line(c,A,B,'#1b2350',Math.max(1,f/z*.07));tubes.push({A,B,z,F:P((a+b)/2,0,z),col:z>6?'li':'cy'})}
+  reactors=[];[[-3.5,'cy'],[-2.9,'lm'],[2.9,'li'],[3.5,'pk']].forEach(([x,col],i)=>{const z=14.2,w=.24,h=2.6;const [l,tp]=P(x-w,h,z),[r,bt]=P(x+w,0,z);c.fillStyle='#1a2350';c.fillRect(l-1,tp-1,r-l+2,1);c.fillRect(l-1,bt-1,r-l+2,1);c.fillStyle='#0b1130';c.fillRect(l,tp,r-l,bt-tp);reactors.push({l,tp,r,bt,col,ph:i*1.7})});
+  // DNA hologram projector at back centre
+  {const z=12.5;const [px,py]=P(0,0,z);const w=Math.max(3,f/z*.7);c.fillStyle='#1b2350';c.fillRect(px-w/2,py-2,w,2);holo={z,x:0}}
+  // aquarium with jellyfish (right back)
+  {const x0=1.7,x1=2.7,za=11,y1=1.5;const a=P(x0,y1,za),b=P(x1,0,za);c.fillStyle='#0b1636';c.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);c.fillStyle='#1d2a5a';c.fillRect(a[0]-1,a[1]-1,b[0]-a[0]+2,1);c.fillRect(a[0]-1,b[1],b[0]-a[0]+2,1);tank={l:a[0],t:a[1],r:b[0],b:b[1]};jelly=[0,1,2].map(i=>({x:.2+i*.3,y:.4+i*.15,ph:i*2}))}
+  // plants
+  plants=[];for(const [x,z,col] of [[-1.3,13,'cy'],[1.3,13,'pk'],[-4.1,9,'lm'],[4.1,9,'cy'],[-4.1,3.5,'li'],[-.9,8.8,'lm']]){const [px,py]=P(x,0,z);const s=Math.max(1,Math.round(f/z/26));c.fillStyle='#222a52';c.fillRect(px-2*s,py-2*s,4*s,2*s);plants.push({x:px,y:py-2*s,s,col,ph:Math.random()*6})}
+  // benches (3 rows each side)
+  monitors=[];cent=[];const segs=[[10,12],[7,9],[4,6],[1.9,3.4]];
+  segs.forEach(([za,zb],si)=>{for(const s of [-1,1]){const x0=s*1.5,x1=s*2.9,y=.95;box(c,x0,x1,0,y,za,zb,'#191f45','#11163a','#0d1230');line(c,P(x0,y,za),P(x0,y,zb),'#2b356e');
+   const zm=(za+zb)/2,mw=.36,mh=.3;const [ax,ay]=P(s*2.2,y+.1+mh,zm),[bx2,by2]=P(s*2.2+mw,y+.1,zm);const L=Math.min(ax,bx2),Wm=Math.abs(bx2-ax),Hm=Math.abs(by2-ay);c.fillStyle='#1d2550';c.fillRect(L-1,ay-1,Wm+2,Hm+2);monitors.push({x:L,y:ay,w:Wm,h:Hm,col:s<0?'cy':'li',ph:Math.random()*9,kind:si%2});
+   for(const dz of [-.6,.6]){const [fx,fy]=P(s*1.75,y,zm+dz);const fs=Math.max(1,Math.round(f/(zm+dz)/26));c.fillStyle='#29336a';c.fillRect(fx-fs,fy-2*fs,2*fs,2*fs);c.fillRect(fx-fs/2,fy-3*fs,fs,fs)}
+   if(si===1&&s>0){const [qx,qy]=P(s*2.6,y,zm-.6);cent.push({x:qx,y:qy,r:Math.max(2,f/zm*.16)})}
+   if(si===2&&s<0){const [mx,my]=P(s*2.6,y,zm+.5);const ms=Math.max(1,Math.round(f/zm/24));c.fillStyle='#2f3a78';c.fillRect(mx,my-5*ms,ms,5*ms);c.fillRect(mx-ms,my-6*ms,3*ms,ms);c.fillRect(mx-ms,my-ms,3*ms,ms)}}});
+  // ceiling neon
+  tubes=[];for(const z of [2,3.2,4.6,6.2,8,10,12.4])for(const [a,b] of [[-2.2,-.6],[.6,2.2]]){const A=P(a,HT-.1,z),B=P(b,HT-.1,z);line(c,A,B,'#182048',Math.max(1,f/z*.06));tubes.push({A,B,z,F:P((a+b)/2,0,z),col:z>7?'li':'cy'})}
  }
  const ROB=['....a....','....m....','.hhhhhhh.','.hsssssh.','.hseseh..','.hsssssh.','.hhhhhhh.','..bbbbb..','.bb.b.bb.','..bbbbb..','..w...w..'];
- function robot(){const zTarget=(()=>{const st=document.querySelector('.stage');if(st){const r=st.getBoundingClientRect();if(r.bottom>10&&r.height>20){const ys=r.bottom*H/innerHeight-2;if(ys>VY+2)return Math.max(3,Math.min(9,CAM*f/(ys-VY)))}}return 6})();
-  R.z+=(zTarget-R.z)*.08;
-  if(mood<0){R.pause=Math.max(R.pause,1)}else if(R.pause>0)R.pause--;else{const sp=.006*(R.z/4);if(Math.abs(R.tx-R.x)<.02){R.pause=60+Math.random()*160;R.tx=(Math.random()*1.8-.9)}else{R.dir=Math.sign(R.tx-R.x);R.x+=R.dir*sp;R.step++}}
-  const s=Math.max(1,Math.round(.62*f/R.z/11));let [x,y]=P(R.x,0,R.z);if(jump>0){y-=Math.sin(jump/30*Math.PI)*s*6;jump--}if(shake>0){x+=(shake--%4<2?1:-1)*s}
-  const x0=Math.round(x-4.5*s),y0=Math.round(y-11*s);
-  const eye=mood>0?'#c6ff8c':mood<0?'#ff6b7d':'#7ff3dc',ant=mood>0?'#c6ff8c':mood<0?'#ff6b7d':(Math.floor(t/40)%2?'#7ff3dc':'#3b5f6a');
-  cx.globalCompositeOperation='lighter';glow(x,y0+3*s,8*s,mood<0?'rgba(255,107,125,A)':C.cy,.18+(mood>0?.15:0));glow(x,y,6*s,'rgba(127,243,220,A)',.08);cx.globalCompositeOperation='source-over';
-  const pal={a:ant,m:'#5a6aa8',h:'#9fb0e0',s:'#0a1a24',e:eye,b:'#6d7fb8',w:(R.step>>3)%2&&!R.pause?'#525d93':'#3a4270'};
+ function robot(){const zT=(()=>{const st=document.querySelector('.stage');if(st){const r=st.getBoundingClientRect();if(r.bottom>10&&r.height>20){const ys=r.bottom*H/innerHeight-2;if(ys>VY+2)return Math.max(3,Math.min(11,CAM*f/(ys-VY)))}}return 7.5})();
+  R.z+=(zT-R.z)*.08;R.moving=false;
+  if(mood<0)R.pause=Math.max(R.pause,1);else if(R.pause>0)R.pause--;else{const sp=.005*(R.z/4);if(Math.abs(R.tx-R.x)<.02){R.pause=80+Math.random()*200;R.tx=Math.random()*2-1}else{R.dir=Math.sign(R.tx-R.x);R.x+=R.dir*sp;R.step++;R.moving=true}}
+  const s=Math.max(1,Math.round(.62*f/R.z/11));let [x,y]=P(R.x,0,R.z);if(jump>0){y-=Math.sin(jump/30*Math.PI)*s*6;jump--}if(shake>0)x+=(shake--%4<2?1:-1)*s;
+  const x0=Math.round(x-4.5*s),y0=Math.round(y-11*s),eye=mood>0?'#c6ff8c':mood<0?'#ff6b7d':'#7ff3dc',ant=mood>0?'#c6ff8c':mood<0?'#ff6b7d':(Math.floor(t/40)%2?'#7ff3dc':'#3b5f6a');
+  cx.globalCompositeOperation='lighter';glow(x,y0+3*s,8*s,mood<0?'rgba(255,107,125,A)':C.cy,.16+(mood>0?.15:0));cx.globalCompositeOperation='source-over';
+  cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(x0+s,y-1,7*s,1);
+  const pal={a:ant,m:'#5a6aa8',h:'#9fb0e0',s:'#0a1a24',e:eye,b:'#6d7fb8',w:(R.step>>3)%2&&R.moving?'#525d93':'#3a4270'};
   ROB.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;cx.fillStyle=pal[ch];const ii=R.dir<0?row.length-1-i:i;cx.fillRect(x0+ii*s,y0+j*s,s,s)}});
-  if(mood>0){cx.fillStyle=eye;cx.fillRect(x0+3*s,y0+5*s,3*s,s)}else if(mood<0){cx.fillStyle=eye;cx.fillRect(x0+3*s,y0+5*s,3*s,s);if(t%6===0)sparks.push({x:x,y:y0,vx:(Math.random()-.5)*.4,vy:-.3,l:40,c:'#8a90b0'})}
+  if(mood!==0){cx.fillStyle=eye;cx.fillRect(x0+3*s,y0+5*s,3*s,s);if(mood<0&&t%6===0)sparks.push({x,y:y0,vx:(Math.random()-.5)*.4,vy:-.3,l:40,c:'#8a90b0'})}
   R.sx=x;R.sy=y0}
- function draw(){t++;if(moodT>0&&--moodT===0)mood=0;lvl+=(tl-lvl)*.04;const br=.75+.25*Math.sin(t/240);
+ function draw(){t++;if(moodT>0&&--moodT===0)mood=0;lvl+=(tl-lvl)*.04;const br=.75+.25*Math.sin(t/240),L=.55+.45*lvl;
   cx.imageSmoothingEnabled=false;cx.drawImage(bg,0,0);
-  // twinkling stars in back windows
-  for(const s of stars){const [a,b]=P(-2.7+s.x*5.4,1.2+s.y*1.7,ZB);const on=Math.sin(t/90+s.p)>-.2;if(on){cx.fillStyle=s.p>5?'#ffe9a8':'#cfe0ff';cx.fillRect(a|0,b|0,1,1)}}
+  for(const s of stars){const [a,b]=P(-4+s.x*8,1.6+s.y*1.8,ZB);if(Math.sin(t/90+s.p)>-.2){cx.fillStyle=s.p>5?'#ffe9a8':'#cfe0ff';cx.fillRect(a|0,b|0,1,1)}}
   cx.globalCompositeOperation='lighter';
-  const L=.55+.45*lvl;
-  for(const tb of tubes){const a=(.5+.2*Math.sin(t/200+tb.z))*L;cx.globalAlpha=a;line(cx,tb.A,tb.B,tb.col==='cy'?'#7ff3dc':'#c7a6ff',Math.max(1,f/tb.z*.05));cx.globalAlpha=1;const m=[(tb.A[0]+tb.B[0])/2,tb.A[1]];glow(m[0],m[1],f/tb.z*.9,C[tb.col],.07*a);glow(tb.F[0],tb.F[1],f/tb.z*.7,C[tb.col],.05*a)}
-  for(const r of reactors){const lvR=.45+.45*lvl+.04*Math.sin(t/120+r.ph);const top=r.bt-(r.bt-r.tp)*lvR;cx.globalAlpha=.55+.2*Math.sin(t/150+r.ph);const col=C[r.col];cx.fillStyle=col.replace('A',.85);cx.fillRect(r.l+1,top,r.r-r.l-2,r.bt-top-2);cx.globalAlpha=1;glow((r.l+r.r)/2,(top+r.bt)/2,(r.r-r.l)*3.2,col,.12*br*(.6+lvl*.6));
-   if(Math.random()<.05+lvl*.08)bubs.push({x:r.l+1+Math.random()*(r.r-r.l-2),y:r.bt-3,top,v:.15+Math.random()*.25})}
-  bubs=bubs.filter(b=>{b.y-=b.v;if(b.y<b.top)return false;cx.fillStyle='rgba(235,255,250,.8)';cx.fillRect(b.x|0,b.y|0,1,1);return true});
-  for(const p of plants){const a=.5+.4*Math.sin(t/110+p.ph);cx.fillStyle=C[p.col].replace('A',a);const s=p.s;for(const [dx,dy] of [[0,-1],[-1,-2],[1,-2],[0,-3],[-2,-3],[2,-4],[0,-5],[-1,-4]])cx.fillRect(p.x+dx*s,p.y+dy*s,s,s);glow(p.x,p.y-3*s,7*s,C[p.col],.12*a)}
-  for(const m of monitors){const col=C[m.col];cx.fillStyle=col.replace('A',.08);cx.fillRect(m.x,m.y,m.w,m.h);cx.fillStyle=col.replace('A',.85);if(m.w>=3)for(let i=0;i<m.w;i++){const v=m.kind?Math.sin((i+t/12+m.ph)*.9)*.35+.5:((i*7+(t/8|0))%5)/5;cx.fillRect(m.x+i,m.y+Math.round((1-v)*(m.h-1)),1,1)}glow(m.x+m.w/2,m.y+m.h/2,m.w*1.6,col,.07*br)}
+  for(const tb of tubes){const a=(.5+.2*Math.sin(t/220+tb.z))*L;cx.globalAlpha=a;line(cx,tb.A,tb.B,tb.col==='cy'?'#7ff3dc':'#c7a6ff',Math.max(1,f/tb.z*.04));cx.globalAlpha=1;glow((tb.A[0]+tb.B[0])/2,tb.A[1],f/tb.z*.9,C[tb.col],.06*a);glow(tb.F[0],tb.F[1],f/tb.z*.8,C[tb.col],.045*a)}
+  for(const r of reactors){const lv=.45+.45*lvl+.04*Math.sin(t/120+r.ph),top=r.bt-(r.bt-r.tp)*lv;cx.fillStyle=C[r.col].replace('A',.5+.2*Math.sin(t/150+r.ph));cx.fillRect(r.l+1,top,Math.max(1,r.r-r.l-2),r.bt-top-1);glow((r.l+r.r)/2,(top+r.bt)/2,(r.r-r.l)*3.5,C[r.col],.12*br*(.6+lvl*.6));if(Math.random()<.04+lvl*.06)bubs.push({x:r.l+1+Math.random()*Math.max(1,r.r-r.l-2),y:r.bt-2,top,v:.12+Math.random()*.2})}
+  bubs=bubs.filter(b=>{b.y-=b.v;if(b.y<b.top)return false;cx.fillStyle='rgba(235,255,250,.75)';cx.fillRect(b.x|0,b.y|0,1,1);return true});
+  // DNA hologram
+  if(holo){const z=holo.z,s=f/z,[bx0,by0]=P(0,.25,z),hgt=2.3*s,amp=.38*s;glow(bx0,by0-hgt/2,hgt*.7,C.cy,.07*L);
+   for(let i=0;i<34;i++){const yy=by0-i*hgt/34,ph=i*.42+t/70,xa=bx0+Math.sin(ph)*amp,xb=bx0+Math.sin(ph+Math.PI)*amp,fa=Math.cos(ph)>0;
+    cx.fillStyle=C.cy.replace('A',fa?.85:.35);cx.fillRect(xa|0,yy|0,1,1);cx.fillStyle=C.pk.replace('A',fa?.35:.85);cx.fillRect(xb|0,yy|0,1,1);
+    if(i%3===0){cx.fillStyle=C.li.replace('A',.25);const l=Math.min(xa,xb),w=Math.abs(xa-xb);cx.fillRect(l|0,yy|0,w|0,1)}}
+   cx.fillStyle=C.cy.replace('A',.12);cx.beginPath();cx.moveTo(bx0-amp*1.4,by0);cx.lineTo(bx0+amp*1.4,by0);cx.lineTo(bx0+amp*.3,by0-hgt);cx.lineTo(bx0-amp*.3,by0-hgt);cx.fill()}
+  // aquarium & jellyfish
+  if(tank){const tw=tank.r-tank.l,th=tank.b-tank.t;cx.fillStyle=C.bl.replace('A',.1);cx.fillRect(tank.l,tank.t,tw,th);glow(tank.l+tw/2,tank.t+th/2,tw,C.bl,.08*br);
+   for(const j of jelly){const jx=tank.l+tw*(j.x+.08*Math.sin(t/300+j.ph)),jy=tank.t+th*(j.y+.12*Math.sin(t/160+j.ph));cx.fillStyle=C.pk.replace('A',.85);cx.fillRect(jx|0,jy|0,3,1);cx.fillRect((jx|0)+1,(jy|0)-1,1,1);cx.fillStyle=C.pk.replace('A',.4);for(const dx of [0,2])cx.fillRect((jx|0)+dx,(jy|0)+1+((t/20+dx)%2|0),1,2);glow(jx+1,jy,4,C.pk,.25)}}
+  // fume hood
+  if(hood){cx.fillStyle=C.li.replace('A',.1+.05*Math.sin(t/200));cx.beginPath();hood.q.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.fill();glow(hood.c[0],hood.c[1],f/6*.9,C.li,.07*br)}
+  // racks LEDs
+  for(const k of racks){if(Math.sin(t/(14+k.ph)+k.ph)>.2){cx.fillStyle=C[k.col].replace('A',.9);cx.fillRect(k.x|0,k.y|0,1,1)}}
+  for(const p of plants){const a=.5+.4*Math.sin(t/110+p.ph),s=p.s;cx.fillStyle=C[p.col].replace('A',a);for(const [dx,dy] of [[0,-1],[-1,-2],[1,-2],[0,-3],[-1,-4],[1,-4]])cx.fillRect(p.x+dx*s,p.y+dy*s,s,s);glow(p.x,p.y-2*s,6*s,C[p.col],.12*a)}
+  for(const m of monitors){const col=C[m.col];cx.fillStyle=col.replace('A',.08);cx.fillRect(m.x,m.y,m.w,m.h);cx.fillStyle=col.replace('A',.85);if(m.w>=3)for(let i=0;i<m.w;i++){const v=m.kind?Math.sin((i+t/12+m.ph)*.9)*.35+.5:((i*7+(t/8|0))%5)/5;cx.fillRect(m.x+i,m.y+Math.round((1-v)*Math.max(0,m.h-1)),1,1)}glow(m.x+m.w/2,m.y+m.h/2,m.w*1.6,col,.07*br)}
+  for(const q of cent){const a=t/6;cx.fillStyle=C.am.replace('A',.8);cx.fillRect((q.x+Math.cos(a)*q.r*.5)|0,(q.y-q.r*.4+Math.sin(a)*q.r*.2)|0,1,1);glow(q.x,q.y-q.r*.4,q.r*1.5,C.am,.08)}
   cx.globalCompositeOperation='source-over';
-  for(const d of dust){d.y-=d.v;d.x+=Math.sin(t/200+d.y)*.03;if(d.y<0){d.y=H;d.x=Math.random()*W}cx.fillStyle=C[d.c].replace('A',.25+.25*Math.sin(t/60+d.x));cx.fillRect(d.x|0,d.y|0,1,1)}
+  for(const d of dust){d.y-=d.v;d.x+=Math.sin(t/200+d.y)*.03;if(d.y<0){d.y=H;d.x=Math.random()*W}cx.fillStyle=C[d.c].replace('A',.2+.2*Math.sin(t/60+d.x));cx.fillRect(d.x|0,d.y|0,1,1)}
   robot();
   sparks=sparks.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.01;p.l--;if(p.l<=0)return false;cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.l/20);cx.fillRect(p.x|0,p.y|0,1,1);cx.globalAlpha=1;return true});
   if(!reduce)raf=requestAnimationFrame(draw)}
@@ -272,16 +305,58 @@ const SC=(()=>{const cv=$('#scene'),cx=cv.getContext('2d');const bg=document.cre
  document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden&&!reduce)raf=requestAnimationFrame(draw)});
  return{level:p=>{tl=Math.max(.05,Math.min(1,p));if(reduce)draw()},
   good:()=>{mood=1;moodT=100;jump=30;R.pause=40;for(let i=0;i<18;i++)sparks.push({x:R.sx||W/2,y:R.sy||H/2,vx:(Math.random()-.5)*.8,vy:-.4-Math.random()*.6,l:50,c:pick(['#7ff3dc','#c6ff8c','#ffe9a8'])});if(reduce)draw()},
-  bad:()=>{mood=-1;moodT=80;shake=24;if(reduce)draw()},idle:()=>{}}})();
+  bad:()=>{mood=-1;moodT=80;shake=24;if(reduce)draw()},idle:()=>{},
+  robot:()=>({moving:R.moving,pan:Math.max(-1,Math.min(1,(R.sx-W/2)/(W/2)))})}})();
 
-/* ===== sound ===== */
-let AC=null;
-function tone(f,d,type='square',v=.06,delay=0){if(!S||S.mute)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const t0=AC.currentTime+delay;o.start(t0);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.stop(t0+d+.02)}catch(e){}}
-const sfx={ok:()=>{tone(660,.09);tone(880,.09,'square',.06,.08);tone(1320,.14,'square',.05,.16)},ko:()=>{tone(180,.25,'sawtooth',.05);tone(120,.3,'sawtooth',.05,.12)},tick:()=>tone(1000,.04,'square',.025),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.16,'square',.05,i*.12)),click:()=>tone(440,.03,'square',.02)};
+/* ===== audio: soft night-time digital music, lab ambience, robot & UI sounds ===== */
+const AU=(()=>{let ac=null,out,mus,amb,fx,rev,dly,hum,motor,motorG,next=0,step=0,timer=null,evT=null;
+ const on=k=>S&&S.snd&&S.snd[k];
+ const mtf=m=>440*Math.pow(2,(m-69)/12);
+ function impulse(sec){const n=ac.sampleRate*sec,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}return b}
+ function noise(sec,brown){const n=ac.sampleRate*sec,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w}return b}
+ function start(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  out=ac.createGain();out.gain.value=.9;out.connect(ac.destination);
+  rev=ac.createConvolver();rev.buffer=impulse(3.2);const rg=ac.createGain();rg.gain.value=.55;rev.connect(rg);rg.connect(out);
+  dly=ac.createDelay(2);dly.delayTime.value=.42;const fb=ac.createGain();fb.gain.value=.38;const dl=ac.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2200;dly.connect(dl);dl.connect(fb);fb.connect(dly);dl.connect(rev);dl.connect(out);
+  mus=ac.createGain();amb=ac.createGain();fx=ac.createGain();[mus,amb,fx].forEach(g=>{g.connect(out);g.connect(rev)});apply();
+  // lab hum
+  hum=ac.createBufferSource();hum.buffer=noise(4,true);hum.loop=true;const hf=ac.createBiquadFilter();hf.type='lowpass';hf.frequency.value=220;const hg=ac.createGain();hg.gain.value=.22;hum.connect(hf);hf.connect(hg);hg.connect(amb);hum.start();
+  const o=ac.createOscillator();o.frequency.value=55;const og=ac.createGain();og.gain.value=.012;o.connect(og);og.connect(amb);o.start();
+  // robot motor (gated)
+  motor=ac.createBufferSource();motor.buffer=noise(2,false);motor.loop=true;const mf=ac.createBiquadFilter();mf.type='bandpass';mf.frequency.value=900;mf.Q.value=6;motorG=ac.createGain();motorG.gain.value=0;const mp=ac.createStereoPanner?ac.createStereoPanner():null;motor.connect(mf);mf.connect(motorG);if(mp){motorG.connect(mp);mp.connect(fx);motor.pan=mp}else motorG.connect(fx);motor.start();
+  next=ac.currentTime+.2;timer=setInterval(sched,120);evT=setInterval(events,700)}
+ function apply(){if(!ac)return;const t=ac.currentTime;mus.gain.setTargetAtTime(on('mus')?.32:0,t,.6);amb.gain.setTargetAtTime(on('amb')?.5:0,t,.6);fx.gain.setTargetAtTime(on('fx')?.55:0,t,.1)}
+ function env(node,t,a,d,peak,sus,rel){const g=node.gain;g.setValueAtTime(0,t);g.linearRampToValueAtTime(peak,t+a);g.setTargetAtTime(sus,t+a,d);g.setTargetAtTime(0,t+a+d+sus*0+rel*.2,rel)}
+ function voice(dest,f,t,type,a,len,peak,cut,toDelay){const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type=type;o.frequency.value=f;lp.type='lowpass';lp.frequency.value=cut;o.connect(lp);lp.connect(g);g.connect(dest);if(toDelay)g.connect(dly);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setTargetAtTime(0,t+len,len*.35);o.start(t);o.stop(t+len*2.6+.1)}
+ const CH=[{b:45,p:[57,60,64,67,71]},{b:41,p:[53,57,60,64,67]},{b:48,p:[55,60,64,67,71]},{b:40,p:[55,59,62,64,67]}];
+ const ARP=[69,72,74,76,79,81,84,86];const BEAT=60/68/2;// eighth notes at 68 bpm
+ function sched(){if(!ac)return;while(next<ac.currentTime+.6){const t=next,bar=Math.floor(step/8),ci=Math.floor(bar/2)%4,c=CH[ci],pos=step%8;
+   if(on('mus')){if(pos===0&&bar%2===0){c.p.forEach((m,i)=>{voice(mus,mtf(m)*(1+(i%2?.003:-.003)),t,i%2?'triangle':'sine',2.2,BEAT*16,.035,1100,false)});voice(mus,mtf(c.b),t,'sine',.08,BEAT*14,.09,400,false)}
+    if(pos===4&&Math.random()<.7)voice(mus,mtf(c.b+12),t,'sine',.02,BEAT*1.5,.04,500,false);
+    if(Math.random()<(pos%2?.32:.55)){const m=pick(ARP);voice(mus,mtf(m),t,'triangle',.01,BEAT*.9,.045,2600,true)}
+    if(pos%2===1&&Math.random()<.5){const s=ac.createBufferSource();s.buffer=noise(.05,false);const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=7000;const g=ac.createGain();g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(hp);hp.connect(g);g.connect(mus);s.start(t)}}
+   next+=BEAT;step++}}
+ function blip(dest,f0,f1,t,len,type='sine',v=.08,pan=0){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);let n=o;o.connect(g);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(dest)}else g.connect(dest);o.start(t);o.stop(t+len+.05)}
+ function events(){if(!ac||!on('amb'))return;const t=ac.currentTime+.05,r=Math.random();
+  if(r<.35){const pan=pick([-.8,-.5,.5,.8]);for(let i=0;i<1+Math.random()*3;i++)blip(amb,300+Math.random()*200,900+Math.random()*500,t+i*.09,.07,'sine',.05,pan)}
+  else if(r<.45)blip(amb,1760,1760,t,.05,'sine',.025,(Math.random()-.5)*1.4);
+  else if(r<.5){blip(amb,1320,1320,t,.04,'sine',.02,-.6);blip(amb,1760,1760,t+.12,.04,'sine',.02,-.6)}
+  else if(r<.53){const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='sawtooth';lp.type='lowpass';lp.frequency.value=500;o.frequency.setValueAtTime(40,t);o.frequency.linearRampToValueAtTime(140,t+2.5);o.frequency.linearRampToValueAtTime(30,t+6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+1.5);g.gain.linearRampToValueAtTime(0,t+6);o.connect(lp);lp.connect(g);g.connect(amb);o.start(t);o.stop(t+6.2)}
+  // robot motor follows the robot
+  const rs=SC.robot();if(motorG){motorG.gain.setTargetAtTime(on('fx')&&rs.moving?.05:0,ac.currentTime,.15);if(motor.pan)motor.pan.pan.setTargetAtTime(rs.pan,ac.currentTime,.2)}}
+ const robotPan=()=>SC.robot().pan;
+ const sfx={
+  ok:()=>{if(!ac)return;const t=ac.currentTime,p=robotPan();blip(fx,880,1320,t,.09,'sine',.09,p);blip(fx,1320,1760,t+.08,.12,'sine',.08,p);blip(fx,1760,2637,t+.17,.18,'triangle',.05,p)},
+  ko:()=>{if(!ac)return;const t=ac.currentTime,p=robotPan();blip(fx,420,180,t,.32,'square',.035,p);blip(fx,300,120,t+.18,.35,'triangle',.05,p)},
+  tick:()=>{if(!ac)return;blip(fx,1500,1500,ac.currentTime,.03,'sine',.03)},
+  win:()=>{if(!ac)return;const t=ac.currentTime;[72,76,79,84,88].forEach((m,i)=>blip(fx,mtf(m),mtf(m),t+i*.11,.35,'triangle',.05))},
+  click:()=>{if(!ac)return;blip(fx,1200,900,ac.currentTime,.04,'sine',.035)}};
+ return{start,apply,sfx}})();
+const sfx=AU.sfx;
 
 /* ===== state ===== */
-const fresh=()=>({v:1,t:0,xp:0,streak:0,last:'',done:{},seen:{},st:{},best:{},filt:[],mute:false});
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S)}
+const fresh=()=>({v:1,t:0,xp:0,streak:0,last:'',done:{},seen:{},st:{},best:{},filt:[],snd:{mus:true,amb:true,fx:true}});
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);if(!S.snd)S.snd={mus:true,amb:true,fx:true}}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(pushT);pushT=setTimeout(push,1500)}
 async function push(){if(!DBREF||pushing)return;pushing=true;try{await DBREF.set({j:JSON.stringify(S),t:S.t})}catch(e){}pushing=false}
 async function sync(){try{const c=self.claude;if(!c?.use)return;const db=await c.use('db'),us=await c.use('user');if(!db||!us)return;const id=await us.id();if(!id)return;const ref=db.doc('data/users/'+id+'/progress');const snap=await ref.get();const cache=snap.metadata?.fromCache;if(snap.exists){const r=snap.data();if(r&&r.t>S.t&&r.j){try{S=Object.assign(fresh(),JSON.parse(r.j));localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!location.hash||location.hash==='#home')home()}DBREF=ref;if(S.t>(r?.t||0))push()}else if(!cache){DBREF=ref;if(S.xp>0)push()}}catch(e){}}
@@ -289,8 +364,11 @@ const need=l=>Math.round(120*l*l+80*l);
 const level=()=>{let lv=0;while(S.xp>=need(lv+1))lv++;return lv};
 function addXP(n){S.xp+=Math.max(0,Math.round(n));pills()}
 function rec(id,ok){const s=S.st[id]||[0,0,0,0];if(ok){s[0]++;if(s[1]>0)s[2]=Math.min(5,s[2]+1)}else{s[1]++;s[2]=0}s[3]=dayNum()+[1,1,2,4,8,16][s[2]];S.st[id]=s}
-function pills(){const lv=level();$('#pills').innerHTML=`<span class="pill" style="color:var(--gold)">Série ${S.streak}</span><span class="pill">Niv ${lv+1}</span><span class="pill" style="color:var(--glow)">${S.xp} XP</span>`;$('#snd').textContent='Son : '+(S.mute?'non':'oui')}
-$('#snd').onclick=()=>{S.mute=!S.mute;save();pills();sfx.click()};
+function pills(){$('#pills').innerHTML=`<span class="pill">Série <b style="color:var(--gold)">${S.streak}</b> · <b style="color:var(--glow)">${S.xp}</b> XP</span>`}
+function sndPanel(){const p=$('#sndp');p.innerHTML=`<p class="px" style="margin:0 0 6px">Son</p>${[['mus','Musique'],['amb','Ambiance du labo'],['fx','Effets et robot']].map(([k,t])=>`<label class="tog"><input type="checkbox" data-k="${k}" ${S.snd[k]?'checked':''}> ${t}</label>`).join('')}`;p.querySelectorAll('input').forEach(i=>i.onchange=()=>{S.snd[i.dataset.k]=i.checked;save();AU.start();AU.apply()})}
+$('#snd').onclick=e=>{e.stopPropagation();AU.start();const p=$('#sndp');p.hidden=!p.hidden;$('#snd').setAttribute('aria-expanded',!p.hidden);if(!p.hidden)sndPanel()};
+document.addEventListener('click',e=>{const p=$('#sndp');if(p&&!p.hidden&&!p.contains(e.target)&&e.target!==$('#snd')){p.hidden=true}});
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>AU.start(),{passive:true}));
 
 /* ===== pools ===== */
 const lecIds=()=>D.order;
@@ -307,12 +385,12 @@ function buildIdx(){IDX=new Map();for(const [id,e] of Object.entries(D.ents))for
 function matchEnts(txt){const n=norm(txt);if(n.length<2)return[];if(IDX.has(n))return[...IDX.get(n)];const out=new Set();const tol=n.length>=10?2:n.length>=5?1:0;if(tol)for(const [k,ids] of IDX)if(lev(n,k)<=tol)ids.forEach(i=>out.add(i));return[...out]}
 
 /* ===== shared UI ===== */
-const head=t=>`<div class="gh"><button class="b" data-act="home">← Labo</button><h2 class="grow">${esc(t)}</h2></div><div class="stage"></div>`;
+const head=t=>`<div class="gh"><button class="b back" data-act="home" aria-label="Retour">←</button><h2 class="grow">${esc(t)}</h2></div><div class="stage"></div>`;
 const pips=(n,st,cur)=>`<div class="prog">${Array.from({length:n},(_,k)=>`<i class="${st[k]===1?'on':st[k]===0?'ko':k===cur?'cur':''}"></i>`).join('')}</div>`;
-V().addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&b.dataset.act==='home')location.hash='home'});
+V().addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&b.dataset.act==='home'){const h=location.hash.slice(1);location.hash=['pop','niche','order','size','grid','seq','tf','mcq','open','review','exam'].includes(h)?'arcade':'home'}});
 $('#home').onclick=()=>{location.hash='home'};
 function clock(sec,onTick,onEnd){stopTick();let s=sec;const draw=()=>{const c=$('#clk');if(c){c.textContent=s;c.classList.toggle('low',s<=5)}};draw();TICK=setInterval(()=>{s--;draw();onTick&&onTick(s);if(s<=5&&s>0)sfx.tick();if(s<=0){stopTick();onEnd()}},1000);return()=>s}
-function endScreen(title,big,sub,extra,again){stopTick();V().innerHTML=head(title)+`<div class="panel" style="display:grid;gap:14px;text-align:center"><div class="score">${big}</div><p class="px" style="font-size:22px;margin:0">${sub}</p>${extra?`<div style="text-align:left">${extra}</div>`:''}<div class="row" style="justify-content:center">${again?`<button class="g" id="again">Rejouer</button>`:''}<button class="b" data-act="home">Retour au labo</button></div></div>`;if(again)$('#again').onclick=again;sfx.win();save()}
+function endScreen(title,big,sub,extra,again){stopTick();V().innerHTML=head(title)+`<div class="panel" style="display:grid;gap:14px;text-align:center"><div class="score">${big}</div><p class="px" style="font-size:22px;margin:0">${sub}</p>${extra?`<div style="text-align:left">${extra}</div>`:''}<div class="row" style="justify-content:center">${again?`<button class="g" id="again">Rejouer</button>`:''}<button class="b" data-act="home">Retour</button></div></div>`;if(again)$('#again').onclick=again;sfx.win();save()}
 function best(k,v){if(S.best[k]==null||v>S.best[k])S.best[k]=v}
 function errList(res){const bad=res.filter(r=>!r.ok&&!r.skip);if(!bad.length)return '<p>Aucune erreur. Parfait.</p>';return `<div class="list">${bad.map(r=>`<div class="err"><b>${esc(r.type==='tf'?r.q.s:r.q.q)}</b><br>${r.type==='tf'?`Réponse : ${r.q.a?'Vrai':'Faux'}`:`Réponse : ${esc(r.q.o[r.q.c])}`}. ${esc(r.q.e)} <span class="src">· ${esc(r.q.r)}</span></div>`).join('')}</div>`}
 
@@ -325,28 +403,33 @@ function dayTitle(n){const k=dayKind(n);if(k==='review')return 'Révision géné
 function home(){stopTick();SC.idle();
  const n=curDay(),cal=Math.max(1,Math.min(NDAYS,dayNum())),left=daysLeft(),doneToday=S.last===today();
  SC.level(Object.keys(S.done).length/NDAYS);
- const status=doneToday?(n<=cal?'Défi du jour fait. Tu peux rattraper un jour de retard.':'Défi du jour fait. Tu peux prendre de l\'avance.'):n<cal?`${cal-n} jour(s) de retard : on reprend où tu t'es arrêté.`:'';
- const due=Object.values(S.st).filter(s=>s[1]>0&&s[2]<5&&s[3]<=dayNum()).length;
- const lecRows=D.order.map(id=>{let r=0,w=0;for(const [k,s] of Object.entries(S.st)){const m=k.match(/^[tm](\d+)_/);if(m&&+m[1]===id){r+=s[0];w+=s[1]}}const tot=r+w,p=tot?Math.round(100*r/tot):0;return `<div class="lec"><span>${esc(lname(id))} · ${esc(L(id).short)}</span><div class="meter"><i style="width:${p}%"></i></div><span class="mute" style="text-align:right">${tot?p+'%':'–'}</span></div>`}).join('');
- V().innerHTML=`<div class="hero"><h1 class="title">CellQuest</h1><p class="sub">${left>0?`Examen dans ${left} jour${left>1?'s':''}`:left===0?'C\'est le jour J !':'Examen passé'} · niveau ${level()+1} ${esc(LEVELS[Math.min(level(),LEVELS.length-1)])}</p>
- <div class="panel daily"><div class="row"><h2 class="grow">${dayKind(n)==='learn'?'Défi du jour':dayKind(n)==='review'?'Révision du jour':'Mini-examen'} · Jour ${n}</h2><span class="mute px">${fmt(dateOf(n))}</span></div><p style="margin:0">${esc(dayTitle(n))}</p>${status?`<p class="px" style="margin:0;color:var(--gold)">${esc(status)}</p>`:''}<button class="g big" data-go="daily">${doneToday?'Jouer le jour '+n+' (bonus)':'Lancer le jour '+n}</button></div>
- <div class="sec"><div class="modes">
-  <button class="mode m1" data-go="pop"><b>Populaire</b><span>la réponse la plus centrale du cours</span></button>
+ const short=dayKind(n)==='learn'?dayLecs(n).map(id=>L(id).short).join(' + '):dayKind(n)==='review'?'Révision ciblée':'Mini-examen';
+ const note=doneToday?'Fait aujourd\'hui · tu peux continuer':n<cal?`${cal-n} jour(s) de retard`:'';
+ V().innerHTML=`<div class="hero home">
+  <h1 class="title">CellQuest</h1>
+  <p class="sub">${left>0?`Examen dans ${left} jour${left>1?'s':''}`:left===0?'C\'est le jour J':'Examen passé'}</p>
+  <button class="g big daybtn" data-go="daily"><span>Jour ${n}</span><small>${esc(short)}${note?' · '+esc(note):''}</small></button>
+  <div class="row two"><button class="b" data-go="arcade">Arcade</button><button class="b" data-go="progress">Progrès</button></div>
+ </div>`;
+ V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();location.hash=b.dataset.go});pills()}
+function arcade(){stopTick();SC.level(.3);const due=Object.values(S.st).filter(s=>s[1]>0&&s[2]<5&&s[3]<=dayNum()).length;
+ V().innerHTML=head('Arcade')+`<div class="modes">
+  <button class="mode m1" data-go="pop"><b>Populaire</b><span>la réponse la plus centrale</span></button>
   <button class="mode m2" data-go="niche"><b>Niche</b><span>la réponse la plus pointue</span></button>
-  <button class="mode m3" data-go="order"><b>Avant / après</b><span>quelle étape vient en premier</span></button>
-  <button class="mode m4" data-go="size"><b>Plus grand ?</b><span>tailles et ordres de grandeur</span></button>
- </div>
- <div class="bar2"><button data-go="grid">Grille de 8</button><button data-go="seq">Dans l'ordre</button><button data-go="tf">Vrai/Faux éclair</button><button data-go="mcq">QCM</button><button data-go="open">Question ouverte</button><button data-go="review">Mes erreurs${due?' · '+due:''}</button><button data-go="exam" style="border-color:var(--glow2);color:var(--glow2)">Examen blanc</button></div>
- <div class="chips" id="chips"></div><p class="legend" style="margin-top:6px">Ces boutons filtrent les cours utilisés par les jeux libres. Rien de sélectionné = tout le programme.</p></div>
- <div class="sec"><h2>Parcours jusqu'au 22 janvier</h2><div class="panel"><div class="map">${Array.from({length:NDAYS},(_,i)=>{const d=i+1;return `<button class="dot ${S.done[d]?'done':''} ${d===n?'now':''} ${d===NDAYS?'exam':''}" data-day="${d}" aria-label="Jour ${d}">${d}</button>`}).join('')}</div><p class="legend">Jours 1 à 32 : toutes les notions, dans l'ordre du cours. 33 à 35 : révisions sur tes erreurs. 36 (21 janvier) : mini-examen.</p><p class="legend" id="dayinfo" style="color:var(--ink)">Touche un jour pour voir son programme.</p></div></div>
- <div class="sec"><h2>Réussite par cours</h2><div class="panel">${lecRows}</div></div>
- <div class="sec"><h2>Sauvegarde</h2><div class="panel" style="display:grid;gap:10px"><p class="mute" style="margin:0">Ta progression est gardée sur cet appareil${DBREF?' et sur ton compte claude.ai':''}. Pour continuer ailleurs (ordi ↔ téléphone) : copie ton code ici et colle-le sur l'autre appareil.</p><div class="row"><button class="b" id="exp">Copier mon code</button><button class="b" id="imp">Coller un code</button></div><div id="sv"></div></div></div>
- <div class="sec"><h2>Records</h2><div class="panel row" style="gap:16px">${[['grid','Grille'],['pop','Populaire'],['niche','Niche'],['order','Avant/après'],['size','Plus grand'],['seq','Ordre'],['tf','V/F éclair'],['mcq','QCM'],['exam','Examen /90']].map(([k,t])=>`<span><span class="mute">${t}</span> <b class="px" style="color:var(--gold)">${S.best[k]??'–'}</b></span>`).join('')}</div></div></div>`;
- renderChips();
- V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();location.hash=b.dataset.go});
+  <button class="mode m3" data-go="order"><b>Avant / après</b><span>l'ordre des étapes</span></button>
+  <button class="mode m4" data-go="size"><b>Plus grand ?</b><span>les ordres de grandeur</span></button></div>
+ <div class="list2">${[['grid','Grille de 8'],['seq','Dans l\'ordre'],['tf','Vrai/Faux éclair'],['mcq','QCM'],['open','Question ouverte'],['review','Mes erreurs'+(due?' · '+due:'')],['exam','Examen blanc']].map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
+ <details class="filt"><summary>Cours utilisés : ${S.filt.length?esc(S.filt.map(lname).join(', ')):'tout le programme'}</summary><div class="chips" id="chips"></div></details>`;
+ renderChips();V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();location.hash=b.dataset.go})}
+function progress(){stopTick();const n=curDay();SC.level(Object.keys(S.done).length/NDAYS);
+ const lecRows=D.order.map(id=>{let r=0,w=0;for(const [k,s] of Object.entries(S.st)){const m=k.match(/^[tm](\d+)_/);if(m&&+m[1]===id){r+=s[0];w+=s[1]}}const tot=r+w,p=tot?Math.round(100*r/tot):0;return `<div class="lec"><span>${esc(lname(id))} · ${esc(L(id).short)}</span><div class="meter"><i style="width:${p}%"></i></div><span class="mute" style="text-align:right">${tot?p+'%':'–'}</span></div>`}).join('');
+ V().innerHTML=head('Progrès')+`<div class="panel"><p class="px" style="margin:0 0 10px">Parcours · niveau ${level()+1} ${esc(LEVELS[Math.min(level(),LEVELS.length-1)])}</p><div class="map">${Array.from({length:NDAYS},(_,i)=>{const d=i+1;return `<button class="dot ${S.done[d]?'done':''} ${d===n?'now':''} ${d===NDAYS?'exam':''}" data-day="${d}" aria-label="Jour ${d}">${d}</button>`}).join('')}</div><p class="legend" id="dayinfo">Touche un jour pour voir son programme. 1 à 32 : les notions · 33 à 35 : révisions · 36 : mini-examen.</p></div>
+ <div class="panel" style="margin-top:14px"><p class="px" style="margin:0 0 6px">Réussite par cours</p>${lecRows}</div>
+ <div class="panel" style="margin-top:14px"><p class="px" style="margin:0 0 8px">Records</p><div class="row" style="gap:14px">${[['grid','Grille'],['pop','Populaire'],['niche','Niche'],['order','Avant/après'],['size','Plus grand'],['seq','Ordre'],['tf','V/F'],['mcq','QCM'],['exam','Examen /90']].map(([k,t])=>`<span><span class="mute">${t}</span> <b class="px" style="color:var(--gold)">${S.best[k]??'–'}</b></span>`).join('')}</div></div>
+ <div class="panel" style="margin-top:14px;display:grid;gap:10px"><p class="px" style="margin:0">Sauvegarde</p><p class="mute" style="margin:0">Ta progression est gardée sur cet appareil${DBREF?' et sur ton compte claude.ai':''}. Pour changer d'appareil, copie ton code ici et colle-le là-bas.</p><div class="row"><button class="b" id="exp">Copier mon code</button><button class="b" id="imp">Coller un code</button></div><div id="sv"></div></div>`;
  V().querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=+b.dataset.day;$('#dayinfo').textContent=`Jour ${d} (${fmt(dateOf(d))}) : ${dayTitle(d)}${S.done[d]?' · fait':''}`});
- $('#exp').onclick=async()=>{const code='CQ1-'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#sv').innerHTML=`<textarea id="cq" readonly style="min-height:90px;font-size:12px"></textarea><p class="src" id="cqm"></p>`;$('#cq').value=code;try{await navigator.clipboard.writeText(code);$('#cqm').textContent='Code copié. Colle-le sur ton autre appareil avec « Coller un code ».'}catch(e){$('#cq').select();$('#cqm').textContent='Sélectionne le texte et copie-le.'}};
- $('#imp').onclick=()=>{$('#sv').innerHTML=`<textarea id="cq" placeholder="Colle ici ton code CQ1-…" style="min-height:90px;font-size:12px"></textarea><button class="g" id="cqok" style="margin-top:8px">Charger ce code (remplace la progression de cet appareil)</button><p class="src" id="cqm"></p>`;$('#cqok').onclick=()=>{try{const v=$('#cq').value.trim().replace(/^CQ1-/,'');const o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o||typeof o.xp!=='number')throw 0;S=Object.assign(fresh(),o);save();home();$('#sv')&&($('#sv').innerHTML='<p class="src">Progression chargée.</p>')}catch(e){$('#cqm').textContent='Code invalide : vérifie qu\'il est complet.'}}};
+ $('#exp').onclick=async()=>{const code='CQ1-'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#sv').innerHTML=`<textarea id="cq" readonly style="min-height:90px;font-size:12px"></textarea><p class="src" id="cqm"></p>`;$('#cq').value=code;try{await navigator.clipboard.writeText(code);$('#cqm').textContent='Code copié. Sur l\'autre appareil : « Coller un code ».'}catch(e){$('#cq').select();$('#cqm').textContent='Sélectionne le texte et copie-le.'}};
+ $('#imp').onclick=()=>{$('#sv').innerHTML=`<textarea id="cq" placeholder="Colle ici ton code CQ1-…" style="min-height:90px;font-size:12px"></textarea><button class="g" id="cqok" style="margin-top:8px">Charger ce code</button><p class="src" id="cqm">Remplace la progression de cet appareil.</p>`;$('#cqok').onclick=()=>{try{const v=$('#cq').value.trim().replace(/^CQ1-/,'');const o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o||typeof o.xp!=='number')throw 0;S=Object.assign(fresh(),o);if(!S.snd)S.snd={mus:true,amb:true,fx:true};save();progress();$('#sv').innerHTML='<p class="src">Progression chargée.</p>'}catch(e){$('#cqm').textContent='Code invalide : vérifie qu\'il est complet.'}}};
  pills()}
 function renderChips(){const c=$('#chips');if(!c)return;c.innerHTML=`<button class="chip ${!S.filt.length?'on':''}" data-l="all">Tout</button>`+D.order.map(id=>`<button class="chip ${S.filt.includes(id)?'on':''}" data-l="${id}">${esc(lname(id))}</button>`).join('');c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l==='all')S.filt=[];else{const id=+l;S.filt=S.filt.includes(id)?S.filt.filter(x=>x!==id):[...S.filt,id]}save();renderChips()})}
 
@@ -374,7 +457,7 @@ function makeGrid(lecs,focus){const allowed=new Set(lecs);
 function playGrid(o){const qs=makeGrid(o.lecs,o.focus);if(qs.length<3){endScreen(o.title,'–','Pas assez de questions pour ces cours : élargis le filtre.','',null);return}
  const st=[],got=[],usedE=new Set();let k=0,score=0;SC.level(.1);
  const ask=()=>{if(k>=qs.length){const n=st.filter(x=>x===1).length;if(n===qs.length){SC.good()}addXP(score/2);o.onEnd(score,n,qs.length,qs,got);return}const c=qs[k];let wrong=0,locked=false;
-  V().innerHTML=head(o.title)+`<div class="qbox"><div class="qh"><span class="grow">Question ${k+1} sur ${qs.length}</span><span>${score} pts</span></div>${pips(qs.length,st,k)}<p class="qt" style="margin-top:12px">${esc(c.q)}.</p><p class="hint">Une réponse déjà donnée dans cette partie ne compte plus. Garde les plus évidentes pour plus tard ?</p></div>
+  V().innerHTML=head(o.title)+`<div class="qbox"><div class="qh"><span class="grow">Question ${k+1} sur ${qs.length}</span><span>${score} pts</span></div>${pips(qs.length,st,k)}<p class="qt" style="margin-top:12px">${esc(c.q)}.</p></div>
   <div class="answer"><div class="clock" id="clk">${QTIME}</div><input id="gin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse (en anglais)" aria-label="Réponse"><button class="lock" id="gok">Valider</button></div>
   <div class="msg info" id="msg" role="status">${usedE.size?'Déjà utilisées : '+esc([...usedE].map(i=>D.ents[i].n).join(', ')):''}</div><div class="row"><button class="b" id="gskip">Passer</button></div><div id="gres"></div>`;
   const inp=$('#gin');inp.focus();
@@ -469,8 +552,8 @@ function playDaily(){const n=curDay(),kind=dayKind(n),lecs=lecsUpTo(n),focus=day
   intro(`${mock?'Mini-examen':'Révision ciblée'} : ${qs.length} questions tirées surtout parmi tes points faibles, puis 8 questions chronométrées sur tout le programme.${mock?' Après ce défi, fais un examen blanc complet si tu as le temps.':''}`,()=>runQs({title:`Jour ${n} · ${mock?'mini-examen':'révision'}`,qs,onEnd:grid}))}}
 
 /* ===== router ===== */
-function route(){if(!D)return;stopTick();const h=location.hash.slice(1)||'home';scrollTo(0,0);
- ({home,daily:playDaily,grid:()=>playGrid({lecs:filt(),title:'Grille de 8',onEnd:gridEnd('Grille de 8',()=>route())}),pop:()=>playPN('pop'),niche:()=>playPN('niche'),order:()=>playDuel('order'),size:()=>playDuel('size'),seq:playSeq,tf:playBlitz,mcq:playMCQ,open:()=>playOpen(),review:playReview,exam:playExam}[h]||home)();pills()}
+function route(){if(!D)return;stopTick();const sp=$('#sndp');if(sp)sp.hidden=true;const h=location.hash.slice(1)||'home';scrollTo(0,0);
+ ({home,arcade,progress,daily:playDaily,grid:()=>playGrid({lecs:filt(),title:'Grille de 8',onEnd:gridEnd('Grille de 8',()=>route())}),pop:()=>playPN('pop'),niche:()=>playPN('niche'),order:()=>playDuel('order'),size:()=>playDuel('size'),seq:playSeq,tf:playBlitz,mcq:playMCQ,open:()=>playOpen(),review:playReview,exam:playExam}[h]||home)();pills()}
 addEventListener('hashchange',route);
 load();pills();
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;buildIdx();route();sync()}).catch(()=>{$('#ld').textContent='Impossible de charger les questions. Recharge la page.'});
