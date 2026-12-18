@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CellQuest BIO-205</title>
-<meta name="claude:search" content="A calm pixel-art study game for the BIO-205 cell and molecular biology exam, set in a white university research lab at night, dimmed by the dark, with ivy creeping over the window frames, pillars and ceiling pipes. Big windows look out on a moonlit pine forest (or, by choice in the settings, Lake Geneva and the Alps). Glossy floor tiles mirror the room; a central island holds PCR machines, a gel transilluminator and a computer with live plots; a side bench runs a bioreactor with a pump and coloured media in transparent tubing; there is a fume hood, a shaker incubator, a -80 freezer, a desk with a monitor left on, a lab coat on a stool and a corridor to a green emergency exit. A small lab robot patrols the island, hops when answers are right and sparks when they are wrong. Players do a short daily challenge or free arcade games: true/false, MCQ, a grid of 8, popular vs niche answers, ordering steps, and mock exams.">
+<meta name="claude:search" content="A calm pixel-art study game for the BIO-205 cell and molecular biology exam, with collectible notion cards. Every notion of the course is a card whose rarity reflects its importance at the exam (common to legendary, from the lectures, exercise series and the official mock exam). Each daily session teaches a few notions, asks true/false and MCQ questions only on them, ends with an open question answerable from the lesson, and opens a booster pack; arcade games fill a booster meter too, so friends end up with different collections. A Card match mode asks which of your cards a question is about, questions show a reminder of the card when you own it, and the professor’s official mock exam (25 MCQ, 25 true/false, 1 open question, /60) is playable as is. It is set in a white university lab at night with ivy, a moonlit forest (or Lake Geneva) through the windows, and a small lab robot that hops on right answers.>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -40,6 +40,45 @@ main{max-width:820px;margin:0 auto;padding:0 16px 60px}
 .grow{flex:1}
 .sec{margin-top:26px}
 .sec>h2{font-size:24px;color:var(--glow);margin-bottom:12px;text-shadow:3px 3px 0 #000}
+</style>
+<style>
+.row.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.badge{display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--glow2);color:#2a0418;font-size:13px;line-height:20px}
+.tcard{--rc:#9aa6bd;--rg:rgba(0,0,0,0);position:relative;display:grid;grid-template-rows:auto 1fr auto auto;gap:3px;width:100%;aspect-ratio:5/7;padding:6px;border:3px solid var(--rc);border-radius:9px;background:linear-gradient(165deg,#1a2550,#0a1130 70%);color:var(--ink);box-shadow:0 0 0 2px #000,0 0 14px var(--rg);overflow:hidden;text-align:center;font-family:Nunito,sans-serif;cursor:pointer;min-height:0}
+.tcard:hover{transform:translateY(-2px)}
+.tcard .ttop{display:flex;justify-content:space-between;font-family:var(--px);font-size:11px;color:var(--mute)}
+.tcard .gem{color:var(--rc);letter-spacing:-1px}
+.tcard .tart{display:grid;place-items:center;background:radial-gradient(circle,rgba(255,255,255,.07),transparent 70%);border-radius:6px;border:1px solid rgba(255,255,255,.08)}
+.tcard .tt{font-weight:800;font-size:12px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tcard .tr{font-family:var(--px);font-size:11px;color:var(--rc)}
+.tcard .q{font-family:var(--px);font-size:34px;color:#3a4670}
+.tcard.lock{background:#0b1024;border-color:#2a3358;box-shadow:0 0 0 2px #000;filter:saturate(.3)}
+.tcard.holo::after{content:'';position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 45%,rgba(255,200,87,.25) 50%,rgba(120,200,255,.22) 55%,transparent 65%);animation:holo 3.2s linear infinite;pointer-events:none}
+@keyframes holo{from{transform:translateX(-40%)}to{transform:translateX(40%)}}
+@media (prefers-reduced-motion:reduce){.tcard.holo::after{animation:none}}
+.tcard.big{max-width:220px;margin:0 auto}.tcard.big .tt{font-size:16px}.tcard.big .ttop,.tcard.big .tr{font-size:14px}
+.tcard.win{outline:3px solid var(--glow);outline-offset:2px}.tcard.lose{opacity:.45}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:14px}
+.hand{display:grid;grid-template-columns:repeat(4,minmax(0,120px));justify-content:center;gap:8px}
+.rpill{font-family:var(--px);font-size:13px;padding:2px 8px;border-radius:10px;border:2px solid var(--rc);color:var(--rc)}
+.imp{display:block;font-family:var(--px);font-size:14px;color:var(--rc);margin-top:2px}
+.cchip{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:4px 10px;border:2px solid var(--rc);border-radius:16px;background:rgba(10,16,40,.8);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(3,5,14,.82);display:grid;place-items:center;padding:16px;overflow:auto}
+.ovin{width:min(560px,100%);display:grid;gap:14px}
+.cm{display:grid;grid-template-columns:minmax(0,180px) 1fr;gap:14px;align-items:start}
+@media (max-width:520px){.cm{grid-template-columns:1fr}.hand{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pack{justify-self:center;width:170px;aspect-ratio:5/7;display:grid;place-content:center;gap:6px;text-align:center;border:3px solid var(--gold);border-radius:10px;background:repeating-linear-gradient(135deg,#2a1450 0 10px,#1a2a66 10px 20px);box-shadow:0 0 0 2px #000,0 0 26px rgba(255,230,109,.45);cursor:pointer;animation:wob 1.6s ease-in-out infinite}
+.pack span{font-family:var(--px);font-size:28px;color:var(--gold);text-shadow:3px 3px 0 #000}.pack small{color:var(--ink)}
+.pack.burst{animation:burst .38s ease-in forwards}
+@keyframes wob{50%{transform:rotate(-2deg) scale(1.02)}}@keyframes burst{to{transform:scale(1.5);opacity:0;filter:brightness(3)}}
+.reveal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.reveal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.slot{perspective:600px;position:relative}
+.flip{position:relative;transform-style:preserve-3d;transition:transform .5s;transform:rotateY(180deg)}
+.slot.on .flip{transform:rotateY(0)}
+.flip .front,.flip .back{backface-visibility:hidden}
+.flip .back{position:absolute;inset:0;transform:rotateY(180deg);border:3px solid #3a4670;border-radius:9px;background:repeating-linear-gradient(135deg,#1a2050 0 8px,#121838 8px 16px)}
+.new{position:absolute;top:-6px;right:-4px;font-style:normal;font-family:var(--px);font-size:12px;background:var(--glow2);color:#2a0418;padding:0 5px;border-radius:6px}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="wrap">
@@ -540,8 +579,8 @@ const AU=(()=>{let ac=null,out,mus,amb,fx,rev,dly,hum,motor,motorG,next=0,step=0
 const sfx=AU.sfx;
 
 /* ===== state ===== */
-const fresh=()=>({v:1,t:0,xp:0,streak:0,last:'',done:{},seen:{},st:{},best:{},filt:[],snd:{mus:true,amb:true,fx:true}});
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);if(!S.snd)S.snd={mus:true,amb:true,fx:true}}
+const fresh=()=>({v:1,t:0,xp:0,streak:0,last:'',done:{},seen:{},st:{},best:{},filt:[],snd:{mus:true,amb:true,fx:true},cards:{},packs:2,pm:0});
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);if(!S.cards)S.cards={};if(S.packs==null)S.packs=2;if(!S.snd)S.snd={mus:true,amb:true,fx:true}}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(pushT);pushT=setTimeout(push,1500)}
 async function push(){if(!DBREF||pushing)return;pushing=true;try{await DBREF.set({j:JSON.stringify(S),t:S.t})}catch(e){}pushing=false}
 async function sync(){try{const c=self.claude;if(!c?.use)return;const db=await c.use('db'),us=await c.use('user');if(!db||!us)return;const id=await us.id();if(!id)return;const ref=db.doc('data/users/'+id+'/progress');const snap=await ref.get();const cache=snap.metadata?.fromCache;if(snap.exists){const r=snap.data();if(r&&r.t>S.t&&r.j){try{S=Object.assign(fresh(),JSON.parse(r.j));localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!location.hash||location.hash==='#home')home()}DBREF=ref;if(S.t>(r?.t||0))push()}else if(!cache){DBREF=ref;if(S.xp>0)push()}}catch(e){}}
@@ -572,10 +611,11 @@ function matchEnts(txt){const n=norm(txt);if(n.length<2)return[];if(IDX.has(n))r
 /* ===== shared UI ===== */
 const head=t=>`<div class="gh"><button class="b back" data-act="home" aria-label="Back">←</button><h2 class="grow">${esc(t)}</h2></div><div class="stage"></div>`;
 const pips=(n,st,cur)=>`<div class="prog">${Array.from({length:n},(_,k)=>`<i class="${st[k]===1?'on':st[k]===0?'ko':k===cur?'cur':''}"></i>`).join('')}</div>`;
-V().addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&b.dataset.act==='home'){const h=location.hash.slice(1);location.hash=['pop','niche','order','size','grid','seq','tf','mcq','open','review','exam'].includes(h)?'arcade':'home'}});
+V().addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&b.dataset.act==='home'){const h=location.hash.slice(1);location.hash=['pop','niche','order','size','grid','seq','tf','mcq','open','review','exam','prof','battle'].includes(h)?'arcade':'home'}});
 $('#home').onclick=()=>{location.hash='home'};
 function clock(sec,onTick,onEnd){stopTick();let s=sec;const draw=()=>{const c=$('#clk');if(c){c.textContent=s;c.classList.toggle('low',s<=5)}};draw();TICK=setInterval(()=>{s--;draw();onTick&&onTick(s);if(s<=5&&s>0)sfx.tick();if(s<=0){stopTick();onEnd()}},1000);return()=>s}
-function endScreen(title,big,sub,extra,again){stopTick();V().innerHTML=head(title)+`<div class="panel" style="display:grid;gap:14px;text-align:center"><div class="score">${big}</div><p class="px" style="font-size:22px;margin:0">${sub}</p>${extra?`<div style="text-align:left">${extra}</div>`:''}<div class="row" style="justify-content:center">${again?`<button class="g" id="again">Play again</button>`:''}<button class="b" data-act="home">Back</button></div></div>`;if(again)$('#again').onclick=again;sfx.win();save()}
+function endScreen(title,big,sub,extra,again){stopTick();let pk='';if(['pop','niche','order','size','grid','seq','tf','mcq','open','review','exam','prof','battle'].includes(location.hash.slice(1))&&big!=='–'){S.pm=(S.pm||0)+1;if(S.pm>=3){S.pm=0;S.packs=(S.packs||0)+1;pk=`<p class="px" style="color:var(--gold);margin:0;font-size:20px">+1 booster pack!</p><button class="p" id="opk">Open it</button>`}else pk=`<p class="mute" style="margin:0">Booster: ${'●'.repeat(S.pm)}${'○'.repeat(3-S.pm)}</p>`}
+ V().innerHTML=head(title)+`<div class="panel" style="display:grid;gap:14px;text-align:center"><div class="score">${big}</div><p class="px" style="font-size:22px;margin:0">${sub}</p>${pk}${extra?`<div style="text-align:left">${extra}</div>`:''}<div class="row" style="justify-content:center">${again?`<button class="g" id="again">Play again</button>`:''}<button class="b" data-act="home">Back</button></div></div>`;if(again)$('#again').onclick=again;if($('#opk'))$('#opk').onclick=()=>openPack(()=>{});sfx.win();save()}
 function best(k,v){if(S.best[k]==null||v>S.best[k])S.best[k]=v}
 function errList(res){const bad=res.filter(r=>!r.ok&&!r.skip);if(!bad.length)return '<p>No mistakes. Perfect.</p>';return `<div class="list">${bad.map(r=>`<div class="err"><b>${esc(r.type==='tf'?r.q.s:r.q.q)}</b><br>${r.type==='tf'?`Answer: ${r.q.a?'True':'False'}`:`Answer: ${esc(r.q.o[r.q.c])}`}. ${esc(r.q.e)} <span class="src">· ${esc(r.q.r)}</span></div>`).join('')}</div>`}
 
@@ -594,7 +634,7 @@ function home(){stopTick();SC.idle();
   <h1 class="title">CellQuest</h1>
   <p class="sub">${left>0?`Exam in ${left} day${left>1?'s':''}`:left===0?'Exam day!':'Exam passed'}</p>
   <button class="g big daybtn" data-go="daily"><span>Day ${n}</span><small>${esc(short)}${note?' · '+esc(note):''}</small></button>
-  <div class="row two"><button class="b" data-go="arcade">Arcade</button><button class="b" data-go="progress">Progress</button></div>
+  <div class="row three"><button class="b" data-go="arcade">Arcade</button><button class="b" data-go="cards">Cards${S.packs?` <span class="badge">${S.packs}</span>`:''}</button><button class="b" data-go="progress">Progress</button></div>
  </div>`;
  V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();location.hash=b.dataset.go});pills()}
 function arcade(){stopTick();SC.level(.3);const due=Object.values(S.st).filter(s=>s[1]>0&&s[2]<5&&s[3]<=dayNum()).length;
@@ -603,7 +643,7 @@ function arcade(){stopTick();SC.level(.3);const due=Object.values(S.st).filter(s
   <button class="mode m2" data-go="niche"><b>Niche</b><span>the most specialised answer</span></button>
   <button class="mode m3" data-go="order"><b>Before / after</b><span>the order of steps</span></button>
   <button class="mode m4" data-go="size"><b>Bigger?</b><span>orders of magnitude</span></button></div>
- <div class="list2">${[['grid','Grid of 8'],['seq','In order'],['tf','True/False blitz'],['mcq','MCQ'],['open','Open question'],['review','My mistakes'+(due?' · '+due:'')],['exam','Mock exam']].map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
+ <div class="list2">${[['grid','Grid of 8'],['seq','In order'],['tf','True/False blitz'],['mcq','MCQ'],['open','Open question'],['review','My mistakes'+(due?' · '+due:'')],['battle','Card match'],['exam','Random mock exam'],['prof','Prof’s mock exam']].map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
  <details class="filt"><summary>Lectures used: ${S.filt.length?esc(S.filt.map(lname).join(', ')):'whole course'}</summary><div class="chips" id="chips"></div></details>`;
  renderChips();V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();location.hash=b.dataset.go})}
 function progress(){stopTick();const n=curDay();SC.level(Object.keys(S.done).length/NDAYS);
@@ -622,11 +662,11 @@ function renderChips(){const c=$('#chips');if(!c)return;c.innerHTML=`<button cla
 function runQs(o){let i=0;const res=[];
  const fin=(q,ok,b,isTF)=>{V().querySelectorAll('.opt').forEach(x=>{x.disabled=true;const good=isTF?(x.dataset.a==='1')===q.a:+x.dataset.k===q.c;if(good)x.classList.add('ok');else if(x===b)x.classList.add('ko')});ok?(SC.good(),sfx.ok(),addXP(isTF?5:8)):(SC.bad(),sfx.ko());SC.level(res.filter(r=>r.ok).length/o.qs.length);$('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b class="px">${ok?'Correct!':'Missed.'}</b> ${esc(q.e)} <span class="src">· ${esc(q.r)}</span></div><button class="g big" style="margin-top:12px" id="nx">Next</button>`;$('#nx').onclick=()=>{i++;next()};$('#nx').focus()};
  const next=()=>{if(i>=o.qs.length){o.onEnd(res);return}const q=o.qs[i];const st=res.map(r=>o.exam?null:r.ok?1:0);
-  if(q.s!==undefined){V().innerHTML=head(o.title)+pips(o.qs.length,st,i)+`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">True or false? · ${i+1}/${o.qs.length} · ${esc(lname(q.l))}</p><p class="stmt">${esc(q.s)}</p><div class="opts" style="grid-template-columns:repeat(${o.exam?3:2},minmax(0,1fr))"><button class="opt" data-a="1">True</button><button class="opt" data-a="0">False</button>${o.exam?'<button class="opt" data-a="-">I don&#39;t know</button>':''}</div><div id="fb"></div></div>`;
+  if(q.s!==undefined){V().innerHTML=head(o.title)+pips(o.qs.length,st,i)+`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">True or false? · ${i+1}/${o.qs.length} · ${esc(lname(q.l))}</p><p class="stmt">${esc(q.s)}</p>${cardChip(q,o)}<div class="opts" style="grid-template-columns:repeat(${o.exam?3:2},minmax(0,1fr))"><button class="opt" data-a="1">True</button><button class="opt" data-a="0">False</button>${o.exam?'<button class="opt" data-a="-">I don&#39;t know</button>':''}</div><div id="fb"></div></div>`;
    V().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const a=b.dataset.a,ans=a==='-'?null:a==='1',ok=ans===q.a;if(ans!==null)rec(q.id,ok);res.push({q,ok,skip:ans===null,type:'tf'});if(o.exam){sfx.click();i++;next();return}fin(q,ok,b,true)})}
-  else{const ord=shuf([0,1,2,3]);V().innerHTML=head(o.title)+pips(o.qs.length,st,i)+`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">MCQ · ${i+1}/${o.qs.length} · ${esc(lname(q.l))}</p><p class="stmt">${esc(q.q)}</p><div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join('')}</div><div id="fb"></div></div>`;
+  else{const ord=shuf([0,1,2,3]);V().innerHTML=head(o.title)+pips(o.qs.length,st,i)+`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">MCQ · ${i+1}/${o.qs.length} · ${esc(lname(q.l))}</p><p class="stmt">${esc(q.q)}</p>${cardChip(q,o)}<div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join('')}</div><div id="fb"></div></div>`;
    V().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=k===q.c;rec(q.id,ok);res.push({q,ok,type:'mcq'});if(o.exam){sfx.click();i++;next();return}fin(q,ok,b,false)})}
-  save()};
+  bindChips();save()};
  SC.level(.1);next()}
 
 /* ===== KABLOOM: 8 questions, one at a time ===== */
@@ -713,32 +753,89 @@ function playReview(){const dn=dayNum();const all=[...tfPool(lecIds()),...mcqPoo
  if(!qs.length){endScreen('My mistakes','0','Nothing to review today. Play first; your mistakes will come back here.','',null);return}
  runQs({title:'My mistakes',qs,onEnd:res=>{const n=res.filter(r=>r.ok).length;endScreen('My mistakes',`${n}/${qs.length}`,'Questions you get right will come back less and less often.',errList(res),playReview)}})}
 function playOpen(q,next){q=q||pick(openPool(filt()));SC.level(.1);
- V().innerHTML=head('Open question')+`<div class="panel" style="display:grid;gap:12px"><p class="mute px" style="margin:0">${esc(lname(q.l))} · answer as in the exam</p><p class="stmt" style="margin:0">${esc(q.q)}</p><textarea id="oa" placeholder="Your answer…"></textarea><button class="g big" id="os">Show key points</button><div id="okp"></div></div>`;
+ V().innerHTML=head('Open question')+`<div class="panel" style="display:grid;gap:12px"><p class="mute px" style="margin:0">${esc(lname(q.l))} · answer as in the exam</p><p class="stmt" style="margin:0">${esc(q.q)}</p>${next&&next.exam?'':cardChip(q)}<textarea id="oa" placeholder="Your answer… (the exam allows answers in French)"></textarea><button class="g big" id="os">Show key points</button><div id="okp"></div></div>`;bindChips();
  $('#os').onclick=()=>{$('#os').remove();$('#okp').innerHTML=`<p class="px" style="font-size:20px;margin:0 0 6px;color:var(--glow)">Tick what your answer contains</p><div class="kp">${q.k.map((k,i)=>`<label><input type="checkbox" id="k${i}">${esc(k)}</label>`).join('')}</div><p class="src">Source: ${esc(q.r)}</p><button class="g big" id="od">Submit</button>`;
   V().querySelectorAll('.kp input').forEach(c=>c.onchange=()=>{const n=V().querySelectorAll('.kp input:checked').length;SC.level(n/q.k.length);if(c.checked){SC.good();sfx.ok()}});
   $('#od').onclick=()=>{const n=q.k.filter((_,i)=>$('#k'+i).checked).length;addXP(n*6);if(next){next(n,q.k.length);return}best('open',Math.round(100*n/q.k.length));endScreen('Open question',`${n}/${q.k.length}`,'key points covered','',()=>playOpen())}}}
-function playExam(){const lecs=filt();const mq=weighted(mcqPool(lecs),30),tq=weighted(tfPool(lecs),30),op=pick(openPool(lecs));
- V().innerHTML=head('Mock exam')+`<div class="panel" style="display:grid;gap:12px"><p class="stmt" style="margin:0">Same format as the real exam</p><p style="margin:0">${mq.length} MCQs (one correct answer, 2 pts, no negative marking), then ${tq.length} True/False (+1 right, −1 wrong, 0 for "I don't know"), then 1 open question. No feedback during the exam: everything is explained at the end.</p><p class="mute" style="margin:0">Allow about 45 minutes.</p><button class="p big" id="ex">Start the exam</button></div>`;
- $('#ex').onclick=()=>runQs({title:'Mock exam',exam:true,qs:[...mq,...tq],onEnd:res=>{const pm=res.filter(r=>r.type==='mcq'&&r.ok).length*2,pt=res.filter(r=>r.type==='tf'&&!r.skip).reduce((s,r)=>s+(r.ok?1:-1),0);
-  playOpen(op,(n,k)=>{const tot=pm+pt;best('exam',tot);addXP(tot*2);SC.level(tot/90);endScreen('Mock exam',`${tot}/90`,`MCQ ${pm}/60 · True/False ${pt}/30 · open question ${n}/${k} key points`,`<p class="px" style="font-size:20px">Your mistakes</p>${errList(res)}`,playExam)})}})}
+function playExam(){const lecs=filt();examRun('Random mock exam',weighted(mcqPool(lecs),25),weighted(tfPool(lecs),25),pick(openPool(lecs)),playExam)}
+
+/* ===== CARDS: one collectible card per notion, rarity = importance at the exam ===== */
+const RAR=[{n:'Common',c:'#9aa6bd',g:'rgba(154,166,189,.25)',w:46},{n:'Uncommon',c:'#5fd38a',g:'rgba(95,211,138,.35)',w:30},{n:'Rare',c:'#5fa8ff',g:'rgba(95,168,255,.45)',w:15},{n:'Epic',c:'#c77dff',g:'rgba(199,125,255,.55)',w:7},{n:'Legendary',c:'#ffc857',g:'rgba(255,200,87,.7)',w:2.5}];
+const ICON={1:['a......b','.a....b.','..accb..','...ab...','..bcca..','.b....a.','b......a','.a....b.'],2:['a......a','.a....a.','..a..a..','...cc...','...cc...','..b..b..','.b....b.','b......b'],3:['aaaa....','....a...','.....acc','.....acc','....b...','bbbb....','........','........'],4:['cccccccc','c.a..b.c','c....b.c','c.a....c','c....b.c','c.a..b.c','c......c','cccccccc'],5:['a.....a.','.a...a..','..a.a...','...c....','..b.b...','.bb.bb..','.bb.bb..','........'],6:['........','.cccc...','cbbbbc..','cbbbbc.a','.cccc.a.','.....a..','..a.a...','...a....'],7:['..aaaa..','.aaaaaa.','.aaaaaa.','..cccc..','bbbbbbbb','.bbbbbb.','..bbbb..','........'],8:['........','a.......','aa......','aaabbbbb','aa......','a.......','cccccccc','........'],9:['...cc...','...cc...','...a....','aaaaaaaa','b.b.b.b.','bbbbbbbb','........','........'],10:['bbbbbbbb','b......b','b.aa.cc.','b......b','b.aa...b','b....cc.','b......b','bbbbbbbb'],11:['..aaa...','.a...a..','.a.c.a..','..a.a...','...a.b..','..b..b..','.b...b..','..bbb...'],12:['.b....b.','..b..b..','..aaaa..','.aaccaa.','.aaaaaa.','..aaaa..','..a..a..','.a....a.'],13:['aaaa.bbb','........','.bbb.aaa','........','aa.cccc.','........','.aaaa.bb','........'],14:['cc......','cc.aaaaa','cc.a...a','...aaaaa','bbbbbbbb','.b.b.b.b','........','........']};
+const ICOL={1:['#3cf2c8','#ff5fa2','#ffe66d'],2:['#7aa2ff','#ff5fa2','#ffe66d'],3:['#3cf2c8','#7aa2ff','#ffe66d'],4:['#ffe66d','#3cf2c8','#7a86a8'],5:['#c6ff4a','#ff5fa2','#ffe66d'],6:['#ff5fa2','#3cf2c8','#7aa2ff'],7:['#c77dff','#3cf2c8','#ffe66d'],8:['#3cf2c8','#ffe66d','#ff5fa2'],9:['#ff5fa2','#7aa2ff','#ffe66d'],10:['#7aa2ff','#5a6a90','#ff5fa2'],11:['#3cf2c8','#c77dff','#ffe66d'],12:['#ffe66d','#c6ff4a','#ff5fa2'],13:['#3cf2c8','#ff5fa2','#ffe66d'],14:['#7aa2ff','#c6ff4a','#ff5fa2']};
+const icon=(l,px=6)=>{const m=ICON[l]||ICON[1],c=ICOL[l]||ICOL[1];let r='';m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c['abc'.indexOf(ch)]}"/>`}));return `<svg viewBox="0 0 8 8" width="${8*px}" height="${8*px}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+const cid=(l,i)=>l+'_'+i;
+const allCards=()=>{const o=[];for(const id of D.order)L(id).cards.forEach((c,i)=>o.push([id,i]));return o};
+const owned=(l,i)=>(S.cards[cid(l,i)]||0)>0;
+const nOwned=()=>allCards().filter(([l,i])=>owned(l,i)).length;
+const stars=ra=>'★'.repeat(ra+1)+'☆'.repeat(4-ra);
+function cardHTML(l,i,o={}){const k=L(l).cards[i],R=RAR[k.ra||0],lock=o.lock&&!owned(l,i),cnt=S.cards[cid(l,i)]||0;
+ return `<button class="tcard ${lock?'lock':''} ${k.ra===4&&!lock?'holo':''} ${o.big?'big':''}" style="--rc:${R.c};--rg:${R.g}" data-cl="${l}" data-ci="${i}" aria-label="${lock?'Unknown card':esc(k.t)}">
+  <span class="ttop"><span>${esc(lname(l).replace('Lecture ','L'))}</span><span class="gem">${lock?'?':stars(k.ra||0)}</span></span>
+  <span class="tart">${lock?'<b class="q">?</b>':icon(l,o.big?9:5)}</span>
+  <span class="tt">${lock?'???':esc(k.t)}</span>
+  <span class="tr">${lock?'':R.n}${cnt>1&&!lock?` · ×${cnt}`:''}</span></button>`}
+function cardModal(l,i){const k=L(l).cards[i],R=RAR[k.ra||0];const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="ovin" role="dialog" aria-label="${esc(k.t)}"><div class="cm">${cardHTML(l,i,{big:1})}<div class="panel ncard" style="margin:0"><span class="px" style="color:${R.c}">${R.n} · exam importance ${stars(k.ra||0)}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source: ${esc(k.r)}</span></div></div><button class="g big" id="ovx">Close</button></div>`;document.body.appendChild(ov);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};ov.querySelector('#ovx').onclick=close;ov.querySelector('#ovx').focus()}
+function drawCard(minRa=0){let w=RAR.map((r,k)=>k<minRa?0:r.w),tot=w.reduce((a,b)=>a+b,0),x=Math.random()*tot,ra=0;for(;ra<5;ra++){x-=w[ra];if(x<=0)break}ra=Math.min(4,ra);const pool=allCards().filter(([l,i])=>(L(l).cards[i].ra||0)===ra);return pick(pool)}
+function openPack(after){if(!S.packs){after&&after();return}S.packs--;const got=[];for(let k=0;k<5;k++){let c,tries=0;do{c=drawCard(k===4?2:0);tries++}while(got.some(g=>g[0]===c[0]&&g[1]===c[1])&&tries<20);got.push(c)}
+ const fresh2=got.map(([l,i])=>!owned(l,i));got.forEach(([l,i])=>{S.cards[cid(l,i)]=(S.cards[cid(l,i)]||0)+1});save();
+ const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="ovin"><p class="px" style="font-size:22px;margin:0;color:var(--gold);text-align:center">Booster pack</p><div class="pack" id="pk"><span>BIO-205</span><small>tap to open</small></div><div class="reveal" id="rv"></div><div id="pkb"></div></div>`;document.body.appendChild(ov);
+ const pk=ov.querySelector('#pk');let opened=false;const open=()=>{if(opened)return;opened=true;sfx.click();pk.classList.add('burst');setTimeout(()=>{pk.remove();const rv=ov.querySelector('#rv');got.forEach(([l,i],k)=>{const w=document.createElement('div');w.className='slot';w.innerHTML=`<div class="flip"><div class="back"></div><div class="front">${cardHTML(l,i)}${fresh2[k]?'<em class="new">NEW</em>':''}</div></div>`;rv.appendChild(w);setTimeout(()=>{w.classList.add('on');const ra=L(l).cards[i].ra||0;ra>=3?sfx.win():sfx.ok();if(ra>=2)SC.good()},350+k*420)});
+   setTimeout(()=>{ov.querySelector('#pkb').innerHTML=`<p class="mute" style="text-align:center;margin:6px 0">${fresh2.filter(Boolean).length} new card${fresh2.filter(Boolean).length===1?'':'s'} · collection ${nOwned()}/${allCards().length}</p><div class="row" style="justify-content:center">${S.packs?`<button class="p" id="again2">Open next (${S.packs})</button>`:''}<button class="g" id="done2">Continue</button></div>`;ov.querySelectorAll('.tcard').forEach(b=>b.onclick=()=>cardModal(+b.dataset.cl,+b.dataset.ci));ov.querySelector('#done2').onclick=()=>{ov.remove();after&&after()};const a2=ov.querySelector('#again2');if(a2)a2.onclick=()=>{ov.remove();openPack(after)};ov.querySelector('#done2').focus()},350+got.length*420+300)},380)};
+ pk.onclick=open;pk.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')open()};pk.tabIndex=0;pk.focus()}
+// a reminder of the card when a question is about a notion you own
+const cardChip=(q,o={})=>{if(o.exam||q.n==null||q.n<0||!owned(q.l,q.n))return '';const k=L(q.l).cards[q.n];return `<button class="cchip" data-cl="${q.l}" data-ci="${q.n}" style="--rc:${RAR[k.ra||0].c}">${icon(q.l,2)} Your card: ${esc(k.t)}</button>`};
+function bindChips(){V().querySelectorAll('.cchip').forEach(b=>b.onclick=()=>cardModal(+b.dataset.cl,+b.dataset.ci))}
+// album
+function album(){stopTick();SC.level(.4);let f=0;const ids=D.order;
+ const draw=()=>{const list=allCards().filter(([l])=>!f||l===f);const n=nOwned(),tot=allCards().length;
+  V().innerHTML=head('Card collection')+`<div class="panel" style="display:grid;gap:10px"><div class="row" style="align-items:center"><span class="px grow" style="font-size:20px">${n}/${tot} notions</span>${S.packs?`<button class="p" id="op">Open booster (${S.packs})</button>`:`<span class="mute" style="font-size:14px">Next booster: ${'●'.repeat(S.pm||0)}${'○'.repeat(3-(S.pm||0))} (3 arcade games) or tomorrow's daily</span>`}</div>
+   <div class="row" style="gap:6px;flex-wrap:wrap">${RAR.map((r,k)=>{const all=allCards().filter(([l,i])=>(L(l).cards[i].ra||0)===k),h=all.filter(([l,i])=>owned(l,i)).length;return `<span class="rpill" style="--rc:${r.c}">${r.n} ${h}/${all.length}</span>`}).join('')}</div>
+   <div class="chips">${[0,...ids].map(id=>`<button class="chip ${f===id?'on':''}" data-f="${id}">${id?esc(lname(id).replace('Lecture ','L')):'All'}</button>`).join('')}</div></div>
+   <div class="album">${list.map(([l,i])=>cardHTML(l,i,{lock:1})).join('')}</div>`;
+  V().querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{f=+b.dataset.f;draw()});V().querySelectorAll('.album .tcard:not(.lock)').forEach(b=>b.onclick=()=>cardModal(+b.dataset.cl,+b.dataset.ci));const op=$('#op');if(op)op.onclick=()=>openPack(draw)};
+ draw();pills()}
+// card match: play the card that a question is about, then answer it
+function playBattle(){const mine=allCards().filter(([l,i])=>owned(l,i));
+ if(mine.length<4){endScreen('Card match','–','You need at least 4 cards.',`<p class="mute">Open boosters first: one comes with every daily, and one every 3 arcade games.</p>`,null);return}
+ const pool=[...tfPool(lecIds()),...mcqPool(lecIds())].filter(q=>q.n>=0&&owned(q.l,q.n));const rounds=shuf(pool).slice(0,8);let r=0,sc=0;const st=[];SC.level(.1);
+ const ask=()=>{if(r>=rounds.length){best('battle',sc);addXP(sc/2);endScreen('Card match',sc,`${st.filter(x=>x===1).length}/${rounds.length} rounds won`,'',playBattle);return}
+  const q=rounds[r],right=[q.l,q.n],others=shuf(mine.filter(([l,i])=>!(l===q.l&&i===q.n))).slice(0,3),hand=shuf([right,...others]);let locked=false;
+  V().innerHTML=head('Card match')+`<div class="qbox"><div class="qh"><span class="grow">Round ${r+1} of ${rounds.length}</span><span>${sc} pts</span></div>${pips(rounds.length,st,r)}<p class="hint" style="margin-top:10px">Which of your cards is this question about?</p><p class="qt">${esc(q.s!==undefined?q.s:q.q)}</p></div><div class="row" style="margin:10px 0"><div class="clock" id="clk">15</div><span class="msg" id="msg"></span></div><div class="hand">${hand.map(([l,i])=>cardHTML(l,i)).join('')}</div><div id="bq"></div>`;
+  const pickC=(l,i)=>{if(locked)return;locked=true;stopTick();const ok=l===right[0]&&i===right[1],ra=L(q.l).cards[q.n].ra||0;V().querySelectorAll('.hand .tcard').forEach(b=>{b.disabled=true;if(+b.dataset.cl===right[0]&&+b.dataset.ci===right[1])b.classList.add('win');else if(+b.dataset.cl===l&&+b.dataset.ci===i)b.classList.add('lose')});
+   if(ok){sc+=10+ra*3;SC.good();sfx.ok();$('#msg').className='msg ok';$('#msg').textContent=`+${10+ra*3} · right card`}else{SC.bad();sfx.ko();$('#msg').className='msg ko';$('#msg').textContent='Not that one'}
+   const isTF=q.s!==undefined,ord=shuf([0,1,2,3]);$('#bq').innerHTML=`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">Now answer it for +10</p><div class="opts" ${isTF?'style="grid-template-columns:repeat(2,minmax(0,1fr))"':''}>${isTF?'<button class="opt" data-a="1">True</button><button class="opt" data-a="0">False</button>':ord.map(k=>`<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join('')}</div><div id="fb"></div></div>`;
+   V().querySelectorAll('#bq .opt').forEach(b=>b.onclick=()=>{const good=isTF?((b.dataset.a==='1')===q.a):(+b.dataset.k===q.c);rec(q.id,good);V().querySelectorAll('#bq .opt').forEach(x=>{x.disabled=true;const g=isTF?((x.dataset.a==='1')===q.a):(+x.dataset.k===q.c);if(g)x.classList.add('ok');else if(x===b)x.classList.add('ko')});if(good){sc+=10;SC.good();sfx.ok()}else{SC.bad();sfx.ko()}st[r]=ok&&good?1:0;
+    $('#fb').innerHTML=`<div class="fb ${good?'ok':'ko'}">${esc(q.e)} <span class="src">· ${esc(q.r)}</span></div><button class="g big" style="margin-top:12px" id="bn">Next round</button>`;$('#bn').onclick=()=>{r++;ask()};$('#bn').focus();save()})};
+  V().querySelectorAll('.hand .tcard').forEach(b=>b.onclick=()=>pickC(+b.dataset.cl,+b.dataset.ci));clock(15,null,()=>pickC(-1,-1))};
+ ask()}
+// the professor's official mock exam, exactly (25 MCQ, 25 T/F, 1 open question, /60)
+function playProf(){const mq=shuf(mcqPool(lecIds()).filter(q=>q.m)),tq=shuf(tfPool(lecIds()).filter(q=>q.m)),op=openPool(lecIds()).find(q=>q.m);examRun('Prof’s mock exam',mq,tq,op,playProf)}
+function examRun(title,mq,tq,op,again){V().innerHTML=head(title)+`<div class="panel" style="display:grid;gap:12px"><p class="stmt" style="margin:0">Format of the official mock exam</p><p style="margin:0">${mq.length} MCQs (one correct answer, 1 pt, no negative marking), then ${tq.length} True/False (+1 right, −1 wrong, 0 for "I don't know"), then 1 open question (10 pts). Total 60. No feedback until the end, and no card reminders.</p><p class="mute" style="margin:0">The real exam lasts 3 h; this one takes about 45 min.</p><button class="p big" id="ex">Start</button></div>`;
+ $('#ex').onclick=()=>runQs({title,exam:true,qs:[...mq,...tq],onEnd:res=>{const pm=res.filter(r=>r.type==='mcq'&&r.ok).length,pt=res.filter(r=>r.type==='tf'&&!r.skip).reduce((s,r)=>s+(r.ok?1:-1),0);
+  const cb=(n,k)=>{const po=Math.round(10*n/k),tot=pm+pt+po;best('exam',tot);addXP(tot*3);SC.level(tot/60);endScreen(title,`${tot}/60`,`MCQ ${pm}/${mq.length} · True/False ${pt}/${tq.length} · open ${po}/10`,`<p class="px" style="font-size:20px">Your mistakes</p>${errList(res)}`,again)};cb.exam=1;playOpen(op,cb)}})}
 
 /* ===== DAILY ===== */
-function playDaily(){const n=curDay(),kind=dayKind(n),lecs=lecsUpTo(n),focus=dayLecs(n),xp0=S.xp;SC.level(.08);
+function genOpen(l,i){const k=L(l).cards[i];const plain=k.b.replace(/\*\*|\*/g,'');const pts=plain.split(/(?<=[.;])\s+(?=[A-Z0-9(])/).map(x=>x.trim()).filter(x=>x.length>12).slice(0,5);return {q:`Explain “${k.t}” in a few sentences, as in the open question: what it is, how it works and why it matters, with the course's key terms.`,k:pts.length?pts:[plain],r:k.r,l,n:i,id:'g'+l+'_'+i}}
+function playDaily(){const n=curDay(),kind=dayKind(n),xp0=S.xp;SC.level(.08);
  const finish=()=>{const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ymd(y)?S.streak+1:1;S.last=t}S.done[n]=t;addXP(50+Math.min(50,S.streak*5));save();SC.level(1);SC.good();sfx.win();
-  V().innerHTML=head('Day '+n+' complete')+`<div class="panel" style="display:grid;gap:12px;text-align:center"><div class="score">+${S.xp-xp0} XP</div><p class="px" style="font-size:24px;margin:0;color:var(--gold)">Streak: ${S.streak} day${S.streak>1?'s':''} in a row</p><p class="mute" style="margin:0">${n<NDAYS?`Tomorrow: ${esc(dayTitle(n+1))}`:'Journey complete! Take a full mock exam.'}</p><button class="g big" data-act="home">Back to the lab</button></div>`};
- const grid=()=>playGrid({lecs,focus,title:`Day ${n} · 8 questions`,onEnd:(score,got,tot)=>{best('grid',score);finish()}});
+  V().innerHTML=head('Day '+n+' complete')+`<div class="panel" style="display:grid;gap:12px;text-align:center"><div class="score">+${S.xp-xp0} XP</div><p class="px" style="font-size:24px;margin:0;color:var(--gold)">Streak: ${S.streak} day${S.streak>1?'s':''} in a row</p><p class="mute" style="margin:0">${n<NDAYS?`Tomorrow: ${esc(dayTitle(n+1))}`:'Journey complete! Take the prof’s mock exam.'}</p><div class="row" style="justify-content:center"><button class="b" data-go="cards">See my cards</button><button class="g" data-act="home">Back to the lab</button></div></div>`;V().querySelector('[data-go]').onclick=()=>{location.hash='cards'}};
+ const reward=()=>{S.packs=(S.packs||0)+1;save();openPack(finish)};
  const intro=(txt,go)=>{V().innerHTML=head(`Day ${n}`)+`<div class="panel" style="display:grid;gap:12px"><p class="stmt" style="margin:0;color:var(--glow)">Today's plan</p><p style="margin:0">${txt}</p><button class="g big" id="st">Let's go</button></div>`;$('#st').onclick=()=>{sfx.click();go()}};
- if(kind==='learn'){const cards=D.plan[n-1];let c=0;
-  const show=()=>{if(c>=cards.length){runQs({title:`Day ${n} · check`,qs:weighted(tfPool(focus),Math.min(4,cards.length)),onEnd:grid});return}const [l,i]=cards[c];const k=L(l).cards[i];S.seen[l+'_'+i]=1;SC.level(.08+.3*c/cards.length);
-   V().innerHTML=head(`Day ${n} · note ${c+1}/${cards.length}`)+pips(cards.length,cards.map((_,j)=>j<c?1:null),c)+`<div class="panel ncard" style="margin-top:12px"><span class="px" style="color:var(--gold)">${esc(lname(l))} · ${esc(L(l).short)}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source: ${esc(k.r)}</span></div><div class="row" style="margin-top:14px">${c>0?'<button class="b" id="pv">Previous</button>':''}<button class="g big grow" id="nv" style="width:auto">${c+1<cards.length?'Next note':'Test myself'}</button></div>`;
+ if(kind==='learn'){const cards=D.plan[n-1];let c=0;const key=new Set(cards.map(([l,i])=>l+'_'+i));const about=q=>key.has(q.l+'_'+q.n);
+  const lecs=[...new Set(cards.map(x=>x[0]))];let tf=shuf(tfPool(lecs).filter(about)),mc=shuf(mcqPool(lecs).filter(about));
+  tf=tf.slice(0,4);mc=mc.slice(0,4);if(tf.length+mc.length<5){const more=shuf([...tfPool(lecs),...mcqPool(lecs)].filter(q=>!about(q))).slice(0,5-tf.length-mc.length);tf=[...tf,...more.filter(q=>q.s!==undefined)];mc=[...mc,...more.filter(q=>q.s===undefined)]}
+  const qs=shuf([...tf,...mc]);const real=shuf(openPool(lecs).filter(about));const op=real[0]||genOpen(...pick(cards));
+  const show=()=>{if(c>=cards.length){runQs({title:`Day ${n} · questions on today's notes`,qs,onEnd:()=>playOpen(op,()=>reward())});return}const [l,i]=cards[c];const k=L(l).cards[i],R=RAR[k.ra||0];S.seen[l+'_'+i]=1;SC.level(.08+.3*c/cards.length);
+   V().innerHTML=head(`Day ${n} · note ${c+1}/${cards.length}`)+pips(cards.length,cards.map((_,j)=>j<c?1:null),c)+`<div class="panel ncard" style="margin-top:12px;border-color:${R.c}"><span class="px" style="color:var(--gold)">${esc(lname(l))} · ${esc(L(l).short)}</span><span class="imp" style="--rc:${R.c}">${R.n} · exam importance ${stars(k.ra||0)}${owned(l,i)?' · in your deck':''}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source: ${esc(k.r)}</span></div><div class="row" style="margin-top:14px">${c>0?'<button class="b" id="pv">Previous</button>':''}<button class="g big grow" id="nv" style="width:auto">${c+1<cards.length?'Next note':'Test myself'}</button></div>`;
    $('#nv').onclick=()=>{sfx.click();c++;show()};$('#nv').focus();if($('#pv'))$('#pv').onclick=()=>{c--;show()}};
-  intro(`${esc(dayTitle(n))}<br><br>1. ${cards.length} notes to read · 2. ${Math.min(4,cards.length)} True/False · 3. 8 timed questions on everything seen so far, without reusing an answer.`,show)}
- else{const mock=kind==='mock';const qs=mock?[...weighted(mcqPool(lecIds()),10),...weighted(tfPool(lecIds()),10)]:[...weighted(mcqPool(lecIds()),5),...weighted(tfPool(lecIds()),5)];
-  intro(`${mock?'Mini-exam':'Targeted review'}: ${qs.length} questions drawn mostly from your weak points, then 8 timed questions on the whole course.${mock?' After this, take a full mock exam if you have time.':''}`,()=>runQs({title:`Day ${n} · ${mock?'mini-exam':'review'}`,qs,onEnd:grid}))}}
+  intro(`${esc(dayTitle(n))}<br><br>1. Read ${cards.length} notes · 2. ${qs.length} questions only on these notes · 3. one open question you can answer from the notes · 4. open a booster pack.`,show)}
+ else{const mock=kind==='mock';const qs=mock?[...weighted(mcqPool(lecIds()),10),...weighted(tfPool(lecIds()),10)]:[...weighted(mcqPool(lecIds()),5),...weighted(tfPool(lecIds()),5)];const op=pick(openPool(lecIds()));
+  intro(`${mock?'Mini-exam':'Targeted review'}: ${qs.length} questions drawn mostly from your weak points, then one open question, then a booster pack.${mock?' After this, take the prof’s mock exam.':''}`,()=>runQs({title:`Day ${n} · ${mock?'mini-exam':'review'}`,qs,onEnd:()=>playOpen(op,()=>reward())}))}}
 
 /* ===== router ===== */
 function route(){if(!D)return;stopTick();const sp=$('#sndp');if(sp)sp.hidden=true;const h=location.hash.slice(1)||'home';scrollTo(0,0);
- ({home,arcade,progress,daily:playDaily,grid:()=>playGrid({lecs:filt(),title:'Grid of 8',onEnd:gridEnd('Grid of 8',()=>route())}),pop:()=>playPN('pop'),niche:()=>playPN('niche'),order:()=>playDuel('order'),size:()=>playDuel('size'),seq:playSeq,tf:playBlitz,mcq:playMCQ,open:()=>playOpen(),review:playReview,exam:playExam}[h]||home)();pills()}
+ ({home,arcade,progress,daily:playDaily,grid:()=>playGrid({lecs:filt(),title:'Grid of 8',onEnd:gridEnd('Grid of 8',()=>route())}),pop:()=>playPN('pop'),niche:()=>playPN('niche'),order:()=>playDuel('order'),size:()=>playDuel('size'),seq:playSeq,tf:playBlitz,mcq:playMCQ,open:()=>playOpen(),review:playReview,exam:playExam,prof:playProf,battle:playBattle,cards:album}[h]||home)();pills()}
 addEventListener('hashchange',route);
 load();pills();
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;buildIdx();route();sync()}).catch(()=>{$('#ld').textContent='Could not load the questions. Reload the page.'});
