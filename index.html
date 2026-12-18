@@ -90,6 +90,8 @@ main{max-width:820px;margin:0 auto;padding:0 16px 60px}
 .tile.shake{animation:shk .35s;border-color:var(--bad)}
 @keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .gap{color:var(--gold);letter-spacing:2px}
+.ansrow{display:flex;gap:8px}.ansrow input{flex:1;min-width:0;font-size:18px;padding:12px;border-radius:8px;border:2px solid var(--edge);background:#0a1130;color:var(--ink)}.ansrow input.shake{animation:shk .35s;border-color:var(--bad)}
+.hintline{font-family:var(--px);font-size:16px;color:var(--gold);letter-spacing:1px;word-break:break-word}
 @media (max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{font-size:13px;padding:8px 6px}}
 </style>
 <canvas id="scene" aria-hidden="true"></canvas>
@@ -833,8 +835,8 @@ function genOpen(l,i){const k=L(l).cards[i];const plain=k.b.replace(/\*\*|\*/g,'
 const nrm=x=>String(x).toLowerCase().replace(/\*\*|\*/g,'').replace(/[^a-z0-9α-ωµ′+-]+/g,' ').trim();
 const clash=(a,b)=>{const x=nrm(a),y=nrm(b);return x===y||(x.length>3&&y.includes(x))||(y.length>3&&x.includes(y))};
 function noteItems(l,i){const c=L(l).cards[i],out=[];const sents=c.b.split(/(?<=[.;:!?])\s+(?=[A-Z*0-9(“])/);
- for(const q of L(l).mcq)if(q.n===i&&q.o[q.c].length<=32&&q.o[q.c].split(' ').length<=5)out.push({q:q.q,a:q.o[q.c],l,i,kind:'mcq',p:2,r:q.r,dec:q.o.filter((o,k)=>k!==q.c&&o.length<=32)});
- for(const m of c.b.matchAll(/\*\*(.+?)\*\*/g)){const term=m[1].replace(/\*/g,'').trim();if(term.length<2||term.length>32)continue;const s=sents.find(x=>x.includes('**'+m[1]+'**'));if(!s)continue;
+ for(const q of L(l).mcq)if(q.n===i&&q.o[q.c].length<=26&&q.o[q.c].split(' ').length<=3)out.push({q:q.q,a:q.o[q.c],l,i,kind:'mcq',p:2,r:q.r,dec:q.o.filter((o,k)=>k!==q.c&&o.length<=32)});
+ for(const m of c.b.matchAll(/\*\*(.+?)\*\*/g)){const term=m[1].replace(/\*/g,'').trim();if(term.length<2||term.length>28||term.split(' ').length>4)continue;const s=sents.find(x=>x.includes('**'+m[1]+'**'));if(!s)continue;
   let cl=s.replace('**'+m[1]+'**','▢▢▢').replace(/\*\*|\*/g,'').replace(/^\d+\)\s*/,'').trim();if(cl.length<28||nrm(cl.replace('▢▢▢','')).includes(nrm(term)))continue;out.push({q:cl,a:term,l,i,kind:'cloze',r:c.r,p:/^[a-z]/.test(cl)?0:1})}
  return out}
 function buildBoard(cards,backup){const per=cards.map(([l,i])=>shuf(noteItems(l,i)).sort((x,y)=>y.p-x.p));const qs=[];
@@ -844,15 +846,27 @@ function buildBoard(cards,backup){const per=cards.map(([l,i])=>shuf(noteItems(l,
  const dec=[];const pool=shuf([...per.flat().map(x=>x.a),...qs.flatMap(q=>q.dec||[]),...cards.flatMap(([l,i])=>[...L(l).cards[i].b.matchAll(/\*\*(.+?)\*\*/g)].map(m=>m[1]))]);
  for(const d of pool){if(dec.length>=12-qs.length)break;if(d.length<2||d.length>32||qs.some(q=>clash(q.a,d))||dec.some(x=>clash(x,d)))continue;dec.push(d.replace(/\*/g,''))}
  return {qs:shuf(qs),tiles:shuf([...qs.map(q=>q.a.replace(/\*/g,'')),...dec])}}
-function playBoard(o){const {qs,tiles}=buildBoard(o.cards,o.backup);const used=new Set();let k=0,right=0;const st=[];SC.power(0);
- const ask=()=>{if(k>=qs.length){stopTick();o.onEnd(right,qs.length);return}const q=qs[k];let tries=0,done=false;const note=L(q.l).cards[q.i];
-  V().innerHTML=head(o.title)+`<div class="qbox"><div class="qh"><span class="grow">Question ${k+1} of ${qs.length}</span><span>Lab powered ${right}/8</span></div>${pips(qs.length,st,k)}<p class="hint" style="margin-top:10px">${q.kind==='cloze'?'Fill the gap':'Pick the answer'} · from the note “${esc(note.t)}”</p><p class="qt" style="font-size:clamp(17px,2.4vw,22px)">${esc(q.q).replace('▢▢▢','<b class="gap">▢▢▢</b>')}</p></div>
-   <div class="row" style="margin:10px 0"><div class="clock" id="clk">60</div><span class="msg" id="msg">Each tile can be used only once.</span></div>
-   <div class="tiles">${tiles.map((t,j)=>`<button class="tile ${used.has(j)?'used':''}" data-j="${j}" ${used.has(j)?'disabled':''}>${esc(t)}</button>`).join('')}</div><div id="fb"></div>`;
-  const end=(ok)=>{done=true;stopTick();st[k]=ok?1:0;const j=tiles.findIndex((t,jj)=>!used.has(jj)&&nrm(t)===nrm(q.a));if(j>=0){used.add(j);const b=V().querySelector(`.tile[data-j="${j}"]`);b.classList.add(ok?'good':'reveal');b.disabled=true}V().querySelectorAll('.tile').forEach(b=>b.disabled=true);
+// does a typed answer match? accepts the term, its parts in parentheses, small typos, plurals, β/beta…
+const FR={adn:'dna',arn:'rna',arnm:'mrna',arnt:'trna',arnr:'rrna',adnc:'cdna',episse:'splicing',epissage:'splicing',amorce:'primer',amorces:'primers',brinretarde:'laggingstrand',brindiscontinu:'laggingstrand',brinprecoce:'leadingstrand',brincontinu:'leadingstrand',fourchedereplication:'replicationfork',noyau:'nucleus',lamina:'nuclearlamina',heterochromatine:'heterochromatin',euchromatine:'euchromatin',promoteur:'promoter',activateur:'activator',represseur:'repressor',sondes:'probes',sonde:'probe',plasmide:'plasmid',ligase:'ligase'};
+const frn=s=>{let x=norm(s);for(const [f,e] of Object.entries(FR))if(x===f)return e;return x.replace(/^arn/,'rna').replace(/^adn/,'dna')};
+function typedOk(inp,ans){const vs=[ans,ans.replace(/\s*\(.*?\)\s*/g,' ').trim(),...[...ans.matchAll(/\((.*?)\)/g)].map(m=>m[1]),...ans.split(/\s+\/\s+|\s+or\s+/)];const b=frn(inp);if(!b)return 0;let best=0;
+ for(const v of vs){const a=norm(v);if(!a)continue;if(a===b||a===b+'s'||b===a+'s')return 2;const d=lev(a,b),tol=a.length>=10?2:a.length>=5?1:0;if(d<=tol)return 2;if(d<=tol+2&&a.length>=4)best=1}return best}
+const hintOf=(a,step)=>{const t=a.replace(/\*/g,'');if(step===1)return `${t.replace(/[^\s]/g,'_ ').replace(/\s{2,}/g,'   ').trim()} · ${t.replace(/\s/g,'').length} letters · starts with “${t[0]}”`;return [...t].map((ch,k)=>ch===' '?'   ':(k%2===0||/[^a-zA-Z0-9α-ω]/.test(ch))?ch+' ':'_ ').join('')};
+function playBoard(o){const {qs,tiles}=buildBoard(o.cards,o.backup);let k=0,right=0;const st=[],usedAns=[];SC.power(0);
+ const ask=()=>{if(k>=qs.length){stopTick();o.onEnd(right,qs.length);return}const q=qs[k];let tries=0,hint=0,done=false;const note=L(q.l).cards[q.i];
+  V().innerHTML=head(o.title)+`<div class="qbox"><div class="qh"><span class="grow">Question ${k+1} of ${qs.length}</span><span>Lab powered ${right}/8</span></div>${pips(qs.length,st,k)}<p class="hint" style="margin-top:10px">${q.kind==='cloze'?'Fill the gap':'Answer'} · from the note “${esc(note.t)}”</p><p class="qt" style="font-size:clamp(17px,2.4vw,22px)">${esc(q.q).replace('▢▢▢','<b class="gap">▢▢▢</b>')}</p></div>
+   <div class="row" style="margin:10px 0"><div class="clock" id="clk">60</div><span class="msg" id="msg">Type the course term. Each answer can be used only once.</span></div>
+   <div class="ansrow"><input id="ta" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer"><button class="lock" id="tok">Submit</button></div>
+   <div class="row" style="margin-top:8px;align-items:center"><button class="b" id="th">Hint</button><span class="hintline" id="hl"></span></div><div id="ch"></div><div id="fb"></div>`;
+  const inp=$('#ta');inp.focus();
+  const end=ok=>{done=true;stopTick();st[k]=ok?1:0;usedAns.push(q.a);inp.disabled=true;$('#tok').disabled=true;$('#th').disabled=true;V().querySelectorAll('#ch .tile').forEach(b=>b.disabled=true);
    const full=q.kind==='cloze'?esc(q.q).replace('▢▢▢',`<b style="color:var(--glow)">${esc(q.a)}</b>`):`<b>${esc(q.a)}</b>`;
-   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b class="px">${ok?(tries?'Got it':'Correct!'):'Time is up.'}</b> ${full} <span class="src">· ${esc(q.r)}</span></div>${cardChip({l:q.l,n:q.i})}<button class="g big" style="margin-top:12px" id="nx">${k+1<qs.length?'Next question':'See the lab'}</button>`;bindChips();$('#nx').onclick=()=>{k++;ask()};$('#nx').focus();save()};
-  V().querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(done)return;const j=+b.dataset.j;if(nrm(tiles[j])===nrm(q.a)){right++;addXP(tries?6:10);SC.power(right);SC.good();sfx.ok();$('#msg').className='msg ok';$('#msg').textContent='A machine powers up!';end(true)}else{tries++;SC.bad();sfx.ko();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);$('#msg').className='msg ko';$('#msg').textContent='Not this one — try another tile.'}});
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b class="px">${ok?(hint?'Got it (with hints)':tries?'Got it':'Perfect!'):'Time is up.'}</b> ${full} <span class="src">· ${esc(q.r)}</span></div>${cardChip({l:q.l,n:q.i})}<button class="g big" style="margin-top:12px" id="nx">${k+1<qs.length?'Next question':'See the lab'}</button>`;bindChips();$('#nx').onclick=()=>{k++;ask()};$('#nx').focus();save()};
+  const win=()=>{right++;addXP(Math.max(3,12-hint*3-tries));SC.power(right);SC.good();sfx.ok();$('#msg').className='msg ok';$('#msg').textContent='A machine powers up!';end(true)};
+  const submit=v=>{if(done)return;v=(v??inp.value).trim();if(!v)return;if(usedAns.some(a=>typedOk(v,a)===2)&&typedOk(v,q.a)!==2){$('#msg').className='msg ko';$('#msg').textContent='Already used for another question.';return}
+   const r=typedOk(v,q.a);if(r===2){win();return}tries++;SC.bad();sfx.ko();inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);$('#msg').className='msg ko';$('#msg').textContent=r===1?'Close! Check the spelling.':'Not this one, try again.';inp.select()};
+  $('#tok').onclick=()=>submit();inp.onkeydown=e=>{if(e.key==='Enter')submit()};
+  $('#th').onclick=()=>{if(done)return;hint++;sfx.click();if(hint<3){$('#hl').textContent=hintOf(q.a,hint);if(hint===2)$('#th').textContent='Show 3 choices'}else{$('#th').disabled=true;const opts=shuf([q.a,...shuf(tiles.filter(t=>!clash(t,q.a)&&!usedAns.some(u=>clash(u,t)))).slice(0,2)]);$('#ch').innerHTML=`<div class="tiles" style="margin-top:8px">${opts.map(t=>`<button class="tile" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;V().querySelectorAll('#ch .tile').forEach(b=>b.onclick=()=>{if(typedOk(b.dataset.t,q.a)===2){b.classList.add('good');win()}else{tries++;SC.bad();sfx.ko();b.classList.add('shake');b.disabled=true}})}inp.focus()};
   clock(60,null,()=>{if(!done){SC.bad();sfx.ko();end(false)}})};
  ask()}
 function playDaily(){const n=curDay(),kind=dayKind(n),xp0=S.xp;SC.level(.08);SC.power(null);
@@ -869,9 +883,9 @@ function playDaily(){const n=curDay(),kind=dayKind(n),xp0=S.xp;SC.level(.08);SC.
   const show=()=>{if(c>=cards.length){playBoard({title:`Day ${n} · 8 questions`,cards,backup,onEnd:afterBoard(cards,lecs)});return}const [l,i]=cards[c];const k=L(l).cards[i],R=RAR[k.ra||0];S.seen[l+'_'+i]=1;SC.level(.08+.3*c/cards.length);
    V().innerHTML=head(`Day ${n} · note ${c+1}/${cards.length}`)+pips(cards.length,cards.map((_,j)=>j<c?1:null),c)+`<div class="panel ncard" style="margin-top:12px;border-color:${R.c}"><span class="px" style="color:var(--gold)">${esc(lname(l))} · ${esc(L(l).short)}</span><span class="imp" style="--rc:${R.c}">${R.n} · exam importance ${stars(k.ra||0)}${owned(l,i)?' · in your deck':''}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source: ${esc(k.r)}</span></div><div class="row" style="margin-top:14px">${c>0?'<button class="b" id="pv">Previous</button>':''}<button class="g big grow" id="nv" style="width:auto">${c+1<cards.length?'Next note':'Start the 8 questions'}</button></div>`;
    $('#nv').onclick=()=>{sfx.click();c++;show()};$('#nv').focus();if($('#pv'))$('#pv').onclick=()=>{c--;show()}};
-  intro(`${esc(dayTitle(n))}<br><br>1. Read ${cards.length} notes (the bold terms matter) · 2. 8 questions on these notes, answered with 12 tiles — each tile can be used only once, 1 minute per question, as many tries as you need · every right answer powers up a machine in the lab · 3. 8/8 unlocks a bonus open question · 4. open a booster pack.`,show)}
+  intro(`${esc(dayTitle(n))}<br><br>1. Read ${cards.length} notes (the bold terms matter) · 2. 8 questions on these notes: type the answer (each answer is used only once), 1 minute per question, as many tries as you need, hints if you are stuck · every right answer powers up a machine in the lab · 3. 8/8 unlocks a bonus open question · 4. open a booster pack.`,show)}
  else if(kind==='review'){const seen=seenCards();const weak=seen.map(([l,i])=>{let w=0;for(const k of ['tf','mcq'])L(l)[k].forEach((q,j)=>{if(q.n===i){const s=S.st[(k==='tf'?'t':'m')+l+'_'+j];if(s)w+=s[1]}});return [l,i,w+Math.random()]}).sort((a,b)=>b[2]-a[2]).slice(0,5).map(x=>[x[0],x[1]]);const cards=weak.length?weak:D.plan[0];
-  intro(`Targeted review: 8 questions on the notes you missed most (${cards.map(([l,i])=>esc(L(l).cards[i].t)).join(', ')}), with the same tile board. 8/8 unlocks a bonus open question, then a booster.`,()=>playBoard({title:`Day ${n} · review`,cards,backup:seen,onEnd:afterBoard(cards,lecIds())}))}
+  intro(`Targeted review: 8 questions on the notes you missed most (${cards.map(([l,i])=>esc(L(l).cards[i].t)).join(', ')}), with typed answers. 8/8 unlocks a bonus open question, then a booster.`,()=>playBoard({title:`Day ${n} · review`,cards,backup:seen,onEnd:afterBoard(cards,lecIds())}))}
  else{const qs=[...weighted(mcqPool(lecIds()),10),...weighted(tfPool(lecIds()),10)];
   intro(`Mini-exam: ${qs.length} questions drawn mostly from your weak points, then a booster. After this, take the prof’s mock exam.`,()=>runQs({title:`Day ${n} · mini-exam`,qs,onEnd:()=>reward()}))}}
 
