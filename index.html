@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CellQuest BIO-205</title>
-<meta name="claude:search" content="A calm pixel-art study game for the BIO-205 cell and molecular biology exam, set in a white university research lab at night, dimmed by the dark: a big back window looks out over Lake Geneva and the snowy Alps under the moon, with the lights of the far shore on the water. Glossy floor tiles mirror the room; a central island holds PCR machines, a gel transilluminator and a computer with live plots; a side bench runs a bioreactor with a pump and coloured media in transparent tubing; there is a fume hood, a shaker incubator, a -80 freezer, a desk with a monitor left on, a lab coat on a stool, post-its and a corridor to a green emergency exit. A small lab robot wanders the aisles, hops when answers are right and sparks when they are wrong. Players do a short daily challenge or free arcade games: true/false, MCQ, a grid of 8, popular vs niche answers, ordering steps, and mock exams.">
+<meta name="claude:search" content="A calm pixel-art study game for the BIO-205 cell and molecular biology exam, set in a white university research lab at night, dimmed by the dark, with ivy creeping over the window frames, pillars and ceiling pipes. Big windows look out on a moonlit pine forest (or, by choice in the settings, Lake Geneva and the Alps). Glossy floor tiles mirror the room; a central island holds PCR machines, a gel transilluminator and a computer with live plots; a side bench runs a bioreactor with a pump and coloured media in transparent tubing; there is a fume hood, a shaker incubator, a -80 freezer, a desk with a monitor left on, a lab coat on a stool and a corridor to a green emergency exit. A small lab robot patrols the island, hops when answers are right and sparks when they are wrong. Players do a short daily challenge or free arcade games: true/false, MCQ, a grid of 8, popular vs niche answers, ordering steps, and mock exams.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -215,6 +215,7 @@ const SC=(()=>{const cv=$('#scene'),cx=cv.getContext('2d');
  const mk=()=>{const c=document.createElement('canvas');return [c,c.getContext('2d')]};
  const [L0,l0]=mk(),[L1,l1]=mk(),[L2,l2]=mk(),[PC,pc]=mk(),[MC,mc]=mk();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let VIEW=(()=>{try{return localStorage.getItem('cq-view')||'forest'}catch(e){return 'forest'}})();
  let W=480,H=300,f,VX,VY,t=0,raf=0,lvl=.2,tl=.2,mood=0,moodT=0,jump=0,shake=0,seed=1,MIR=false;
  const CAM=2.0,HW=5.5,HT=3.4,ZB=10,ZN=2.4,CZ=12.8,CX0=-5.5,CX1=-3.0,CH=2.6;
  const AISLES=[[3.1,4.75],[6.8,9.0]];
@@ -261,6 +262,42 @@ const SC=(()=>{const cv=$('#scene'),cx=cv.getContext('2d');
   for(let x=0;x<W;x+=2+rs()*9){if(rs()<.55)continue;const col=rs()<.8?'255,190,110':'200,215,255';c.fillStyle=`rgb(${col})`;c.fillRect(x|0,hy,1,1);lake.shore.push([x|0,col]);for(let k=1;k<7;k++)if(rs()<.7){c.fillStyle=`rgba(${col},${.16*(1-k/7)})`;c.fillRect(x|0,hy+k*1.3|0,1,1)}}
   // moon path on the water
   for(let y=hy+2;y<H;y+=1){const w=1+(y-hy)*.12;for(let k=0;k<2;k++){c.fillStyle=`rgba(210,220,250,${.18*Math.max(0,1-(y-hy)/90)})`;c.fillRect(mx-w/2+(rs()-.5)*w|0,y,1+rs()*3|0,1)}}}
+
+ // ---- the view: a forest at night ----
+ function forest(c){const hy=Math.round(P(0,1.5,ZB)[1]);lake=null;
+  const g=c.createLinearGradient(0,0,0,hy);g.addColorStop(0,'#050920');g.addColorStop(.6,'#152044');g.addColorStop(1,'#2e3a66');c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let i=0;i<W*hy/70;i++){c.fillStyle=rs()<.2?'#d9d2b8':'#a9b8dc';c.globalAlpha=.2+rs()*.6;c.fillRect(rs()*W|0,rs()*(hy*.6)|0,1,1)}c.globalAlpha=1;
+  const [mx,my]=P(1.6,2.72,ZB),mr=Math.max(3,Math.round(f/ZB*.16));moon={x:mx,y:my,r:mr};glow(c,mx,my,mr*7,'rgba(190,205,240,A)',.2);c.fillStyle='#e6e9f0';c.beginPath();c.arc(mx,my,mr,0,7);c.fill();c.fillStyle='#c6cbd6';c.fillRect(mx-mr*.4|0,my-mr*.2|0,2,2);c.fillRect(mx+mr*.2|0,my+mr*.3|0,2,1);
+  const S=Math.max(1.2,f/ZB/16);
+  const pine=(x,base,h,col,lit)=>{const n=Math.max(4,h/3|0);for(let k=0;k<n;k++){const y0=base-h*k/n,y1=base-h*(k+1.7)/n,w=(h*.3)*(1-k/n)+1;c.fillStyle=col;c.beginPath();c.moveTo(x-w,y0);c.lineTo(x+w*(.8+rs()*.3),y0+(rs()-.5));c.lineTo(x+(rs()-.5),y1);c.fill();if(lit){c.fillStyle=lit;c.fillRect(x|0,y0-1|0,Math.max(1,w*.7)|0,1)}}c.fillStyle=col;c.fillRect(x|0,base-2|0,1,6)};
+  const band=(y0,y1,a)=>{const mg=c.createLinearGradient(0,y0,0,y1);mg.addColorStop(0,'rgba(120,140,195,0)');mg.addColorStop(.5,`rgba(120,140,195,${a})`);mg.addColorStop(1,'rgba(120,140,195,0)');c.fillStyle=mg;c.fillRect(0,y0,W,y1-y0)};
+  // far misty ridge of pines
+  for(let x=0;x<W;x+=2+rs()*3)pine(x,hy+2,6*S+rs()*8*S,'#23305a','#3d4c80');c.fillStyle='#23305a';c.fillRect(0,hy+1,W,H);
+  band(hy-4*S,hy+6*S,.35);
+  // middle layer of pines and a few broad trees
+  for(let x=0;x<W;x+=4+rs()*7)pine(x,hy+7*S,10*S+rs()*14*S,'#131c38','#34416e');c.fillStyle='#131c38';c.fillRect(0,hy+6*S|0,W,H);
+  band(hy+4*S,hy+12*S,.18);
+  for(let x=0;x<W;x+=7+rs()*12)pine(x,hy+13*S,16*S+rs()*18*S,'#0a1024','#28345a');c.fillStyle='#0a1024';c.fillRect(0,hy+12*S|0,W,H);
+  // a few big trunks right outside the glass, bark lit by the moon on one side
+  for(let x=rs()*20;x<W+10;x+=38*S+rs()*50*S){const w=Math.max(3,3*S+rs()*3*S);c.fillStyle='#04060d';c.fillRect(x|0,0,w|0,H);c.fillStyle='#3a4872';c.fillRect(x+w-1|0,0,1,H);c.fillStyle='#1a2340';for(let y=0;y<H;y+=3+rs()*5)c.fillRect(x+1|0,y|0,Math.max(1,w-2)|0,1);
+   for(let k=0;k<3;k++){const by=rs()*hy,dir=rs()<.5?-1:1;let bx=x+w/2,yy=by;for(let i=0;i<26*S;i++){bx+=dir;yy-=rs()*.7;c.fillStyle='#04060d';c.fillRect(bx|0,yy|0,1,1);if(rs()<.35){c.fillStyle=rs()<.6?'#0c1630':'#1d2a4a';c.fillRect(bx-1|0,yy-1|0,3,2)}}}}
+  for(let i=0;i<4;i++){const x=rs()*W|0,y=hy+(8+rs()*8)*S|0;c.fillStyle='#ffd08a';c.fillRect(x,y,1,1);glow(c,x,y,4,'rgba(255,200,120,A)',.3)}}
+ // ---- ivy: vines that wander over walls, frames and pipes ----
+ const IV=['#13261a','#1b3622','#264a2d','#36603b','#4f7a4a'];
+ function ivy(c,pl,fix,u0,v0,du,dv,len,leafP=.6){let u=u0,v=v0;for(let i=0;i<len;i++){u+=du+(rs()-.5)*.03;v+=dv+(rs()-.5)*.03;const w=pl==='z'?[u,v,fix]:pl==='x'?[fix,v,u]:[u,fix,v];const [px,py]=P(...w),depth=w[2],s=Math.max(1,Math.round(f/depth*.035));
+   c.fillStyle=IV[0];c.fillRect(px|0,py|0,1,1);if(rs()<leafP){const lx=px+(rs()-.5)*4*s,ly=py+(rs()-.5)*3*s;c.fillStyle=IV[1+(rs()*3|0)];c.fillRect(lx|0,ly|0,s+(rs()<.4?1:0),s);c.fillRect((lx|0)+(rs()<.5?-1:1),(ly|0)+1,s,Math.max(1,s-1));if(rs()<.35){c.fillStyle=IV[4];c.fillRect(lx|0,ly|0,1,1)}}}}
+ function ivyAll(c){
+  // up the back-window frame, along its top, a few strands hanging into the glass
+  ivy(c,'z',ZB-.03,-2.62,.9,.004,.012,170);ivy(c,'z',ZB-.03,-2.6,2.95,.018,.0004,160);for(const x of [-2.2,-1.6,-.9,-.2])ivy(c,'z',ZB-.04,x,2.95,(rs()-.5)*.002,-.01,30+rs()*40|0,.7);
+  ivy(c,'z',ZB-.03,2.82,.9,-.002,.012,140);
+  // left wall pillars between the windows, up to the ceiling
+  for(const z of [5.1,7.5])ivy(c,'x',-HW+.02,z,0,(rs()-.5)*.003,.014,250);ivy(c,'x',-HW+.02,9.7,0,-.002,.012,220);
+  // hanging from the ceiling pipes
+  for(const x of [-2.9,-1.2,.6,1.9,2.9])ivy(c,'z',ZB-.42,x,3.12,(rs()-.5)*.003,-.012,40+rs()*60|0,.7);
+  ivy(c,'z',ZB-.42,-3.0,3.12,.02,0,150,.5);
+  // over the corridor opening and trailing off the right-wall shelf
+  ivy(c,'z',ZB-.02,CX0+.1,CH+.02,.01,-.0005,90);for(const x of [CX0+.4,CX0+1.1,CX0+1.9])ivy(c,'z',ZB-.03,x,CH,(rs()-.5)*.002,-.01,25+rs()*30|0,.7);
+  for(const z of [4.0,5.6,7.2])ivy(c,'x',HW-.05,z,1.78,(rs()-.5)*.004,-.01,30+rs()*40|0,.7);ivy(c,'x',HW-.04,3.3,1.82,.02,0,180,.5)}
  function size(){const a=innerWidth/innerHeight;H=innerWidth<700?340:300;W=Math.max(160,Math.round(H*a));for(const c of [cv,L0,L1,L2,PC,MC,SKY]){c.width=W;c.height=H}
   f=H*Math.max(.62,Math.min(.9,a*.56));VX=W/2;VY=Math.round(H*.27);
   dust=Array.from({length:Math.round(W/5)},()=>({x:Math.random()*W,y:Math.random()*H,v:.01+Math.random()*.025,ph:Math.random()*9}));build()}
@@ -379,13 +416,13 @@ const SC=(()=>{const cv=$('#scene'),cx=cv.getContext('2d');
  function build(){seed=11;wq=[];beams=[];lights=[[],[],[]];tubes=[[],[],[]];dyn=[[],[],[]];
   for(const c of [l0,l1,l2]){c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)}
   const c=l0;c.fillStyle='#0b0c10';c.fillRect(0,0,W,H);
-  sk.clearRect(0,0,W,H);outside(sk);
+  sk.clearRect(0,0,W,H);if(VIEW==='lake')outside(sk);else forest(sk);
   // tiled floor (room + corridor)
   const tiles=(xa,xb,za,zb)=>{for(let x=xa;x<xb-.01;x+=.5)for(let z=za;z<zb-.01;z+=.5){const v=rs(),odd=(Math.round(x*2)+Math.round(z*2))&1;poly(c,hq(x,Math.min(xb,x+.5),0,z,Math.min(zb,z+.5)),v<.07?'#4a4f59':odd?'#30343c':'#2d3139')}
    c.globalAlpha=.9;for(let x=xa;x<=xb+.01;x+=.5)line(c,P(x,0,zb),P(x,0,za),'#1f2228');for(let z=za;z<=zb+.01;z+=.5)line(c,P(xa,0,z),P(xb,0,z),'#1f2228');c.globalAlpha=1};
   tiles(-HW,HW,ZN,ZB);tiles(CX0,CX1,ZB,CZ);
   for(let i=0;i<60;i++){const [a,b]=P((rs()-.5)*2*HW,0,ZN+rs()*(ZB-ZN));c.fillStyle='rgba(0,0,0,.25)';c.fillRect(a|0,b|0,1+rs()*3|0,1)}
-  reflected(c,cc=>{shell(cc);backFurniture(cc);backAisle(cc)},.28);
+  reflected(c,cc=>{shell(cc);backFurniture(cc);backAisle(cc);ivyAll(cc)},.28);
   // moonlight through the windows, across the tiles
   for(const [z0,z1] of [[3.0,4.8],[5.4,7.2],[7.8,9.6]])for(let k=0;k<3;k++){const za=z0+(z1-z0)*k/3+.05,zb=z0+(z1-z0)*(k+1)/3-.05;const r=(y,z)=>P(-HW+y*1.15,0,z-y*.3);for(const [ya,yb,a] of [[1.05,1.9,.09],[2.0,2.8,.07]]){const bq=[r(ya,za),r(ya,zb),r(yb,zb),r(yb,za)];c.globalCompositeOperation='lighter';poly(c,bq,`rgba(120,145,210,${a})`);c.globalCompositeOperation='source-over';beams.push(bq)}}
   // L1: island ; L2: right bench + front-left
@@ -451,7 +488,7 @@ const SC=(()=>{const cv=$('#scene'),cx=cv.getContext('2d');
   if(!reduce)raf=requestAnimationFrame(draw)}
  addEventListener('resize',()=>{size();if(reduce)draw()});size();draw();
  document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden&&!reduce)raf=requestAnimationFrame(draw)});
- return{level:p=>{tl=Math.max(.05,Math.min(1,p));if(reduce)draw()},
+ return{view:v=>{if(v&&v!==VIEW){VIEW=v;try{localStorage.setItem('cq-view',VIEW)}catch(e){}size()}return VIEW},level:p=>{tl=Math.max(.05,Math.min(1,p));if(reduce)draw()},
   good:()=>{mood=1;moodT=100;jump=30;R.pause=40;for(let i=0;i<16;i++)sparks.push({x:R.sx||W/2,y:R.sy||H/2,vx:(Math.random()-.5)*.8,vy:-.4-Math.random()*.6,l:50,c:pick(['#b9f59a','#ffe2a8','#cfe6ff'])});if(reduce)draw()},
   bad:()=>{mood=-1;moodT=80;shake=24;if(reduce)draw()},idle:()=>{},
   robot:()=>({moving:R.moving,pan:Math.max(-1,Math.min(1,(R.sx-W/2)/(W/2)))})}})();
@@ -513,7 +550,7 @@ const level=()=>{let lv=0;while(S.xp>=need(lv+1))lv++;return lv};
 function addXP(n){S.xp+=Math.max(0,Math.round(n));pills()}
 function rec(id,ok){const s=S.st[id]||[0,0,0,0];if(ok){s[0]++;if(s[1]>0)s[2]=Math.min(5,s[2]+1)}else{s[1]++;s[2]=0}s[3]=dayNum()+[1,1,2,4,8,16][s[2]];S.st[id]=s}
 function pills(){$('#pills').innerHTML=`<span class="pill">Streak <b style="color:var(--gold)">${S.streak}</b> · <b style="color:var(--glow)">${S.xp}</b> XP</span>`}
-function sndPanel(){const p=$('#sndp');p.innerHTML=`<p class="px" style="margin:0 0 6px">Sound</p>${[['mus','Music'],['amb','Lab ambience'],['fx','Effects and robot']].map(([k,t])=>`<label class="tog"><input type="checkbox" data-k="${k}" ${S.snd[k]?'checked':''}> ${t}</label>`).join('')}`;p.querySelectorAll('input').forEach(i=>i.onchange=()=>{S.snd[i.dataset.k]=i.checked;save();AU.start();AU.apply()})}
+function sndPanel(){const p=$('#sndp');p.innerHTML=`<p class="px" style="margin:0 0 6px">Sound</p>${[['mus','Music'],['amb','Lab ambience'],['fx','Effects and robot']].map(([k,t])=>`<label class="tog"><input type="checkbox" data-k="${k}" ${S.snd[k]?'checked':''}> ${t}</label>`).join('')}`;p.querySelectorAll('input').forEach(i=>i.onchange=()=>{S.snd[i.dataset.k]=i.checked;save();AU.start();AU.apply()});const cur=SC.view?SC.view():'forest';p.insertAdjacentHTML('beforeend',`<p class="px" style="margin:8px 0 6px">View</p><div class="row" style="gap:6px">${[['forest','Forest'],['lake','Lake & Alps']].map(([k,t])=>`<button class="b" data-v="${k}" style="flex:1;${cur===k?'border-color:var(--glow);color:var(--glow)':''}">${t}</button>`).join('')}</div>`);p.querySelectorAll('[data-v]').forEach(b=>b.onclick=e=>{e.stopPropagation();SC.view(b.dataset.v);sndPanel()})}
 $('#snd').onclick=e=>{e.stopPropagation();AU.start();const p=$('#sndp');p.hidden=!p.hidden;$('#snd').setAttribute('aria-expanded',!p.hidden);if(!p.hidden)sndPanel()};
 document.addEventListener('click',e=>{const p=$('#sndp');if(p&&!p.hidden&&!p.contains(e.target)&&e.target!==$('#snd')){p.hidden=true}});
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>AU.start(),{passive:true}));
