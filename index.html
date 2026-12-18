@@ -89,7 +89,11 @@ main{max-width:820px;margin:0 auto;padding:0 16px 60px}
 .tile.reveal{border-color:var(--gold);opacity:.55}
 .tile.shake{animation:shk .35s;border-color:var(--bad)}
 @keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+[hidden]{display:none!important}
 .gap{color:var(--gold);letter-spacing:2px}
+.mtag{--mc:var(--glow);display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--mc);border-radius:8px;color:var(--mc);font-size:12px;font-weight:800}
+.medal{position:absolute;top:22px;left:4px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8,transparent 45%),var(--mc);border:2px solid #000;z-index:2}
+.medalup{color:var(--mc);font-size:20px;margin:8px 0 0;text-shadow:0 0 10px var(--mc)}
 .ansrow{display:flex;gap:8px}.ansrow input{flex:1;min-width:0;font-size:18px;padding:12px;border-radius:8px;border:2px solid var(--edge);background:#0a1130;color:var(--ink)}.ansrow input.shake{animation:shk .35s;border-color:var(--bad)}
 .hintline{font-family:var(--px);font-size:16px;color:var(--gold);letter-spacing:1px;word-break:break-word}
 @media (max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{font-size:13px;padding:8px 6px}}
@@ -593,8 +597,8 @@ const AU=(()=>{let ac=null,out,mus,amb,fx,rev,dly,hum,motor,motorG,next=0,step=0
 const sfx=AU.sfx;
 
 /* ===== state ===== */
-const fresh=()=>({v:1,t:0,xp:0,streak:0,last:'',done:{},seen:{},st:{},best:{},filt:[],snd:{mus:true,amb:true,fx:true},cards:{},packs:2,pm:0});
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);if(!S.cards)S.cards={};if(S.packs==null)S.packs=2;if(!S.snd)S.snd={mus:true,amb:true,fx:true}}
+const fresh=()=>({v:1,t:0,xp:0,streak:0,last:'',done:{},seen:{},st:{},best:{},filt:[],snd:{mus:true,amb:true,fx:true},cards:{},packs:2,pm:0,nm:{}});
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);if(!S.cards)S.cards={};if(!S.nm)S.nm={};if(S.packs==null)S.packs=2;if(!S.snd)S.snd={mus:true,amb:true,fx:true}}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(pushT);pushT=setTimeout(push,1500)}
 async function push(){if(!DBREF||pushing)return;pushing=true;try{await DBREF.set({j:JSON.stringify(S),t:S.t})}catch(e){}pushing=false}
 async function sync(){try{const c=self.claude;if(!c?.use)return;const db=await c.use('db'),us=await c.use('user');if(!db||!us)return;const id=await us.id();if(!id)return;const ref=db.doc('data/users/'+id+'/progress');const snap=await ref.get();const cache=snap.metadata?.fromCache;if(snap.exists){const r=snap.data();if(r&&r.t>S.t&&r.j){try{S=Object.assign(fresh(),JSON.parse(r.j));localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!location.hash||location.hash==='#home')home()}DBREF=ref;if(S.t>(r?.t||0))push()}else if(!cache){DBREF=ref;if(S.xp>0)push()}}catch(e){}}
@@ -643,7 +647,7 @@ function home(){stopTick();SC.idle();
  const n=curDay(),cal=Math.max(1,Math.min(NDAYS,dayNum())),left=daysLeft(),doneToday=S.last===today();
  SC.level(Object.keys(S.done).length/NDAYS);
  const short=dayKind(n)==='learn'?dayLecs(n).map(id=>L(id).short).join(' + '):dayKind(n)==='review'?'Targeted review':'Mini-exam';
- const note=doneToday?'Done today · you can keep going':n<cal?`${cal-n} day(s) behind`:'';
+ const dn=dueNotes().length;const note=[doneToday?'Done today · you can keep going':n<cal?`${cal-n} day(s) behind`:'',dn?`${dn} review${dn>1?'s':''} due`:''].filter(Boolean).join(' · ');
  V().innerHTML=`<div class="hero home">
   <h1 class="title">CellQuest</h1>
   <p class="sub">${left>0?`Exam in ${left} day${left>1?'s':''}`:left===0?'Exam day!':'Exam passed'}</p>
@@ -785,11 +789,11 @@ const nOwned=()=>allCards().filter(([l,i])=>owned(l,i)).length;
 const stars=ra=>'★'.repeat(ra+1)+'☆'.repeat(4-ra);
 function cardHTML(l,i,o={}){const k=L(l).cards[i],R=RAR[k.ra||0],lock=o.lock&&!owned(l,i),cnt=S.cards[cid(l,i)]||0;
  return `<button class="tcard ${lock?'lock':''} ${k.ra===4&&!lock?'holo':''} ${o.big?'big':''}" style="--rc:${R.c};--rg:${R.g}" data-cl="${l}" data-ci="${i}" aria-label="${lock?'Unknown card':esc(k.t)}">
-  <span class="ttop"><span>${esc(lname(l).replace('Lecture ','L'))}</span><span class="gem">${lock?'?':stars(k.ra||0)}</span></span>
+  ${!lock&&medal(l,i)?`<span class="medal" style="--mc:${medal(l,i).c}" title="${medal(l,i).n} mastery"></span>`:''}<span class="ttop"><span>${esc(lname(l).replace('Lecture ','L'))}</span><span class="gem">${lock?'?':stars(k.ra||0)}</span></span>
   <span class="tart">${lock?'<b class="q">?</b>':icon(l,o.big?9:5)}</span>
   <span class="tt">${lock?'???':esc(k.t)}</span>
   <span class="tr">${lock?'':R.n}${cnt>1&&!lock?` · ×${cnt}`:''}</span></button>`}
-function cardModal(l,i){const k=L(l).cards[i],R=RAR[k.ra||0];const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="ovin" role="dialog" aria-label="${esc(k.t)}"><div class="cm">${cardHTML(l,i,{big:1})}<div class="panel ncard" style="margin:0"><span class="px" style="color:${R.c}">${R.n} · exam importance ${stars(k.ra||0)}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source: ${esc(k.r)}</span></div></div><button class="g big" id="ovx">Close</button></div>`;document.body.appendChild(ov);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};ov.querySelector('#ovx').onclick=close;ov.querySelector('#ovx').focus()}
+function cardModal(l,i){const k=L(l).cards[i],R=RAR[k.ra||0];const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="ovin" role="dialog" aria-label="${esc(k.t)}"><div class="cm">${cardHTML(l,i,{big:1})}<div class="panel ncard" style="margin:0"><span class="px" style="color:${R.c}">${R.n} · exam importance ${stars(k.ra||0)}${medal(l,i)?` · ${medal(l,i).n} mastery`:''}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source: ${esc(k.r)}</span></div></div><button class="g big" id="ovx">Close</button></div>`;document.body.appendChild(ov);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};ov.querySelector('#ovx').onclick=close;ov.querySelector('#ovx').focus()}
 function drawCard(minRa=0){let w=RAR.map((r,k)=>k<minRa?0:r.w),tot=w.reduce((a,b)=>a+b,0),x=Math.random()*tot,ra=0;for(;ra<5;ra++){x-=w[ra];if(x<=0)break}ra=Math.min(4,ra);const pool=allCards().filter(([l,i])=>(L(l).cards[i].ra||0)===ra);return pick(pool)}
 function openPack(after){if(!S.packs){after&&after();return}S.packs--;const got=[];for(let k=0;k<5;k++){let c,tries=0;do{c=drawCard(k===4?2:0);tries++}while(got.some(g=>g[0]===c[0]&&g[1]===c[1])&&tries<20);got.push(c)}
  const fresh2=got.map(([l,i])=>!owned(l,i));got.forEach(([l,i])=>{S.cards[cid(l,i)]=(S.cards[cid(l,i)]||0)+1});save();
@@ -805,6 +809,7 @@ function album(){stopTick();SC.level(.4);let f=0;const ids=D.order;
  const draw=()=>{const list=allCards().filter(([l])=>!f||l===f);const n=nOwned(),tot=allCards().length;
   V().innerHTML=head('Card collection')+`<div class="panel" style="display:grid;gap:10px"><div class="row" style="align-items:center"><span class="px grow" style="font-size:20px">${n}/${tot} notions</span>${S.packs?`<button class="p" id="op">Open booster (${S.packs})</button>`:`<span class="mute" style="font-size:14px">Next booster: ${'●'.repeat(S.pm||0)}${'○'.repeat(3-(S.pm||0))} (3 arcade games) or tomorrow's daily</span>`}</div>
    <div class="row" style="gap:6px;flex-wrap:wrap">${RAR.map((r,k)=>{const all=allCards().filter(([l,i])=>(L(l).cards[i].ra||0)===k),h=all.filter(([l,i])=>owned(l,i)).length;return `<span class="rpill" style="--rc:${r.c}">${r.n} ${h}/${all.length}</span>`}).join('')}</div>
+   <div class="row" style="gap:6px;flex-wrap:wrap">${[1,2,3].map(v=>`<span class="rpill" style="--rc:${MED[v].c}">${MED[v].n} ${Object.values(S.nm).filter(m=>m.lv===v).length}</span>`).join('')}<span class="rpill" style="--rc:var(--glow)">Reviews due ${dueNotes().length}</span></div>
    <div class="chips">${[0,...ids].map(id=>`<button class="chip ${f===id?'on':''}" data-f="${id}">${id?esc(lname(id).replace('Lecture ','L')):'All'}</button>`).join('')}</div></div>
    <div class="album">${list.map(([l,i])=>cardHTML(l,i,{lock:1})).join('')}</div>`;
   V().querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{f=+b.dataset.f;draw()});V().querySelectorAll('.album .tcard:not(.lock)').forEach(b=>b.onclick=()=>cardModal(+b.dataset.cl,+b.dataset.ci));const op=$('#op');if(op)op.onclick=()=>openPack(draw)};
@@ -831,6 +836,17 @@ function examRun(title,mq,tq,op,again){V().innerHTML=head(title)+`<div class="pa
 
 /* ===== DAILY ===== */
 function genOpen(l,i){const k=L(l).cards[i];const plain=k.b.replace(/\*\*|\*/g,'');const pts=plain.split(/(?<=[.;])\s+(?=[A-Z0-9(])/).map(x=>x.trim()).filter(x=>x.length>12).slice(0,5);return {q:`Explain “${k.t}” in a few sentences, as in the open question: what it is, how it works and why it matters, with the course's key terms.`,k:pts.length?pts:[plain],r:k.r,l,n:i,id:'g'+l+'_'+i}}
+// ---- mastery (bronze/silver/gold) and spaced reviews of each notion ----
+const MED=[null,{n:'Bronze',c:'#d08a4e'},{n:'Silver',c:'#cdd5e0'},{n:'Gold',c:'#ffd24a'}],GAPS=[1,3,7,14,30];
+const nmOf=(l,i)=>S.nm[cid(l,i)];
+const learnNote=(l,i)=>{if(!S.nm[cid(l,i)])S.nm[cid(l,i)]={lv:0,rep:0,due:dayNum()+1}};
+function updNote(l,i,ok,hints,choices,timeout){const k=cid(l,i),m=S.nm[k]||(S.nm[k]={lv:0,rep:0,due:dayNum()});const before=m.lv;
+ if(ok){if(m.lv===0)m.lv=1;else if(m.lv===1&&!choices)m.lv=2;else if(m.lv===2&&!hints)m.lv=3;
+  if(choices&&before>0)m.due=dayNum()+1;else{m.rep=Math.min(m.rep+1,GAPS.length);m.due=dayNum()+GAPS[m.rep-1]}}
+ else{m.rep=0;m.due=dayNum()+1;if(timeout&&m.lv>0)m.lv--}
+ return m.lv>before?m.lv:0}
+const dueNotes=(skip=[])=>Object.entries(S.nm).filter(([k,m])=>m.due<=dayNum()&&!skip.includes(k)).sort((a,b)=>a[1].due-b[1].due||a[1].lv-b[1].lv).map(([k])=>k.split('_').map(Number)).filter(([l,i])=>L(l)&&L(l).cards[i]);
+const medal=(l,i)=>{const m=nmOf(l,i);return m&&m.lv?MED[m.lv]:null};
 // ---- the daily board: 8 questions on today's notes, 12 answer tiles, each tile used once ----
 const nrm=x=>String(x).toLowerCase().replace(/\*\*|\*/g,'').replace(/[^a-z0-9α-ωµ′+-]+/g,' ').trim();
 const clash=(a,b)=>{const x=nrm(a),y=nrm(b);return x===y||(x.length>3&&y.includes(x))||(y.length>3&&x.includes(y))};
@@ -839,8 +855,9 @@ function noteItems(l,i){const c=L(l).cards[i],out=[];const sents=c.b.split(/(?<=
  for(const m of c.b.matchAll(/\*\*(.+?)\*\*/g)){const term=m[1].replace(/\*/g,'').trim();if(term.length<2||term.length>28||term.split(' ').length>4)continue;const s=sents.find(x=>x.includes('**'+m[1]+'**'));if(!s)continue;
   let cl=s.replace('**'+m[1]+'**','▢▢▢').replace(/\*\*|\*/g,'').replace(/^\d+\)\s*/,'').trim();if(cl.length<28||nrm(cl.replace('▢▢▢','')).includes(nrm(term)))continue;out.push({q:cl,a:term,l,i,kind:'cloze',r:c.r,p:/^[a-z]/.test(cl)?0:1})}
  return out}
-function buildBoard(cards,backup){const per=cards.map(([l,i])=>shuf(noteItems(l,i)).sort((x,y)=>y.p-x.p));const qs=[];
+function buildBoard(cards,backup,due=[]){const per=cards.map(([l,i])=>shuf(noteItems(l,i)).sort((x,y)=>y.p-x.p));const qs=[];
  const tryAdd=it=>{if(qs.length>=8||qs.some(q=>clash(q.a,it.a)))return false;qs.push(it);return true};
+ for(const [l,i] of due){for(const it of shuf(noteItems(l,i)).sort((x,y)=>y.p-x.p)){if(tryAdd({...it,rev:1}))break}}
  for(let round=0;round<12&&qs.length<8;round++)for(const list of per){const it=list.shift();if(it)tryAdd(it)}
  for(const [l,i] of shuf(backup)){if(qs.length>=8)break;for(const it of shuf(noteItems(l,i))){if(tryAdd(it))break}}
  const dec=[];const pool=shuf([...per.flat().map(x=>x.a),...qs.flatMap(q=>q.dec||[]),...cards.flatMap(([l,i])=>[...L(l).cards[i].b.matchAll(/\*\*(.+?)\*\*/g)].map(m=>m[1]))]);
@@ -852,22 +869,25 @@ const frn=s=>{let x=norm(s);for(const [f,e] of Object.entries(FR))if(x===f)retur
 function typedOk(inp,ans){const vs=[ans,ans.replace(/\s*\(.*?\)\s*/g,' ').trim(),...[...ans.matchAll(/\((.*?)\)/g)].map(m=>m[1]),...ans.split(/\s+\/\s+|\s+or\s+/)];const b=frn(inp);if(!b)return 0;let best=0;
  for(const v of vs){const a=norm(v);if(!a)continue;if(a===b||a===b+'s'||b===a+'s')return 2;const d=lev(a,b),tol=a.length>=10?2:a.length>=5?1:0;if(d<=tol)return 2;if(d<=tol+2&&a.length>=4)best=1}return best}
 const hintOf=(a,step)=>{const t=a.replace(/\*/g,'');if(step===1)return `${t.replace(/[^\s]/g,'_ ').replace(/\s{2,}/g,'   ').trim()} · ${t.replace(/\s/g,'').length} letters · starts with “${t[0]}”`;return [...t].map((ch,k)=>ch===' '?'   ':(k%2===0||/[^a-zA-Z0-9α-ω]/.test(ch))?ch+' ':'_ ').join('')};
-function playBoard(o){const {qs,tiles}=buildBoard(o.cards,o.backup);let k=0,right=0;const st=[],usedAns=[];SC.power(0);
- const ask=()=>{if(k>=qs.length){stopTick();o.onEnd(right,qs.length);return}const q=qs[k];let tries=0,hint=0,done=false;const note=L(q.l).cards[q.i];
-  V().innerHTML=head(o.title)+`<div class="qbox"><div class="qh"><span class="grow">Question ${k+1} of ${qs.length}</span><span>Lab powered ${right}/8</span></div>${pips(qs.length,st,k)}<p class="hint" style="margin-top:10px">${q.kind==='cloze'?'Fill the gap':'Answer'} · from the note “${esc(note.t)}”</p><p class="qt" style="font-size:clamp(17px,2.4vw,22px)">${esc(q.q).replace('▢▢▢','<b class="gap">▢▢▢</b>')}</p></div>
-   <div class="row" style="margin:10px 0"><div class="clock" id="clk">60</div><span class="msg" id="msg">Type the course term. Each answer can be used only once.</span></div>
-   <div class="ansrow"><input id="ta" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer"><button class="lock" id="tok">Submit</button></div>
-   <div class="row" style="margin-top:8px;align-items:center"><button class="b" id="th">Hint</button><span class="hintline" id="hl"></span></div><div id="ch"></div><div id="fb"></div>`;
-  const inp=$('#ta');inp.focus();
-  const end=ok=>{done=true;stopTick();st[k]=ok?1:0;usedAns.push(q.a);inp.disabled=true;$('#tok').disabled=true;$('#th').disabled=true;V().querySelectorAll('#ch .tile').forEach(b=>b.disabled=true);
+function playBoard(o){const {qs,tiles}=buildBoard(o.cards,o.backup,o.due||[]);let k=0,right=0;const st=[],usedAns=[];SC.power(0);
+ const ask=()=>{if(k>=qs.length){stopTick();o.onEnd(right,qs.length);return}const q=qs[k];let tries=0,hint=0,done=false,choices=false;const note=L(q.l).cards[q.i];const m0=nmOf(q.l,q.i),lv=m0?m0.lv:0,pickMode=lv===0;
+  const tag=pickMode?`<span class="mtag">New · pick the answer → Bronze</span>`:lv===1?`<span class="mtag" style="--mc:${MED[1].c}">Bronze · type it → Silver</span>`:lv===2?`<span class="mtag" style="--mc:${MED[2].c}">Silver · type it with no hint → Gold</span>`:`<span class="mtag" style="--mc:${MED[3].c}">Gold · keep it</span>`;
+  V().innerHTML=head(o.title)+`<div class="qbox"><div class="qh"><span class="grow">Question ${k+1} of ${qs.length}</span><span>Lab powered ${right}/8</span></div>${pips(qs.length,st,k)}<p class="hint" style="margin-top:10px">${q.rev?'<b style="color:var(--gold)">Review</b> · ':''}${q.kind==='cloze'?'Fill the gap':'Answer'} · from the note “${esc(note.t)}” ${tag}</p><p class="qt" style="font-size:clamp(17px,2.4vw,22px)">${esc(q.q).replace('▢▢▢','<b class="gap">▢▢▢</b>')}</p></div>
+   <div class="row" style="margin:10px 0"><div class="clock" id="clk">60</div><span class="msg" id="msg">${pickMode?"New notion: pick the right answer.":"Type the course term. Each answer can be used only once."}</span></div>
+   <div class="ansrow" ${pickMode?'hidden':''}><input id="ta" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer"><button class="lock" id="tok">Submit</button></div>
+   <div class="row" style="margin-top:8px;align-items:center" ${pickMode?'hidden':''}><button class="b" id="th">Hint</button><span class="hintline" id="hl"></span></div><div id="ch"></div><div id="fb"></div>`;
+  const inp=$('#ta');if(!pickMode)inp.focus();
+  const end=(ok,timeout)=>{done=true;stopTick();st[k]=ok?1:0;const up=updNote(q.l,q.i,ok,hint>0,choices,timeout);usedAns.push(q.a);inp.disabled=true;$('#tok').disabled=true;$('#th').disabled=true;V().querySelectorAll('#ch .tile').forEach(b=>b.disabled=true);
    const full=q.kind==='cloze'?esc(q.q).replace('▢▢▢',`<b style="color:var(--glow)">${esc(q.a)}</b>`):`<b>${esc(q.a)}</b>`;
-   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b class="px">${ok?(hint?'Got it (with hints)':tries?'Got it':'Perfect!'):'Time is up.'}</b> ${full} <span class="src">· ${esc(q.r)}</span></div>${cardChip({l:q.l,n:q.i})}<button class="g big" style="margin-top:12px" id="nx">${k+1<qs.length?'Next question':'See the lab'}</button>`;bindChips();$('#nx').onclick=()=>{k++;ask()};$('#nx').focus();save()};
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b class="px">${ok?(hint?'Got it (with hints)':tries?'Got it':'Perfect!'):'Time is up.'}</b> ${full} <span class="src">· ${esc(q.r)}</span></div>${up?`<p class="px medalup" style="--mc:${MED[up].c}">${MED[up].n} mastery for “${esc(note.t)}”!</p>`:''}<p class="mute" style="margin:6px 0 0;font-size:14px">Next review of this notion: ${(()=>{const d=S.nm[cid(q.l,q.i)].due-dayNum();return d<=1?'tomorrow':'in '+d+' days'})()}</p>${cardChip({l:q.l,n:q.i})}<button class="g big" style="margin-top:12px" id="nx">${k+1<qs.length?'Next question':'See the lab'}</button>`;bindChips();$('#nx').onclick=()=>{k++;ask()};$('#nx').focus();save()};
   const win=()=>{right++;addXP(Math.max(3,12-hint*3-tries));SC.power(right);SC.good();sfx.ok();$('#msg').className='msg ok';$('#msg').textContent='A machine powers up!';end(true)};
   const submit=v=>{if(done)return;v=(v??inp.value).trim();if(!v)return;if(usedAns.some(a=>typedOk(v,a)===2)&&typedOk(v,q.a)!==2){$('#msg').className='msg ko';$('#msg').textContent='Already used for another question.';return}
    const r=typedOk(v,q.a);if(r===2){win();return}tries++;SC.bad();sfx.ko();inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);$('#msg').className='msg ko';$('#msg').textContent=r===1?'Close! Check the spelling.':'Not this one, try again.';inp.select()};
   $('#tok').onclick=()=>submit();inp.onkeydown=e=>{if(e.key==='Enter')submit()};
-  $('#th').onclick=()=>{if(done)return;hint++;sfx.click();if(hint<3){$('#hl').textContent=hintOf(q.a,hint);if(hint===2)$('#th').textContent='Show 3 choices'}else{$('#th').disabled=true;const opts=shuf([q.a,...shuf(tiles.filter(t=>!clash(t,q.a)&&!usedAns.some(u=>clash(u,t)))).slice(0,2)]);$('#ch').innerHTML=`<div class="tiles" style="margin-top:8px">${opts.map(t=>`<button class="tile" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;V().querySelectorAll('#ch .tile').forEach(b=>b.onclick=()=>{if(typedOk(b.dataset.t,q.a)===2){b.classList.add('good');win()}else{tries++;SC.bad();sfx.ko();b.classList.add('shake');b.disabled=true}})}inp.focus()};
-  clock(60,null,()=>{if(!done){SC.bad();sfx.ko();end(false)}})};
+  const showChoices=()=>{choices=true;const opts=shuf([q.a,...shuf(tiles.filter(t=>!clash(t,q.a)&&!usedAns.some(u=>clash(u,t)))).slice(0,2)]);$('#ch').innerHTML=`<div class="tiles" style="margin-top:8px">${opts.map(t=>`<button class="tile" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;V().querySelectorAll('#ch .tile').forEach(b=>b.onclick=()=>{if(done)return;if(typedOk(b.dataset.t,q.a)===2){b.classList.add('good');win()}else{tries++;SC.bad();sfx.ko();b.classList.add('shake');b.disabled=true}})};
+  $('#th').onclick=()=>{if(done)return;hint++;sfx.click();if(hint<3){$('#hl').textContent=hintOf(q.a,hint);if(hint===2)$('#th').textContent='Show 3 choices'}else{$('#th').disabled=true;showChoices()}inp.focus()};
+  if(pickMode)showChoices();
+  clock(60,null,()=>{if(!done){SC.bad();sfx.ko();end(false,true)}})};
  ask()}
 function playDaily(){const n=curDay(),kind=dayKind(n),xp0=S.xp;SC.level(.08);SC.power(null);
  const finish=()=>{SC.power(null);const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ymd(y)?S.streak+1:1;S.last=t}S.done[n]=t;addXP(50+Math.min(50,S.streak*5));save();SC.level(1);SC.good();sfx.win();
@@ -879,12 +899,12 @@ function playDaily(){const n=curDay(),kind=dayKind(n),xp0=S.xp;SC.level(.08);SC.
   V().innerHTML=head(`Day ${n} · results`)+`<div class="panel" style="display:grid;gap:12px;text-align:center"><div class="score">${right}/${tot}</div><p class="px" style="font-size:22px;margin:0">${all?'The whole lab is powered up!':`${tot-right} machine${tot-right>1?'s':''} still off`}</p><p class="mute" style="margin:0">${all?'Bonus unlocked: an open question you can answer from today’s notes.':'Get 8/8 to unlock the bonus open question.'}</p><div class="row" style="justify-content:center">${all?'<button class="p big" id="bo">Bonus open question</button>':''}<button class="g big" id="bk">Open my booster</button></div></div>`;
   if(all)$('#bo').onclick=()=>playOpen(op,()=>reward());$('#bk').onclick=()=>reward()};
  if(kind==='learn'){const cards=D.plan[n-1];let c=0;const lecs=[...new Set(cards.map(x=>x[0]))];
-  const backup=[...seenCards().filter(([l])=>lecs.includes(l)),...seenCards()].filter(([l,i])=>!cards.some(x=>x[0]===l&&x[1]===i));
-  const show=()=>{if(c>=cards.length){playBoard({title:`Day ${n} · 8 questions`,cards,backup,onEnd:afterBoard(cards,lecs)});return}const [l,i]=cards[c];const k=L(l).cards[i],R=RAR[k.ra||0];S.seen[l+'_'+i]=1;SC.level(.08+.3*c/cards.length);
+  const backup=[...seenCards().filter(([l])=>lecs.includes(l)),...seenCards()].filter(([l,i])=>!cards.some(x=>x[0]===l&&x[1]===i));const dueNow=dueNotes(cards.map(([l,i])=>cid(l,i))).slice(0,3);
+  const show=()=>{if(c>=cards.length){save();playBoard({title:`Day ${n} · 8 questions`,cards,backup,due:dueNow,onEnd:afterBoard(cards,lecs)});return}const [l,i]=cards[c];const k=L(l).cards[i],R=RAR[k.ra||0];S.seen[l+'_'+i]=1;learnNote(l,i);SC.level(.08+.3*c/cards.length);
    V().innerHTML=head(`Day ${n} · note ${c+1}/${cards.length}`)+pips(cards.length,cards.map((_,j)=>j<c?1:null),c)+`<div class="panel ncard" style="margin-top:12px;border-color:${R.c}"><span class="px" style="color:var(--gold)">${esc(lname(l))} · ${esc(L(l).short)}</span><span class="imp" style="--rc:${R.c}">${R.n} · exam importance ${stars(k.ra||0)}${owned(l,i)?' · in your deck':''}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source: ${esc(k.r)}</span></div><div class="row" style="margin-top:14px">${c>0?'<button class="b" id="pv">Previous</button>':''}<button class="g big grow" id="nv" style="width:auto">${c+1<cards.length?'Next note':'Start the 8 questions'}</button></div>`;
    $('#nv').onclick=()=>{sfx.click();c++;show()};$('#nv').focus();if($('#pv'))$('#pv').onclick=()=>{c--;show()}};
-  intro(`${esc(dayTitle(n))}<br><br>1. Read ${cards.length} notes (the bold terms matter) · 2. 8 questions on these notes: type the answer (each answer is used only once), 1 minute per question, as many tries as you need, hints if you are stuck · every right answer powers up a machine in the lab · 3. 8/8 unlocks a bonus open question · 4. open a booster pack.`,show)}
- else if(kind==='review'){const seen=seenCards();const weak=seen.map(([l,i])=>{let w=0;for(const k of ['tf','mcq'])L(l)[k].forEach((q,j)=>{if(q.n===i){const s=S.st[(k==='tf'?'t':'m')+l+'_'+j];if(s)w+=s[1]}});return [l,i,w+Math.random()]}).sort((a,b)=>b[2]-a[2]).slice(0,5).map(x=>[x[0],x[1]]);const cards=weak.length?weak:D.plan[0];
+  intro(`${esc(dayTitle(n))}<br><br>1. Read ${cards.length} notes (the bold terms matter) · 2. 8 questions${dueNow.length?` (${8-dueNow.length} on today's notes + ${dueNow.length} review${dueNow.length>1?'s':''} of older notions due today)`:' on these notes'}. New notions: pick among 3 answers → Bronze; then type it → Silver; type it with no hint → Gold. Answers: type the answer (each answer is used only once), 1 minute per question, as many tries as you need, hints if you are stuck · every right answer powers up a machine in the lab · 3. 8/8 unlocks a bonus open question · 4. open a booster pack.`,show)}
+ else if(kind==='review'){const seen=seenCards();const weak=seen.map(([l,i])=>{let w=0;for(const k of ['tf','mcq'])L(l)[k].forEach((q,j)=>{if(q.n===i){const s=S.st[(k==='tf'?'t':'m')+l+'_'+j];if(s)w+=s[1]}});return [l,i,w+Math.random()]}).sort((a,b)=>b[2]-a[2]).slice(0,5).map(x=>[x[0],x[1]]);const dn=dueNotes();const cards=(dn.length?dn:weak).slice(0,6);if(!cards.length)cards.push(...D.plan[0]);
   intro(`Targeted review: 8 questions on the notes you missed most (${cards.map(([l,i])=>esc(L(l).cards[i].t)).join(', ')}), with typed answers. 8/8 unlocks a bonus open question, then a booster.`,()=>playBoard({title:`Day ${n} · review`,cards,backup:seen,onEnd:afterBoard(cards,lecIds())}))}
  else{const qs=[...weighted(mcqPool(lecIds()),10),...weighted(tfPool(lecIds()),10)];
   intro(`Mini-exam: ${qs.length} questions drawn mostly from your weak points, then a booster. After this, take the prof’s mock exam.`,()=>runQs({title:`Day ${n} · mini-exam`,qs,onEnd:()=>reward()}))}}
