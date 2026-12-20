@@ -105,7 +105,7 @@ main{max-width:820px;margin:0 auto;padding:0 16px 60px}
 .pr .bar{display:inline-block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--glow),var(--gold))}
 .b.mini{padding:2px 8px;font-size:12px;margin-left:6px;box-shadow:2px 2px 0 #000}
 </style>
-<canvas id="scene" aria-hidden="true"></canvas>
+
 <div class="wrap">
 <header class="top">
   <button class="logo" id="home" aria-label="Home">CellQuest</button>
@@ -373,238 +373,7 @@ const lname=id=>id===13?'Paper 1':id===14?'Paper 2':'Lecture '+id;
 const stopTick=()=>{clearInterval(TICK);TICK=null};
 
 /* ===== a white research lab at night that you switch on zone by zone; forest outside, fireflies, a small lab robot ===== */
-const SC=(()=>{const cv=$('#scene'),cx=cv.getContext('2d');
- const mk=()=>{const c=document.createElement('canvas');return [c,c.getContext('2d')]};
- const LN=[mk(),mk(),mk()],LL=[mk(),mk(),mk()],[MK,mk2]=mk(),[TM,tm]=mk(),[MC,mc]=mk(),[SKY,sk]=mk();
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let W=480,H=300,f,VX,VY,t=0,raf=0,lvl=.2,tl=.2,mood=0,moodT=0,jump=0,shake=0,seed=1,MIR=false,MODE=0;
- const CAM=2.0,HW=6,HT=3.4,ZB=11,ZN=1.2;
- const R={x:0,tx:0,z:5.8,dir:1,step:0,pause:0,moving:false,sx:0,sy:0};
- let WALK=null,OFF=0,CW=0;const KEYS={};
- let lights=[[],[],[]],tubes=[[],[],[]],sparks=[],flies=[],wins=[],moon=null,POWER=0,full=0;
- const ZONES=[[-1.1,5.9],[1.1,5.9],[-4.0,6.3],[3.8,6.3],[-3.3,7.8],[3.1,7.8],[-3.3,9.8],[3.1,9.8]].map(([x,z],k)=>({x,z,k,a:0,on:0,t0:-999}));
- const rs=()=>{seed=seed*16807%2147483647;return (seed-1)/2147483646};
- const P=(x,y,z)=>[VX+x*f/z,VY+(CAM-(MIR?-y:y))*f/z];
- function poly(c,pts,col){c.fillStyle=col;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill()}
- function line(c,a,b,col,w=1){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
- const srect=(x0,x1,y0,y1,z)=>{const p=P(x0,y1,z),q=P(x1,y0,z),top=Math.min(p[1],q[1]),bot=Math.max(p[1],q[1]);return [Math.round(p[0]),Math.round(top),Math.max(1,Math.round(q[0]-p[0])),Math.max(1,Math.round(bot-top))]};
- function fr(c,x0,x1,y0,y1,z,col){const [a,b,w,h]=srect(x0,x1,y0,y1,z);c.fillStyle=col;c.fillRect(a,b,w,h)}
- const sq=(x,y0,y1,z0,z1)=>[P(x,y0,z0),P(x,y1,z0),P(x,y1,z1),P(x,y0,z1)];
- const hq=(x0,x1,y,z0,z1)=>[P(x0,y,z0),P(x1,y,z0),P(x1,y,z1),P(x0,y,z1)];
- function side(c,x,y0,y1,z0,z1,col){poly(c,sq(x,y0,y1,z0,z1),col)}
- function box(c,x0,x1,y0,y1,z0,z1,top,sd,front){if(!MIR&&y1<CAM)poly(c,hq(x0,x1,y1,z0,z1),top);if(x0>0)side(c,x0,y0,y1,z0,z1,sd);else if(x1<0)side(c,x1,y0,y1,z0,z1,sd);fr(c,x0,x1,y0,y1,z0,front)}
- function glow(c,x,y,r,col,a){if(r<1||a<=0)return;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
- function oval(c,x,y,rx,ry,col,a){if(rx<1||a<=0)return;c.save();c.translate(x,y);c.scale(1,ry/rx);glow(c,0,0,rx,col,a);c.restore()}
- const FONT={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111','-':'000000111000000','.':'000000000000010',' ':'000000000000000'};
- function txt(c,s,x,y,col){c.fillStyle=col;let x0=x;for(const ch of s){const g=FONT[ch]||FONT[' '],w=ch==='.'?2:4;for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(g[j*3+i]==='1')c.fillRect(x0+i,y+j,1,1);x0+=w}}
- // white lab palette: [night, lit]
- const PAL={wall:['#2a3244','#f1ebe1'],wallD:['#252c3d','#e7dfd2'],ceil:['#1d2333','#f4efe7'],cline:['#181d2b','#ddd5c8'],floorA:['#252c3c','#efe9de'],floorB:['#283041','#e6dfd2'],grout:['#1c2231','#d2c9b9'],
-  bench:['#323a4d','#f6f3ec'],benchS:['#2b3243','#e2ddd2'],door:['#39415a','#ebe7de'],gap:['#262c3c','#d1cbbf'],handle:['#4e5770','#9ca2ab'],top:['#3e475c','#dfdfd9'],edge:['#4e586e','#c9c9c2'],kick:['#1f2534','#cbc5ba'],
-  inst:['#363e53','#eeece6'],instS:['#2e3547','#d6d3cb'],dark:['#161a26','#3b3f47'],frame:['#3e475e','#f7f4ed'],beam:['#232a3b','#e6dfd3'],metal:['#4a5269','#aeb3bb'],freezer:['#343c51','#f0ede7'],skirt:['#1f2535','#d6cfc2'],
-  shade:['#2c3344','#3f4a44'],cable:['#1a1f2c','#8b8f96'],paper:['#4a5268','#fbf8f1'],box:['#3b3a40','#c9a77a'],boxS:['#333238','#b08e63']};
- const K=n=>PAL[n][MODE];
- function light(li,x0,x1,y0,y1,z,rgb,a,o={}){if(MIR||MODE)return;const [x,y,w,h]=srect(x0,x1,y0,y1,z);let mr=null;if(o.m!=null){const base=Math.round(P(0,o.m,z)[1]),[mx,my,mw,mh]=srect(x0,x1,2*o.m-y1,2*o.m-y0,z);mr={x:mx,y:my,w:mw,h:Math.max(1,mh),base}}lights[li].push({...o,x,y,w,h,rgb,a,mr,gr:o.gr||Math.max(w,h)*1.6})}
- function tube(li,c,pts,rgb,sag=0,spd=1){const sp=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];for(let k=0;k<=10;k++){if(i&&!k)continue;const u=k/10;sp.push(P(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u-sag*4*u*(1-u),a[2]+(b[2]-a[2])*u))}}
-  const zm=pts.reduce((s,p)=>s+p[2],0)/pts.length,w=Math.max(1,Math.round(f/zm*.022));c.lineJoin='round';c.strokeStyle=`rgba(${rgb},.35)`;c.lineWidth=w;c.beginPath();sp.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
-  if(MIR||MODE)return;let L=0;const cum=[0];for(let i=1;i<sp.length;i++){L+=Math.hypot(sp[i][0]-sp[i-1][0],sp[i][1]-sp[i-1][1]);cum.push(L)}tubes[li].push({sp,cum,L,rgb,w,spd,zone:pts.zone})}
- // ---- outside: a forest at ground level, a path leading from the exit door ----
- function forest(c){const hy=VY;c.clearRect(0,0,W,H);const g=c.createLinearGradient(0,0,0,hy);g.addColorStop(0,'#050a1c');g.addColorStop(1,'#1a2442');c.fillStyle=g;c.fillRect(0,0,W,hy+1);
-  for(let i=0;i<W*hy/60;i++){c.fillStyle=rs()<.2?'#d9d2b8':'#a9b8dc';c.globalAlpha=.25+rs()*.6;c.fillRect(rs()*W|0,rs()*hy|0,1,1)}c.globalAlpha=1;
-  const [mx,my]=P(-3.1,2.62,ZB),mr=Math.max(2,Math.round(f/ZB*.13));moon={x:mx,y:my,r:mr};glow(c,mx,my,mr*7,'rgba(200,215,245,A)',.22);c.fillStyle='#eef0f6';c.beginPath();c.arc(mx,my,mr,0,7);c.fill();
-  // forest floor and the path from the door
-  const gg=c.createLinearGradient(0,hy,0,H);gg.addColorStop(0,'#101a1a');gg.addColorStop(1,'#0a120e');c.fillStyle=gg;c.fillRect(0,hy,W,H-hy);
-  c.fillStyle='#2a3036';c.beginPath();c.moveTo(VX-2,hy);c.lineTo(VX+2,hy);c.lineTo(VX+W*.16,H);c.lineTo(VX-W*.16,H);c.fill();c.fillStyle='#343b40';for(let i=0;i<120;i++){const y=hy+rs()*(H-hy),w=(y-hy)/(H-hy)*W*.16;c.fillRect(VX+(rs()-.5)*2*w|0,y|0,1,1)}
-  for(let i=0;i<W*1.5;i++){const y=hy+Math.pow(rs(),1.4)*(H-hy);c.fillStyle=['#14241a','#1b2f20','#22341f','#2a2a1c'][rs()*4|0];c.fillRect(rs()*W|0,y|0,1+rs()*2|0,1)}
-  // trunks: far thin and bluish, near thick and dark; canopy above
-  for(const [n,w0,w1,col,lit] of [[70,1,2,'#1d2a40','#2c3c5c'],[34,2,4,'#141d2e','#2a3654'],[14,4,8,'#0a0f19','#34405e']]){for(let i=0;i<n;i++){const x=rs()*W,w=w0+rs()*(w1-w0),base=hy+(w-w0)*1.5+rs()*3;if(Math.abs(x-VX)<W*.05&&w>3)continue;c.fillStyle=col;c.fillRect(x|0,0,w|0,base|0);c.fillStyle=lit;c.fillRect((x+w-1)|0,0,1,base|0)}}
-  for(let i=0;i<W/2;i++){const x=rs()*W,y=rs()*hy*.55,r=3+rs()*10;c.fillStyle=rs()<.5?'#08101c':'#0c1626';c.beginPath();c.arc(x,y,r,0,7);c.fill()}
-  c.fillStyle='rgba(120,140,190,.08)';c.fillRect(0,hy-6,W,10)}
- function size(){const a=Math.max(1.3,innerWidth/innerHeight);H=innerWidth<700?340:300;W=Math.max(160,Math.round(H*a));CW=W/H*innerHeight;cv.style.width=CW+'px';cv.style.height='100vh';OFF=(CW-innerWidth)/2;cv.style.transform=`translateX(${-OFF}px)`;for(const [c] of [...LN,...LL,[cv],[MK],[TM],[MC],[SKY]]){c.width=W;c.height=H}
-  f=H*Math.max(.62,Math.min(.9,a*.56));VX=W/2;VY=Math.round(H*.3);
-  flies=Array.from({length:Math.round(W/12)},(_,i)=>({x:Math.random()*W,y:VY-10+Math.random()*60,vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.1,ph:Math.random()*9,sp:.03+Math.random()*.05,inside:i%5===0}));build()}
- function finish(c,tr,lit){const id=c.getImageData(0,0,W,H),d=id.data,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-  for(let y=0;y<H;y++){const vy=(y/H-.45);for(let x=0;x<W;x++){const i=(y*W+x)*4;if(tr){if(d[i+3]<18){d[i+3]=0;continue}if(d[i+3]>200)d[i+3]=255}const vx=(x/W-.5),vig=1-Math.min(lit?.3:.55,(vx*vx*1.1+vy*vy*1.2)*(lit?.7:1.2));const o=(B[(y&3)*4+(x&3)]-7.5)*.8+(((x*73856093^y*19349663)>>>0)%7-3)*.6;
-   for(let k=0;k<3;k++){let v=d[i+k]*vig*(lit?[1.02,.97,.88][k]:1)+o;v=Math.round(v/4)*4;d[i+k]=v<0?0:v>255?255:v}}}c.putImageData(id,0,0)}
- function floorPath(c){c.beginPath();hq(-HW,HW,0,ZN,ZB).forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()}
- function reflected(c,fn,a){const s0=seed;mc.clearRect(0,0,W,H);MIR=true;fn(mc);MIR=false;seed=s0;mc.globalCompositeOperation='destination-in';floorPath(mc);mc.fillStyle='#fff';mc.fill();mc.globalCompositeOperation='source-over';
-  c.globalAlpha=a*.6;c.drawImage(MC,0,0);c.globalAlpha=a*.35;c.drawImage(MC,0,1);c.globalAlpha=1;fn(c)}
- // ---- furniture ----
- function bench(c,x0,x1,z0,z1){const h=.85;box(c,x0+.05,x1-.05,0,.09,z0+.07,z1,K('kick'),K('kick'),K('kick'));box(c,x0,x1,.09,h-.04,z0,z1,K('bench'),K('benchS'),K('bench'));
-  const n=Math.max(1,Math.round((x1-x0)/.55));for(let i=0;i<n;i++){const a=x0+(x1-x0)*i/n,b=x0+(x1-x0)*(i+1)/n;fr(c,a,a+.012,.11,.8,z0,K('gap'));fr(c,a+.04,b-.04,.6,.62,z0,K('gap'));fr(c,(a+b)/2-.07,(a+b)/2+.07,.68,.695,z0,K('handle'))}
-  box(c,x0-.03,x1+.03,h-.04,h,z0-.03,z1,K('top'),K('edge'),K('edge'))}
- function ibox(c,x0,x1,y0,y1,z0,z1,col='inst'){box(c,x0,x1,y0,y1,z0,z1,K(col),K('instS'),K(col));fr(c,x0,x1,y1-.012,y1,z0,K('edge'))}
- function screen(c,li,x0,x1,y0,y1,z,zone,kind='plot',sb=0){fr(c,x0-.03,x1+.03,y0-.03,y1+.03,z+.01,K('dark'));if(!MIR&&!MODE)light(li,x0,x1,y0,y1,z,kind==='cells'?'110,255,170':'120,170,235',.34,{m:.85,[kind]:kind==='cells'?Array.from({length:10},()=>[rs(),rs(),rs()<.6]):1,zone,sb,gr:f/z*(x1-x0)*1.4})}
- function disp(c,li,x0,y1,z,s,rgb,tc,zone,sb=0){const [x,y]=P(x0,y1,z);c.fillStyle=K('dark');c.fillRect(x|0,y|0,s.length*4+2,7);if(MIR||MODE)return;const big=f/z>=30;const w=big?s.length*4+1:Math.max(2,Math.round(f/z*.16));const base=Math.round(P(0,.85,z)[1]);lights[li].push({x:(x|0)+1,y:(y|0)+1,w,h:big?5:1,rgb,a:.6,text:big?s:null,tc,zone,sb,gr:w*1.4,mr:{x:(x|0)+1,y:base+(base-(y|0)),w,h:2,base}})}
- function pcr(c,li,x,z,zone){ibox(c,x-.24,x+.24,.85,1.06,z-.2,z+.2);fr(c,x-.24,x+.24,1.06,1.1,z-.17,K('instS'));disp(c,li,x-.2,1.02,z-.21,'95.0','90,160,255','#a8d0ff',zone);light(li,x+.14,x+.17,.98,1.0,z-.21,'90,255,140',.9,{blink:1,zone,gr:3})}
- function bottle(c,x,z,liq,h=.2,w=.08,y0=.85){const [a,b,ww,hh]=srect(x-w/2,x+w/2,y0,y0+h,z);c.fillStyle=MODE?'rgba(210,225,240,.5)':'rgba(150,170,200,.25)';c.fillRect(a,b,ww,hh);c.fillStyle=liq;c.fillRect(a,b+Math.round(hh*.35),ww,Math.ceil(hh*.65));c.fillStyle=K('dark');c.fillRect(a+Math.round(ww*.25),b-1,Math.max(1,Math.round(ww*.5)),Math.max(1,Math.round(hh*.12)))}
- const ivyC=()=>MODE?['#3d6b3a','#4f8546','#6a9e56','#86b46a','#2f5530']:['#14261a','#1c3521','#27472b','#3a5f38','#102016'];
- function liana(c,x,y0,z,len,dir=0){const s=Math.max(1,Math.round(f/z*.03)),col=ivyC();let [px,py]=P(x,y0,z);const L=len*f/z;for(let i=0;i<L;i++){px+=Math.sin(i*.12+x)*.35+dir*.15;py+=1;c.fillStyle=col[4];c.fillRect(px|0,py|0,1,1);if(rs()<.5){c.fillStyle=col[rs()*4|0];const lx=px+(rs()-.5)*4*s;c.fillRect(lx|0,py|0,s+(rs()<.4?1:0),s)}}}
- function climb(c,pl,fix,u0,v0,du,dv,n){const col=ivyC();let u=u0,v=v0;for(let i=0;i<n;i++){u+=du+(rs()-.5)*.03;v+=dv+(rs()-.5)*.03;const w=pl==='z'?[u,v,fix]:[fix,v,u],[px,py]=P(...w),s=Math.max(1,Math.round(f/w[2]*.03));c.fillStyle=col[4];c.fillRect(px|0,py|0,1,1);if(rs()<.55){c.fillStyle=col[rs()*4|0];c.fillRect(px+(rs()-.5)*4*s|0,py+(rs()-.5)*3|0,s+(rs()<.4?1:0),s)}}}
- // ---- the room ----
- function openings(c){const zb=ZB;
-  const win=(x0,x1,y0,y1)=>{const m0=MIR;MIR=false;const src=srect(x0,x1,y0,y1,zb);MIR=m0;const dst=srect(x0,x1,y0,y1,zb);if(MIR){c.save();c.translate(0,dst[1]*2+dst[3]);c.scale(1,-1);c.drawImage(SKY,src[0],src[1],src[2],src[3],dst[0],dst[1],dst[2],dst[3]);c.restore()}else{c.drawImage(SKY,src[0],src[1],src[2],src[3],dst[0],dst[1],dst[2],dst[3]);if(!MODE)wins.push(dst)}c.fillStyle=MODE?'rgba(255,248,235,.08)':'rgba(120,150,200,.05)';c.fillRect(dst[0],dst[1],dst[2],dst[3])};
-  win(-5.4,-.9,1.0,2.9);win(.9,5.4,1.0,2.9);win(-.55,.55,0,2.35);
-  for(const [x0,x1,n] of [[-5.4,-.9,4],[.9,5.4,4]]){for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n;fr(c,x-.04,x+.04,1.0,2.9,zb-.01,K('frame'))}fr(c,x0-.05,x1+.05,2.88,2.96,zb-.01,K('frame'));fr(c,x0-.08,x1+.08,.92,1.02,zb-.02,K('frame'));fr(c,x0,x1,1.95,1.99,zb-.01,K('frame'))}
-  fr(c,-.62,.62,2.33,2.42,zb-.01,K('frame'));for(const x of [-.6,-.02,.56])fr(c,x,x+.06,0,2.36,zb-.01,K('frame'));fr(c,-.55,.55,1.02,1.08,zb-.02,K('metal'));
-  fr(c,-.2,.2,2.5,2.66,zb-.01,'#1a5a32');light(0,-.19,.19,2.51,2.65,zb-.02,'80,235,130',.8,{m:0,exit:1,sb:1,gr:f/zb*.9});
-  side(c,-HW,0,HT,ZN,zb,K('wallD'));
-  for(const [z0,z1] of [[3.2,5.0],[5.8,7.6],[8.4,10.2]]){const q=sq(-HW,1.0,2.85,z0,z1);c.save();c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.clip();c.drawImage(SKY,0,0);c.fillStyle=MODE?'rgba(255,248,235,.08)':'rgba(120,150,200,.05)';c.fillRect(0,0,W,H);c.restore();if(!MIR&&!MODE)wins.push(q);
-   for(let k=0;k<=3;k++){const z=z0+(z1-z0)*k/3;line(c,P(-HW+.01,1.0,z),P(-HW+.01,2.85,z),K('frame'),Math.max(1,f/z*.05))}line(c,P(-HW+.01,1.92,z0),P(-HW+.01,1.92,z1),K('frame'));side(c,-HW+.01,.9,1.0,z0-.05,z1+.05,K('frame'))}
-  side(c,HW,0,HT,ZN,zb,K('wallD'))}
- function shell(c){
-  poly(c,hq(-HW,HW,HT,ZN,ZB),K('ceil'));for(let x=-HW;x<=HW+.01;x+=.6)line(c,P(x,HT,ZB),P(x,HT,ZN),K('cline'));for(let z=ZN;z<=ZB+.01;z+=.6)line(c,P(-HW,HT,z),P(HW,HT,z),K('cline'));
-  fr(c,-HW,HW,0,HT,ZB,K('wall'));openings(c);fr(c,-HW,HW,0,.1,ZB-.005,K('skirt'));
-  // right wall: -80 freezers and a shelf of reagents
-  for(let z=4.6;z<10.3;z+=.95){box(c,5.2,5.95,0,1.95,z,z+.88,K('freezer'),K('instS'),K('freezer'));side(c,5.2,.5,1.4,z+.75,z+.78,K('metal'));const [qx,qy]=P(5.2,1.85,z+.15);if(!MIR&&!MODE){const bs=Math.round(P(0,0,z+.2)[1]);lights[0].push({x:qx|0,y:qy|0,w:Math.max(2,(f/z*.22)|0),h:1,rgb:'255,90,70',a:.75,gr:6,sb:1,mr:{x:qx|0,y:bs+(bs-(qy|0)),w:Math.max(2,(f/z*.22)|0),h:2,base:bs}})}}
-  side(c,HW-.01,2.25,2.3,4.6,10.3,K('edge'));for(let z=4.7;z<10.2;z+=.14+rs()*.1){const h=.12+rs()*.16;side(c,HW-.05,2.3,2.3+h,z,z+.07,MODE?['#7a9cc4','#c47a8a','#c9a56a','#8ab48a','#e8e4dc'][rs()*5|0]:['#2a3550','#4a2530','#3a3220','#233a28','#3a4256'][rs()*5|0])}
-  // beams and climbing ivy
-  for(const z of [6.8,8.8,10.5])box(c,-HW,HW,3.18,3.4,z,z+.22,K('beam'),K('beam'),K('beam'));
-  climb(c,'z',ZB-.02,-5.45,.9,.004,.013,170);climb(c,'z',ZB-.02,-5.4,2.95,.022,.0004,150);climb(c,'z',ZB-.02,5.45,.9,-.003,.013,150);climb(c,'z',ZB-.02,-.62,2.4,.008,.003,60);
-  for(const z of [5.4,8.0])climb(c,'x',-HW+.02,z,0,(rs()-.5)*.003,.014,230)}
- function tiles(c){poly(c,hq(-HW,HW,0,ZN,ZB),K('floorA'));for(let x=-HW;x<HW-.01;x+=.6)for(let z=ZN;z<ZB-.01;z+=.6){const odd=(Math.round(x/.6)+Math.round(z/.6))&1;poly(c,hq(x,x+.6,0,z,Math.min(ZB,z+.6)),odd?K('floorA'):K('floorB'))}
-  c.globalAlpha=.8;for(let x=-HW;x<=HW+.01;x+=.6)line(c,P(x,0,ZB),P(x,0,ZN),K('grout'));for(let z=ZN;z<=ZB;z+=.6)line(c,P(-HW,0,z),P(HW,0,z),K('grout'));c.globalAlpha=1}
- function rows(c){
-  // back row: zone 7 (incubators, centrifuge) and zone 8 (PCR, water bath)
-  bench(c,-5.4,-1.3,9.4,10.1);bench(c,1.3,5.0,9.4,10.1);let z=9.65;
-  ibox(c,-5.1,-4.4,.85,1.35,z-.15,z+.3);ibox(c,-5.1,-4.4,1.37,1.85,z-.15,z+.3);disp(c,0,-5.05,1.3,z-.16,'37.0','120,255,150','#9dffb0',6);disp(c,0,-5.05,1.8,z-.16,'30.0','120,255,150','#9dffb0',6);
-  ibox(c,-3.9,-3.3,.85,1.1,z-.15,z+.25);disp(c,0,-3.85,1.05,z-.16,'4','120,255,160','#a8ffc0',6);for(let i=0;i<5;i++)bottle(c,-2.9+i*.2,z,['#7a4a66','#4a6a9a','#a08a4a','#4a8a6a','#8a8f98'][i],.22,.1);
-  pcr(c,0,1.8,z,7);pcr(c,0,2.45,z,7);ibox(c,3.0,3.6,.85,1.05,z-.15,z+.25);disp(c,0,3.05,1.0,z-.16,'56','90,170,255','#9ccaff',7);screen(c,0,4.0,4.6,1.0,1.3,z+.15,7,'plot',1);
-  // middle row: zone 5 (microscopes, imaging) and zone 6 (sequencer)
-  bench(c,-5.4,-1.3,7.5,8.2);bench(c,1.3,5.0,7.5,8.2);z=7.8;
-  for(const x of [-4.8,-3.6]){fr(c,x-.1,x+.1,.85,.9,z,K('instS'));fr(c,x-.03,x+.03,.9,1.25,z+.05,K('metal'));fr(c,x-.1,x+.04,1.2,1.28,z,K('metal'))}screen(c,0,-2.8,-2.0,1.0,1.42,z+.15,4,'cells');
-  ibox(c,1.6,2.8,.85,1.5,z-.2,z+.3);fr(c,1.65,2.75,1.05,1.4,z-.21,K('dark'));light(0,1.7,2.7,1.44,1.47,z-.22,'90,150,255',.7,{m:.85,seq:1,zone:5,gr:f/z*.5});screen(c,0,3.4,4.2,1.0,1.4,z+.15,5,'plot');
-  // pendant lamps hanging over each zone are drawn on the front layer
- }
- function island(c){const x0=-2.3,x1=2.3,z0=5.3,z1=6.6,z=5.6;bench(c,x0,x1,z0,z1);
-  for(const x of [x0+.1,x1-.1])fr(c,x-.025,x+.025,.85,1.45,z0+.65,K('metal'));fr(c,x0+.1,x1-.1,1.4,1.45,z0+.65,K('edge'));for(let i=0;i<14;i++)bottle(c,x0+.3+i*.3,z0+.66,MODE?['#c47a9a','#7a9cc4','#c9a56a','#8ab48a','#d8d4cc'][rs()*5|0]:['#5a2a44','#2a3a5a','#4a3a1a','#2a4a3a','#3a3f4c'][rs()*5|0],.13+rs()*.1,.08+rs()*.04,1.45);
-  pcr(c,1,-1.7,z,0);pcr(c,1,-1.05,z,0);{const x=-.45;fr(c,x-.2,x+.2,.85,.9,z-.1,K('instS'));for(let i=0;i<8;i++){const [tx,ty]=P(x-.17+i*.045,.93,z-.1);c.fillStyle=['#d04a6a','#4a8ad0','#d0b04a','#4ad08a'][i%4];c.fillRect(tx|0,ty|0,1,2)}}
-  ibox(c,.3,.9,.85,.93,z-.1,z+.25);if(!MIR&&!MODE){const q=hq(.35,.85,.935,z-.08,z+.22),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x=Math.min(...xs)|0,y=Math.min(...ys)|0,w=(Math.max(...xs)-x)|0,h=Math.max(1,(Math.max(...ys)-y)|0);lights[1].push({x,y,w,h,rgb:'70,160,255',a:.6,gel:1,zone:1,gr:w*1.5,mr:{x,y:Math.round(P(0,.85,z-.1)[1]),w,h:3,base:Math.round(P(0,.85,z-.1)[1])}})}
-  screen(c,1,1.25,1.85,1.0,1.36,z+.2,1,'plot');{const x=x1-.3;poly(c,hq(x-.18,x+.18,.855,z-.15,z+.2),K('gap'));fr(c,x-.01,x+.01,.85,1.15,z+.2,K('metal'))}}
- function sideFurniture(c){
-  // zone 3: a white desk by the left windows: a PC left on, chair, mug, papers
-  {const z0=6.0,z1=6.7;box(c,-4.9,-3.2,.72,.76,z0,z1,K('bench'),K('benchS'),K('edge'));for(const x of [-4.8,-3.3])fr(c,x-.03,x+.03,0,.72,z0+.05,K('metal'));screen(c,1,-4.5,-3.8,.86,1.26,z0+.55,2,'plot',1);fr(c,-4.2,-4.1,.76,.86,z0+.57,K('metal'));
-   bottle(c,-3.5,z0+.2,MODE?'#e8e4dc':'#4a5066',.09,.07,.76);fr(c,-4.8,-4.4,.76,.765,z0+.15,K('paper'));{const [a,b]=P(-3.9,.5,5.6),[,fl]=P(-3.9,0,5.6),k=f/5.6;c.fillStyle=K('dark');c.fillRect(a-k*.22|0,b-k*.45|0,k*.44|0,k*.3|0);c.fillRect(a-k*.24|0,b-2|0,k*.48|0,3);c.fillRect(a-1|0,b|0,2,fl-b|0)}}
-  // zone 4: bench-top bioreactor, controller, pump and media lines
-  {bench(c,2.9,4.7,6.0,6.7);const z=6.25;ibox(c,3.0,3.5,.85,.92,z-.1,z+.2);const [a,b,ww,hh]=srect(3.08,3.42,.92,1.45,z);c.fillStyle=MODE?'rgba(210,225,240,.45)':'rgba(140,160,190,.2)';c.fillRect(a,b,ww,hh);c.fillStyle=MODE?'#d27a9e':'#6a2a48';c.fillRect(a+1,b+Math.round(hh*.3),ww-2,Math.ceil(hh*.7));
-   if(!MIR&&!MODE)light(1,3.09,3.41,.92,1.3,z,'255,120,175',.25,{m:.85,soft:1,zone:3,gr:ww*1.6});ibox(c,3.65,4.05,.85,1.2,z-.1,z+.2);disp(c,1,3.68,1.15,z-.11,'37.0','120,255,150','#9dffb0',3);
-   for(let i=0;i<3;i++)bottle(c,4.25+i*.15,z+.1,MODE?['#d27a9e','#d8b46a','#7a9cc4'][i]:['#6a2a48','#4a3a1a','#2a3a5a'][i],.3,.12);const tp=[[4.25,1.15,z+.1],[3.8,1.4,z],[3.25,1.5,z]];tp.zone=3;tube(1,c,tp,'255,110,170',.12,1)}}
- function front(c){
-  // hanging lianas from the beams and the pendant lamps of the 8 zones
-  for(const [x,z,l] of [[-4.6,6.8,1.1],[-2.2,6.8,.7],[2.6,6.8,1.3],[4.9,6.8,.8],[-3.8,8.8,.9],[3.6,8.8,1.2],[0,8.8,.5],[-1.4,10.5,.8],[1.9,10.5,1.0]])liana(c,x,3.18,z,l);
-  for(const Z of [...ZONES].sort((a,b)=>b.z-a.z)){line(c,P(Z.x,HT,Z.z),P(Z.x,2.62,Z.z),K('cable'));const [a,b]=P(Z.x-.22,2.62,Z.z),[d,e]=P(Z.x+.22,2.48,Z.z);c.fillStyle=K('shade');c.beginPath();c.moveTo(a+(d-a)*.3,b);c.lineTo(d-(d-a)*.3,b);c.lineTo(d,e);c.lineTo(a,e);c.fill()}}
- function build(){seed=11;wins=[];lights=[[],[],[]];tubes=[[],[],[]];for(const z of ZONES)z.pool=null;
-  forest(sk);
-  for(MODE=0;MODE<2;MODE++){const [[,a],[,b],[,d]]=MODE?LL:LN;for(const c of [a,b,d]){c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H)}seed=11;
-   a.fillStyle=MODE?'#e9e2d6':'#0b0d14';a.fillRect(0,0,W,H);tiles(a);reflected(a,cc=>{shell(cc);rows(cc)},MODE?.14:.2);
-   if(!MODE)for(const [z0,x0,x1] of [[ZB,-5.4,-.9],[ZB,.9,5.4]])for(let k=0;k<4;k++){const xa=x0+(x1-x0)*k/4+.05,xb=x0+(x1-x0)*(k+1)/4-.05,r=(x,y)=>P(x+y*.15,0,ZB-y*.9);a.globalCompositeOperation='lighter';poly(a,[r(xa,2.85),r(xb,2.85),r(xb,1.05),r(xa,1.05)],'rgba(110,135,200,.07)');a.globalCompositeOperation='source-over'}
-   reflected(b,cc=>{island(cc);sideFurniture(cc)},MODE?.14:.2);front(d);
-   finish(a,false,MODE);finish(b,true,MODE);finish(d,true,MODE)}MODE=0}
- // ---- free walking: floor map, path finding, keys, taps ----
- const OBS=[[-2.3,2.3,5.3,6.6],[-4.9,-3.2,6.0,6.7],[-4.2,-3.6,5.4,5.8],[2.9,4.7,6.0,6.7],[-5.4,-1.3,7.5,8.2],[1.3,5.0,7.5,8.2],[-5.4,-1.3,9.4,10.1],[1.3,5.0,9.4,10.1]];
- function walkable(x,z){if(z<3.0||z>10.45)return false;const half=(W/2-10)/(f/z);if(Math.abs(x)>Math.min(half,5.1))return false;if(z>8.2&&Math.abs(x)>1.05)return false;
-  const m=.17;for(const [a,b,c,d] of OBS)if(x>a-m&&x<b+m&&z>c-m*.6&&z<d+m*.6)return false;return true}
- const GS=.15,gx=x=>Math.round((x+5.4)/GS),gz=z=>Math.round((z-2.7)/GS),wx=i=>i*GS-5.4,wz=j=>j*GS+2.7;
- function findPath(tx,tz){const NX=gx(5.4),NZ=gz(10.6),ok=(i,j)=>i>=0&&j>=0&&i<=NX&&j<=NZ&&walkable(wx(i),wz(j));
-  let ti=gx(tx),tj=gz(tz);if(!ok(ti,tj)){let bd=1e9,bi=-1,bj=-1;for(let i=0;i<=NX;i++)for(let j=0;j<=NZ;j++)if(ok(i,j)){const d=(wx(i)-tx)**2+(wz(j)-tz)**2*1.5;if(d<bd){bd=d;bi=i;bj=j}}if(bi<0)return[];ti=bi;tj=bj;tx=wx(ti);tz=wz(tj)}
-  let si=gx(R.x),sj=gz(R.z);if(!ok(si,sj)){let bd=1e9;for(let i=si-3;i<=si+3;i++)for(let j=sj-3;j<=sj+3;j++)if(ok(i,j)){const d=(i-si)**2+(j-sj)**2;if(d<bd){bd=d;si=i;sj=j}}}
-  const key=(i,j)=>i*1000+j,prev=new Map([[key(si,sj),-1]]),q=[[si,sj]];let found=false;
-  while(q.length){const [i,j]=q.shift();if(i===ti&&j===tj){found=true;break}for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ni=i+di,nj=j+dj,k=key(ni,nj);if(prev.has(k)||!ok(ni,nj))continue;if(di&&dj&&(!ok(i+di,j)||!ok(i,j+dj)))continue;prev.set(k,key(i,j));q.push([ni,nj])}}
-  if(!found)return[];const out=[];let k=key(ti,tj);while(k!==-1){out.unshift([wx(Math.floor(k/1000)),wz(k%1000)]);k=prev.get(k)}
-  // drop the points a straight walk can skip
-  const sm=[];let a=[R.x,R.z];for(let n=0;n<out.length;n++){const nx=out[n+1];if(!nx){sm.push(out[n]);break}let clear=true;for(let u=0;u<=1;u+=.05){if(!walkable(a[0]+(nx[0]-a[0])*u,a[1]+(nx[1]-a[1])*u)){clear=false;break}}if(!clear){sm.push(out[n]);a=out[n]}}
-  sm[sm.length-1]=[tx,tz];return sm}
- function nearest(){if(!WALK)return null;let b=null,bd=.62;for(const st of WALK.st){const d=Math.hypot(st.sx-R.x,(st.sz-R.z)*1.3);if(d<bd){bd=d;b=st}}return b}
- function walkStep(){const W0=WALK;let dx=(KEYS.r?1:0)-(KEYS.l?1:0),dz=(KEYS.u?1:0)-(KEYS.d?1:0);const sp=.034*Math.max(.8,Math.min(1.5,R.z/5));R.moving=false;
-  if(W0.paused){dx=dz=0;W0.path=[]}
-  if(dx||dz){W0.path=[];W0.go=null;const n=Math.hypot(dx,dz);dx=dx/n*sp;dz=dz/n*sp}
-  else if(W0.path.length){const [tx,tz]=W0.path[0],ddx=tx-R.x,ddz=tz-R.z,d=Math.hypot(ddx,ddz);if(d<sp*1.2){R.x=tx;R.z=tz;W0.path.shift();if(!W0.path.length&&W0.go){const g=W0.go;W0.go=null;W0.onUse&&W0.onUse(g)}}else{dx=ddx/d*sp;dz=ddz/d*sp}}
-  if(dx||dz){if(walkable(R.x+dx,R.z+dz)){R.x+=dx;R.z+=dz}else if(walkable(R.x+dx,R.z))R.x+=dx;else if(walkable(R.x,R.z+dz))R.z+=dz;else W0.path=[];
-   if(Math.abs(dx)>1e-4)R.dir=Math.sign(dx);R.step++;R.moving=true}
-  const nb=nearest();if(nb!==W0.near){W0.near=nb;W0.onNear&&W0.onNear(nb)}}
- function tapAt(cxp,cyp){if(!WALK||WALK.paused)return false;const r=cv.getBoundingClientRect(),x=(cxp-r.left)*W/r.width,y=(cyp-r.top)*H/r.height;
-  for(const st of WALK.st){const [mx,my]=P(st.x,st.y||1.25,st.z);if(Math.hypot(x-mx,(y-my)*.8)<Math.max(14,f/st.z*.5)){WALK.path=findPath(st.sx,st.sz);WALK.go=st;if(!WALK.path.length&&nearest()===st){WALK.go=null;WALK.onUse&&WALK.onUse(st)}return true}}
-  if(y<=VY+4)return false;const z=CAM*f/(y-VY),wxp=(x-VX)*z/f;if(z>12)return false;WALK.path=findPath(wxp,Math.min(10.4,z));WALK.go=null;WALK.tap={x:wxp,z:Math.min(10.4,z),l:40};return true}
- const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d',q:'l',z:'u',A:'l',D:'r',W:'u',S:'d'};
- addEventListener('keydown',e=>{if(!WALK||WALK.paused)return;if(e.target.closest&&e.target.closest('input,textarea,select'))return;const k=KM[e.key];if(k){KEYS[k]=1;e.preventDefault()}else if((e.key==='e'||e.key==='E'||e.key==='Enter'||e.key===' ')&&WALK.near&&!e.target.closest('button')){e.preventDefault();WALK.onUse&&WALK.onUse(WALK.near)}});
- addEventListener('keyup',e=>{const k=KM[e.key];if(k)KEYS[k]=0});addEventListener('blur',()=>{for(const k in KEYS)KEYS[k]=0});
- document.addEventListener('pointerdown',e=>{if(!WALK||WALK.paused)return;const tg=e.target;if(tg.closest('button,a,input,select,textarea,.panel,.hud,.pz,.ov,#sndp,.top'))return;if(tapAt(e.clientX,e.clientY))e.preventDefault()});
- function markers(){if(!WALK)return;for(const st of WALK.st){const [x,y]=P(st.x,st.y||1.25,st.z),s=Math.max(1,Math.round(f/st.z/22)),bob=Math.round(Math.sin(t/20+st.x)*s*1.5),near=WALK.near===st;
-   const col=st.done?'#8af5a0':st.locked?'#ff8a7a':'#ffd36a';cx.globalCompositeOperation='lighter';glow(cx,x,y+bob,s*(near?9:6),st.done?'rgba(120,255,150,A)':st.locked?'rgba(255,120,110,A)':'rgba(255,210,110,A)',st.done?.15:.3+(near?.25:0)+.1*Math.sin(t/15));cx.globalCompositeOperation='source-over';
-   cx.fillStyle='#1a1208';const d=[[0,-3],[-1,-2],[0,-2],[1,-2],[-2,-1],[-1,-1],[0,-1],[1,-1],[2,-1],[-1,0],[0,0],[1,0],[0,1]];for(const [i,j] of d)cx.fillRect(Math.round(x+i*s-s/2)-1,Math.round(y+bob+j*s-s/2)-1,s+2,s+2);cx.fillStyle=col;for(const [i,j] of d)cx.fillRect(Math.round(x+i*s-s/2),Math.round(y+bob+j*s-s/2),s,s);
-   cx.fillStyle='#1a1208';if(st.done){cx.fillRect(Math.round(x-s*1.5),Math.round(y+bob-s),s,s);cx.fillRect(Math.round(x-s/2),Math.round(y+bob),s,s);cx.fillRect(Math.round(x+s/2),Math.round(y+bob-s),s,s)}else if(!st.locked)cx.fillRect(Math.round(x-s/2),Math.round(y+bob-s*2.5),s,s*2);else cx.fillRect(Math.round(x-s*1.5),Math.round(y+bob-s/2),s*3,s)
-   if(near){cx.fillStyle='rgba(255,255,255,.9)';const [fx,fy]=P(st.sx,0,st.sz),r=Math.round(f/st.sz*.3);cx.fillRect(fx-r|0,fy|0,2,1);cx.fillRect(fx+r-2|0,fy|0,2,1)}}
-  const tp=WALK.tap;if(tp&&tp.l>0){const [x,y]=P(tp.x,0,tp.z),r=f/tp.z*.25*(1-tp.l/60);cx.fillStyle=`rgba(255,255,255,${tp.l/40*.7})`;cx.fillRect(x-r|0,y|0,r*2|0,1);tp.l--}}
- function pan(){if(!WALK||CW<=innerWidth+2)return;const tgt=Math.max(0,Math.min(CW-innerWidth,R.sx*CW/W-innerWidth/2));const n=OFF+(tgt-OFF)*.08;if(Math.abs(n-OFF)>.3){OFF=n;cv.style.transform=`translateX(${-OFF}px)`}}
- function robot(){if(WALK)return robotWalk();const zT=(()=>{const st=document.querySelector('.stage');let z=5.6;if(st){const r=st.getBoundingClientRect();if(r.bottom>10&&r.height>20){const ys=r.bottom*H/innerHeight-2;if(ys>VY+2)z=(CAM-.9)*f/(ys-VY)}}return Math.max(5.35,Math.min(6.4,z))})();
-  R.z+=(zT-R.z)*.08;R.moving=false;const vis=(W/2-14)/(f/R.z),xlo=Math.max(-1.45,-vis),xhi=Math.min(1.85,vis),xmax=Math.max(.3,Math.min(-xlo,xhi));
-  if(mood<0)R.pause=Math.max(R.pause,1);else if(R.pause>0)R.pause--;else{const sp=.004*(R.z/6);if(Math.abs(R.tx-R.x)<.02){R.pause=90+Math.random()*240;R.tx=xlo+Math.random()*(xhi-xlo)}else{R.dir=Math.sign(R.tx-R.x);R.x+=R.dir*sp;R.step++;R.moving=true}}
-  R.x=Math.max(xlo,Math.min(xhi,R.x));
-  const s=Math.max(1,Math.round(.45*f/R.z/11));let [x,y]=P(R.x,.9,R.z);if(jump>0){y-=Math.sin(jump/30*Math.PI)*s*6;jump--}if(shake>0)x+=(shake--%4<2?1:-1)*s;
-  const x0=Math.round(x-4.5*s),y0=Math.round(y-11*s),eye=mood>0?'#b9f59a':mood<0?'#ff7a7a':'#8fe3ff',ant=mood>0?'#b9f59a':mood<0?'#ff7a7a':(Math.floor(t/40)%2?'#8fe3ff':'#3b5160');
-  cx.globalCompositeOperation='lighter';glow(cx,x,y0+3*s,7*s,mood<0?'rgba(255,110,110,A)':'rgba(140,220,255,A)',.1+(mood>0?.12:0));cx.globalCompositeOperation='source-over';
-  const pal={a:ant,m:'#6d7384',h:'#b7bcc8',s:'#121a26',e:eye,b:'#8a90a0',w:(R.step>>3)%2&&R.moving?'#4a4f5e':'#33363f'},fy=Math.round(P(R.x,.9,R.z)[1]);
-  ROB.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;cx.globalAlpha=.2*(j/11);cx.fillStyle=pal[ch];const ii=R.dir<0?row.length-1-i:i;cx.fillRect(x0+ii*s,fy+(10-j)*s,s,s)}});cx.globalAlpha=1;
-  ROB.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;cx.fillStyle=pal[ch];const ii=R.dir<0?row.length-1-i:i;cx.fillRect(x0+ii*s,y0+j*s,s,s)}});
-  if(mood!==0){cx.fillStyle=eye;cx.fillRect(x0+3*s,y0+5*s,3*s,s);if(mood<0&&t%6===0)sparks.push({x,y:y0,vx:(Math.random()-.5)*.4,vy:-.3,l:40,c:'#8a90b0'})}
-  R.sx=x;R.sy=y0}
-
- function robotWalk(){walkStep();const s=Math.max(1,Math.round(.6*f/R.z/11));let [x,y]=P(R.x,0,R.z);if(jump>0){y-=Math.sin(jump/30*Math.PI)*s*6;jump--}if(shake>0)x+=(shake--%4<2?1:-1)*s;
-  const x0=Math.round(x-4.5*s),y0=Math.round(y-11*s),eye=mood>0?'#b9f59a':mood<0?'#ff7a7a':'#8fe3ff',ant=mood>0?'#b9f59a':mood<0?'#ff7a7a':(Math.floor(t/40)%2?'#8fe3ff':'#3b5160');
-  cx.globalCompositeOperation='lighter';oval(cx,x,P(R.x,0,R.z)[1],s*14,s*4,'rgba(150,215,255,A)',.14);glow(cx,x,y0+3*s,8*s,mood<0?'rgba(255,110,110,A)':'rgba(140,220,255,A)',.12+(mood>0?.12:0));cx.globalCompositeOperation='source-over';
-  const bob=R.moving&&(R.step>>3)%2?s:0,pal={a:ant,m:'#6d7384',h:'#c3c8d4',s:'#121a26',e:eye,b:'#8a90a0',w:(R.step>>3)%2&&R.moving?'#4a4f5e':'#33363f'},fy=Math.round(P(R.x,0,R.z)[1]);
-  ROB.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;cx.globalAlpha=.1*(j/11);cx.fillStyle=pal[ch];const ii=R.dir<0?row.length-1-i:i;cx.fillRect(x0+ii*s,fy+(10-j)*s,s,s)}});cx.globalAlpha=1;
-  ROB.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;cx.fillStyle='#0d1018';const ii=R.dir<0?row.length-1-i:i;cx.fillRect(x0+ii*s-1,y0+j*s-(j<10?bob:0)-1,s+2,s+2)}});
-  ROB.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;cx.fillStyle=pal[ch];const ii=R.dir<0?row.length-1-i:i;cx.fillRect(x0+ii*s,y0+j*s-(j<10?bob:0),s,s)}});
-  if(mood!==0){cx.fillStyle=eye;cx.fillRect(x0+3*s,y0+5*s-bob,3*s,s)}R.sx=x;R.sy=y0;pan()}
- const ROB=['....a....','....m....','.hhhhhhh.','.hsssssh.','.hseseh..','.hsssssh.','.hhhhhhh.','..bbbbb..','.bb.b.bb.','..bbbbb..','..w...w..'];
- // ---- live lights: screens, displays, lamps; a zone's lights follow its power ----
- function drawLights(li){cx.globalCompositeOperation='lighter';
-  for(const L of lights[li]){const za=L.zone!=null?ZONES[L.zone].a:1;if(za<.05&&!L.sb)continue;if(L.blink&&Math.sin(t/25+L.x)<0)continue;let I=L.a*Math.max(za,L.sb?.4:0)*(1+.03*Math.sin(t/13+L.x));if(L.seq)I*=.65+.35*Math.sin(t/45+L.x);if(L.exit)I*=1+.06*Math.sin(t/40);
-   const col=a=>`rgba(${L.rgb},${Math.max(0,Math.min(1,a))})`;
-   if(L.text){cx.fillStyle=col(.16*I);cx.fillRect(L.x-1,L.y-1,L.w+2,L.h+2);cx.globalCompositeOperation='source-over';cx.globalAlpha=Math.min(1,I*1.6);txt(cx,L.text,L.x,L.y,L.tc);cx.globalAlpha=1;cx.globalCompositeOperation='lighter'}
-   else if(L.cells){cx.fillStyle=col(.06*I);cx.fillRect(L.x,L.y,L.w,L.h);for(const [u,v,g] of L.cells){const p=(.55+.45*Math.sin(t/60+u*9))*I*2;cx.fillStyle=g?`rgba(110,255,160,${.8*p})`:`rgba(255,90,200,${.75*p})`;cx.fillRect(L.x+u*(L.w-2)|0,L.y+v*(L.h-1)|0,2,1)}}
-   else if(L.plot){cx.fillStyle=col(.24*I);cx.fillRect(L.x,L.y,L.w,L.h);for(let i=0;i<L.w-2;i++){const v=.5+.35*Math.sin(i*.5+t/30)*Math.cos(i*.13),v2=.35+.25*Math.sin(i*.27-t/50);cx.fillStyle=`rgba(140,220,255,${.9*I*2})`;cx.fillRect(L.x+1+i,L.y+2+Math.round((1-v)*(L.h-4)),1,1);cx.fillStyle=`rgba(255,170,110,${.8*I*2})`;cx.fillRect(L.x+1+i,L.y+2+Math.round((1-v2)*(L.h-4)),1,1)}}
-   else if(L.gel){cx.fillStyle=col(.55*I);cx.fillRect(L.x,L.y,L.w,L.h)}
-   else{cx.fillStyle=col((L.soft?.14:.7)*I);cx.fillRect(L.x,L.y,L.w,L.h)}
-   glow(cx,L.x+L.w/2,L.y+L.h/2,L.gr,`rgba(${L.rgb},A)`,.14*I);
-   if(L.mr){const m=L.mr,hh=Math.max(m.h*2.2,4);for(let r=0;r<hh;r++){const a=.3*I*Math.pow(1-r/hh,1.4)*(L.soft?.6:1);if(a<.008)break;cx.fillStyle=col(a);cx.fillRect(Math.round(m.x+Math.sin(r*.9+t/22+L.x)*.7),m.base+r,m.w,1)}}}
-  for(const tb of tubes[li]){const za=tb.zone!=null?ZONES[tb.zone].a:1;if(za<.1)continue;const n=Math.max(2,tb.L/11|0);for(let k=0;k<n;k++){const dd=((t*.25*tb.spd+k*tb.L/n)%tb.L);let i=1;while(i<tb.cum.length-1&&tb.cum[i]<dd)i++;const a=tb.sp[i-1],b=tb.sp[i],u=(dd-tb.cum[i-1])/Math.max(.001,tb.cum[i]-tb.cum[i-1]);cx.fillStyle=`rgba(${tb.rgb},${.75*za})`;cx.fillRect(a[0]+(b[0]-a[0])*u|0,a[1]+(b[1]-a[1])*u|0,tb.w,tb.w)}}
-  cx.globalCompositeOperation='source-over'}
- // warm pendant lamps: bulb, cone of light, pool on the bench, reflection in the tiles
- function drawLamps(){cx.globalCompositeOperation='lighter';
-  for(const Z of ZONES){let a=Z.a;if(a<.02)continue;const age=t-Z.t0;if(age<45&&((age>>2)%3===0)&&age%11<6)a*=.25;const [bx,by]=P(Z.x,2.48,Z.z),[px,py]=P(Z.x,.86,Z.z),[fx,fy]=P(Z.x,0,Z.z),s=f/Z.z;
-   glow(cx,bx,by,s*.9,'rgba(255,214,150,A)',.5*a);cx.fillStyle=`rgba(255,236,200,${.9*a})`;cx.fillRect(bx-s*.12|0,by-1|0,Math.max(2,s*.24)|0,2);
-   const g=cx.createLinearGradient(0,by,0,py);g.addColorStop(0,`rgba(255,210,150,${.16*a})`);g.addColorStop(1,'rgba(255,210,150,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(bx-s*.2,by);cx.lineTo(bx+s*.2,by);cx.lineTo(px+s*.9,py);cx.lineTo(px-s*.9,py);cx.fill();
-   oval(cx,px,py,s*1.1,s*.28,'rgba(255,205,140,A)',.3*a);oval(cx,fx,fy,s*1.6,s*.4,'rgba(255,200,140,A)',.16*a);
-   const [mx,my]=P(Z.x,-2.48,Z.z);for(let r=0;r<s*.9;r++){cx.fillStyle=`rgba(255,214,160,${.06*a*(1-r/(s*.9))})`;cx.fillRect(mx-s*.12+Math.sin(r*.8+t/20)|0,my-s*.3+r|0,Math.max(2,s*.24)|0,1)}}
-  cx.globalCompositeOperation='source-over'}
- function mask(){mk2.clearRect(0,0,W,H);for(const Z of ZONES){if(Z.a<.02)continue;const [x,y]=P(Z.x,1.1,Z.z),r=f/Z.z*3.6*(.5+.5*Z.a);mk2.save();mk2.translate(x,y);mk2.scale(1.35,1);const g=mk2.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,`rgba(0,0,0,${Z.a})`);g.addColorStop(.55,`rgba(0,0,0,${.75*Z.a})`);g.addColorStop(1,'rgba(0,0,0,0)');mk2.fillStyle=g;mk2.fillRect(-r,-r,2*r,2*r);mk2.restore()}
-  if(full>.01){mk2.fillStyle=`rgba(0,0,0,${full})`;mk2.fillRect(0,0,W,H)}}
- function layer(i){cx.drawImage(LN[i][0],0,0);if(POWER>0||full>.01||ZONES.some(z=>z.a>.02)){tm.globalCompositeOperation='source-over';tm.clearRect(0,0,W,H);tm.drawImage(LL[i][0],0,0);tm.globalCompositeOperation='destination-in';tm.drawImage(MK,0,0);tm.globalCompositeOperation='source-over';cx.drawImage(TM,0,0)}}
- function fireflies(inside){cx.globalCompositeOperation='lighter';for(const fl of flies){if(!!fl.inside!==inside)continue;fl.x+=fl.vx+Math.sin(t/70+fl.ph)*.12;fl.y+=fl.vy+Math.cos(t/90+fl.ph)*.08;if(fl.x<0)fl.x=W;if(fl.x>W)fl.x=0;if(fl.y<VY-25)fl.vy=Math.abs(fl.vy);if(fl.y>H*.75)fl.vy=-Math.abs(fl.vy);const b=Math.pow(Math.max(0,Math.sin(t*fl.sp+fl.ph)),6)*(1-.6*full);if(b<.03)continue;cx.fillStyle=`rgba(220,255,140,${b})`;cx.fillRect(fl.x|0,fl.y|0,1,1);glow(cx,fl.x,fl.y,4,'rgba(200,255,120,A)',.35*b)}cx.globalCompositeOperation='source-over'}
- function clipWins(){cx.beginPath();for(const w of wins){if(typeof w[0]==='number')cx.rect(w[0],w[1],w[2],w[3]);else{w.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath()}}cx.clip()}
- function draw(){t++;if(moodT>0&&--moodT===0)mood=0;lvl+=(tl-lvl)*.04;
-  for(const Z of ZONES)Z.a+=(Z.on-Z.a)*(Z.on>Z.a?.06:.08);full+=((POWER>=8?1:0)-full)*.03;mask();
-  cx.imageSmoothingEnabled=false;cx.clearRect(0,0,W,H);layer(0);
-  if(moon){cx.globalCompositeOperation='lighter';glow(cx,moon.x,moon.y,moon.r*4,'rgba(200,215,245,A)',.1*(1-full));cx.globalCompositeOperation='source-over'}
-  cx.save();clipWins();fireflies(false);cx.restore();
-  drawLights(0);const back=WALK&&R.z>6.62;if(back)robot();layer(1);drawLights(1);if(!back)robot();layer(2);drawLights(2);drawLamps();fireflies(true);markers();
-  sparks=sparks.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.01;p.l--;if(p.l<=0)return false;cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.l/20);cx.fillRect(p.x|0,p.y|0,1,1);cx.globalAlpha=1;return true});
-  if(!reduce||WALK)raf=requestAnimationFrame(draw)}
- addEventListener('resize',()=>{size();if(reduce)draw()});size();draw();
- document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden&&(!reduce||WALK))raf=requestAnimationFrame(draw)});
- return{power:k=>{k=Math.max(0,Math.min(8,k||0));for(const Z of ZONES){const on=Z.k<k?1:0;if(on&&!Z.on){Z.t0=t;const [x,y]=P(Z.x,2.48,Z.z);for(let i=0;i<18;i++)sparks.push({x,y,vx:(Math.random()-.5)*.7,vy:-.2-Math.random()*.6,l:55,c:pick(['#ffe2a8','#fff3d6','#ffd08a'])})}Z.on=on}POWER=k;if(reduce)draw()},
-  rare:()=>{for(let i=0;i<14;i++)flies.push({x:VX+(Math.random()-.5)*W*.5,y:VY+Math.random()*H*.3,vx:(Math.random()-.5)*.3,vy:-.1-Math.random()*.2,ph:Math.random()*9,sp:.08+Math.random()*.05,inside:true,tmp:240});setTimeout(()=>{flies=flies.filter(f=>!f.tmp)},5000)},
-  zones:arr=>{arr.forEach((on,i)=>{const Z=ZONES[i];if(!Z)return;if(on&&!Z.on){Z.t0=t;const [x,y]=P(Z.x,2.48,Z.z);for(let k=0;k<18;k++)sparks.push({x,y,vx:(Math.random()-.5)*.7,vy:-.2-Math.random()*.6,l:55,c:pick(['#ffe2a8','#fff3d6','#ffd08a'])})}Z.on=on?1:0});POWER=arr.filter(Boolean).length;if(reduce)draw()},
-  walk:cfg=>{if(!cfg){WALK=null;for(const k in KEYS)KEYS[k]=0;R.z=5.8;R.x=0;OFF=(CW-innerWidth)/2;cv.style.transform=`translateX(${-OFF}px)`;return}const keep=WALK&&cfg.keep;WALK={st:cfg.st,onNear:cfg.onNear,onUse:cfg.onUse,path:[],go:null,near:null,paused:false};if(!keep){R.x=cfg.x??0;R.z=cfg.z??3.6;R.dir=1}if(reduce){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}},
-  pause:p=>{if(WALK){WALK.paused=!!p;for(const k in KEYS)KEYS[k]=0}},
-  near:()=>WALK&&WALK.near,
-  pos:()=>({x:R.x,z:R.z}),
-  goTo:(x,z)=>{if(WALK){R.x=x;R.z=z}},
-  view:()=> 'forest',level:p=>{tl=Math.max(.05,Math.min(1,p))},
-  good:()=>{mood=1;moodT=100;jump=30;R.pause=40;for(let i=0;i<16;i++)sparks.push({x:R.sx||W/2,y:R.sy||H/2,vx:(Math.random()-.5)*.8,vy:-.4-Math.random()*.6,l:50,c:pick(['#b9f59a','#ffe2a8','#cfe6ff'])});if(reduce)draw()},
-  bad:()=>{mood=-1;moodT=80;shake=24;if(reduce)draw()},idle:()=>{},
-  robot:()=>({moving:R.moving,pan:Math.max(-1,Math.min(1,(R.sx-W/2)/(W/2)))})}})();
+const SC={bad(){},good(){},idle(){},level(){},power(){},rare(){},walk(){},robot:()=>({moving:false,pan:0})};
 /* ===== audio: soft night-time digital music, lab ambience, robot & UI sounds ===== */
 const AU=(()=>{let ac=null,out,mus,amb,fx,rev,dly,hum,motor,motorG,next=0,step=0,timer=null,evT=null;
  const on=k=>S&&S.snd&&S.snd[k];
@@ -616,12 +385,7 @@ const AU=(()=>{let ac=null,out,mus,amb,fx,rev,dly,hum,motor,motorG,next=0,step=0
   rev=ac.createConvolver();rev.buffer=impulse(3.2);const rg=ac.createGain();rg.gain.value=.55;rev.connect(rg);rg.connect(out);
   dly=ac.createDelay(2);dly.delayTime.value=.42;const fb=ac.createGain();fb.gain.value=.38;const dl=ac.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2200;dly.connect(dl);dl.connect(fb);fb.connect(dly);dl.connect(rev);dl.connect(out);
   mus=ac.createGain();amb=ac.createGain();fx=ac.createGain();[mus,amb,fx].forEach(g=>{g.connect(out);g.connect(rev)});apply();
-  // lab hum
-  hum=ac.createBufferSource();hum.buffer=noise(4,true);hum.loop=true;const hf=ac.createBiquadFilter();hf.type='lowpass';hf.frequency.value=220;const hg=ac.createGain();hg.gain.value=.22;hum.connect(hf);hf.connect(hg);hg.connect(amb);hum.start();
-  const o=ac.createOscillator();o.frequency.value=55;const og=ac.createGain();og.gain.value=.012;o.connect(og);og.connect(amb);o.start();
-  // robot motor (gated)
-  motor=ac.createBufferSource();motor.buffer=noise(2,false);motor.loop=true;const mf=ac.createBiquadFilter();mf.type='bandpass';mf.frequency.value=900;mf.Q.value=6;motorG=ac.createGain();motorG.gain.value=0;const mp=ac.createStereoPanner?ac.createStereoPanner():null;motor.connect(mf);mf.connect(motorG);if(mp){motorG.connect(mp);mp.connect(fx);motor.pan=mp}else motorG.connect(fx);motor.start();
-  next=ac.currentTime+.2;timer=setInterval(sched,120);evT=setInterval(events,700)}
+  }
  function apply(){if(!ac)return;const t=ac.currentTime;mus.gain.setTargetAtTime(on('mus')?.32:0,t,.6);amb.gain.setTargetAtTime(on('amb')?.5:0,t,.6);fx.gain.setTargetAtTime(on('fx')?.55:0,t,.1)}
  function env(node,t,a,d,peak,sus,rel){const g=node.gain;g.setValueAtTime(0,t);g.linearRampToValueAtTime(peak,t+a);g.setTargetAtTime(sus,t+a,d);g.setTargetAtTime(0,t+a+d+sus*0+rel*.2,rel)}
  function voice(dest,f,t,type,a,len,peak,cut,toDelay){const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type=type;o.frequency.value=f;lp.type='lowpass';lp.frequency.value=cut;o.connect(lp);lp.connect(g);g.connect(dest);if(toDelay)g.connect(dly);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setTargetAtTime(0,t+len,len*.35);o.start(t);o.stop(t+len*2.6+.1)}
@@ -719,314 +483,18 @@ function arcade(){stopTick();SC.level(.3);const due=Object.values(S.st).filter(s
  <div class="list2">${[['grid','Grid of 8'],['seq','In order'],['tf','True/False blitz'],['mcq','MCQ'],['open','Open question'],['review','My mistakes'+(due?' · '+due:'')],['battle','Card match'],['exam','Random mock exam'],['prof','Prof’s mock exam']].map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
  <details class="filt"><summary>Lectures used: ${S.filt.length?esc(S.filt.map(lname).join(', ')):'whole course'}</summary><div class="chips" id="chips"></div></details>`;
  renderChips();V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();location.hash=b.dataset.go})}
-function progress(){stopTick();const n=curDay();SC.level(Object.keys(S.done).length/NDAYS);
- const lecRows=D.order.map(id=>{let r=0,w=0;for(const [k,s] of Object.entries(S.st)){const m=k.match(/^[tm](\d+)_/);if(m&&+m[1]===id){r+=s[0];w+=s[1]}}const tot=r+w,p=tot?Math.round(100*r/tot):0;return `<div class="lec"><span>${esc(lname(id))} · ${esc(L(id).short)}</span><div class="meter"><i style="width:${p}%"></i></div><span class="mute" style="text-align:right">${tot?p+'%':'–'}</span></div>`}).join('');
- V().innerHTML=head('Progress')+`<div class="panel"><p class="px" style="margin:0 0 10px">Journey · level ${level()+1} ${esc(LEVELS[Math.min(level(),LEVELS.length-1)])}</p><div class="map">${Array.from({length:NDAYS},(_,i)=>{const d=i+1;return `<button class="dot ${S.done[d]?'done':''} ${d===n?'now':''} ${d===NDAYS?'exam':''}" data-day="${d}" aria-label="Day ${d}">${d}</button>`}).join('')}</div><p class="legend" id="dayinfo">Tap a day to see its plan. 1–32: notes · 33–35: review · 36: mini-exam.</p></div>
- <div class="panel" style="margin-top:14px"><p class="px" style="margin:0 0 6px">Success by lecture</p>${lecRows}</div>
- <div class="panel" style="margin-top:14px"><p class="px" style="margin:0 0 8px">Records</p><div class="row" style="gap:14px">${[['grid','Grid'],['pop','Popular'],['niche','Niche'],['order','Before/after'],['size','Bigger'],['seq','Order'],['tf','T/F'],['mcq','MCQ'],['exam','Exam /90']].map(([k,t])=>`<span><span class="mute">${t}</span> <b class="px" style="color:var(--gold)">${S.best[k]??'–'}</b></span>`).join('')}</div></div>
- <div class="panel" style="margin-top:14px;display:grid;gap:10px"><p class="px" style="margin:0">Save</p><p class="mute" style="margin:0">Your progress is saved on this device${DBREF?' and in your claude.ai account':''}. To switch devices, copy your code here and paste it there.</p><div class="row"><button class="b" id="exp">Copy my code</button><button class="b" id="imp">Paste a code</button></div><div id="sv"></div></div>`;
- V().querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=+b.dataset.day;$('#dayinfo').textContent=`Day ${d} (${fmt(dateOf(d))}): ${dayTitle(d)}${S.done[d]?' · done':''}`});
+function progress(){stopTick();
+ const lecRows0=D.order.map(id=>{let r=0,w=0;for(const [k,s] of Object.entries(S.st)){const m=k.match(/^[tm](\d+)_/);if(m&&+m[1]===id){r+=s[0];w+=s[1]}}const tot=r+w,p=tot?Math.round(100*r/tot):0;return `<div class="lec"><span>${esc(lname(id))} · ${esc(L(id).short)}</span><div class="meter"><i style="width:${p}%"></i></div><span class="mute" style="text-align:right">${tot?p+'%':'–'}</span></div>`}).join('');
+ V().innerHTML=head('Save')+`<button class="g" data-go="home" style="margin-bottom:14px">Back to the building</button>
+ <div class="panel" style="display:grid;gap:10px"><p class="px" style="margin:0">Save</p><p class="mute" style="margin:0">Your progress is saved on this device${DBREF?' and in your claude.ai account':''}. To switch devices, copy your code here and paste it there.</p><div class="row"><button class="b" id="exp">Copy my code</button><button class="b" id="imp">Paste a code</button></div><div id="sv"></div></div>`;
+ V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
  $('#exp').onclick=async()=>{const code='CQ1-'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#sv').innerHTML=`<textarea id="cq" readonly style="min-height:90px;font-size:12px"></textarea><p class="src" id="cqm"></p>`;$('#cq').value=code;try{await navigator.clipboard.writeText(code);$('#cqm').textContent='Code copied. On the other device: "Paste a code".'}catch(e){$('#cq').select();$('#cqm').textContent='Select the text and copy it.'}};
  $('#imp').onclick=()=>{$('#sv').innerHTML=`<textarea id="cq" placeholder="Paste your CQ1-… code here" style="min-height:90px;font-size:12px"></textarea><button class="g" id="cqok" style="margin-top:8px">Load this code</button><p class="src" id="cqm">Replaces the progress on this device.</p>`;$('#cqok').onclick=()=>{try{const v=$('#cq').value.trim().replace(/^CQ1-/,'');const o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o||typeof o.xp!=='number')throw 0;S=Object.assign(fresh(),o);if(!S.snd)S.snd={mus:true,amb:true,fx:true};save();progress();$('#sv').innerHTML='<p class="src">Progress loaded.</p>'}catch(e){$('#cqm').textContent='Invalid code: check that it is complete.'}}};
  pills()}
 function renderChips(){const c=$('#chips');if(!c)return;c.innerHTML=`<button class="chip ${!S.filt.length?'on':''}" data-l="all">All</button>`+D.order.map(id=>`<button class="chip ${S.filt.includes(id)?'on':''}" data-l="${id}">${esc(lname(id))}</button>`).join('');c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l==='all')S.filt=[];else{const id=+l;S.filt=S.filt.includes(id)?S.filt.filter(x=>x!==id):[...S.filt,id]}save();renderChips()})}
 
-/* ===== TF / MCQ runner ===== */
-function runQs(o){let i=0;const res=[];
- const fin=(q,ok,b,isTF)=>{V().querySelectorAll('.opt').forEach(x=>{x.disabled=true;const good=isTF?(x.dataset.a==='1')===q.a:+x.dataset.k===q.c;if(good)x.classList.add('ok');else if(x===b)x.classList.add('ko')});ok?(SC.good(),sfx.ok(),addXP(isTF?5:8)):(SC.bad(),sfx.ko());SC.level(res.filter(r=>r.ok).length/o.qs.length);$('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b class="px">${ok?'Correct!':'Missed.'}</b> ${esc(q.e)} <span class="src">· ${esc(q.r)}</span></div><button class="g big" style="margin-top:12px" id="nx">Next</button>`;$('#nx').onclick=()=>{i++;next()};$('#nx').focus()};
- const next=()=>{if(i>=o.qs.length){o.onEnd(res);return}const q=o.qs[i];const st=res.map(r=>o.exam?null:r.ok?1:0);
-  if(q.s!==undefined){V().innerHTML=head(o.title)+pips(o.qs.length,st,i)+`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">True or false? · ${i+1}/${o.qs.length} · ${esc(lname(q.l))}</p><p class="stmt">${esc(q.s)}</p>${cardChip(q,o)}<div class="opts" style="grid-template-columns:repeat(${o.exam?3:2},minmax(0,1fr))"><button class="opt" data-a="1">True</button><button class="opt" data-a="0">False</button>${o.exam?'<button class="opt" data-a="-">I don&#39;t know</button>':''}</div><div id="fb"></div></div>`;
-   V().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const a=b.dataset.a,ans=a==='-'?null:a==='1',ok=ans===q.a;if(ans!==null)rec(q.id,ok);res.push({q,ok,skip:ans===null,type:'tf'});if(o.exam){sfx.click();i++;next();return}fin(q,ok,b,true)})}
-  else{const ord=shuf([0,1,2,3]);V().innerHTML=head(o.title)+pips(o.qs.length,st,i)+`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">MCQ · ${i+1}/${o.qs.length} · ${esc(lname(q.l))}</p><p class="stmt">${esc(q.q)}</p>${cardChip(q,o)}<div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join('')}</div><div id="fb"></div></div>`;
-   V().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=k===q.c;rec(q.id,ok);res.push({q,ok,type:'mcq'});if(o.exam){sfx.click();i++;next();return}fin(q,ok,b,false)})}
-  bindChips();save()};
- SC.level(.1);next()}
-
-/* ===== KABLOOM: 8 questions, one at a time ===== */
-function makeGrid(lecs,focus){const allowed=new Set(lecs);
- const cats=D.cats.filter(c=>allowed.has(c.l)).map(c=>({...c,ok:c.a.filter(a=>allowed.has(D.ents[a].l))})).filter(c=>c.ok.length);
- const chosen=[],used=new Set();
- const canMatch=list=>{const m={};const tryC=(ci,seen)=>{for(const a of list[ci].ok){if(seen.has(a))continue;seen.add(a);if(m[a]===undefined||tryC(m[a],seen)){m[a]=ci;return true}}return false};for(let i=0;i<list.length;i++)if(!tryC(i,new Set()))return false;return true};
- const pool=shuf(cats);const seed=pool.find(c=>focus&&focus.includes(c.l))||pool[0];if(!seed)return[];chosen.push(seed);seed.ok.forEach(a=>used.add(a));
- while(chosen.length<8){const cand=pool.filter(c=>!chosen.some(x=>x.q===c.q));if(!cand.length)break;const sc=c=>c.ok.filter(a=>used.has(a)).length*2+(focus&&focus.includes(c.l)?1.5:0)+Math.random()*2;let added=false;
-  for(const c of cand.map(c=>[c,sc(c)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]))if(canMatch([...chosen,c])){chosen.push(c);c.ok.forEach(a=>used.add(a));added=true;break}
-  if(!added)break}
- return chosen}
-function playGrid(o){const qs=makeGrid(o.lecs,o.focus);if(qs.length<3){endScreen(o.title,'–','Not enough questions for these lectures: widen the filter.','',null);return}
- const st=[],got=[],usedE=new Set();let k=0,score=0;SC.level(.1);
- const ask=()=>{if(k>=qs.length){const n=st.filter(x=>x===1).length;if(n===qs.length){SC.good()}addXP(score/2);o.onEnd(score,n,qs.length,qs,got);return}const c=qs[k];let wrong=0,locked=false;
-  V().innerHTML=head(o.title)+`<div class="qbox"><div class="qh"><span class="grow">Question ${k+1} of ${qs.length}</span><span>${score} pts</span></div>${pips(qs.length,st,k)}<p class="qt" style="margin-top:12px">${esc(c.q)}.</p></div>
-  <div class="answer"><div class="clock" id="clk">${QTIME}</div><input id="gin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Answer"><button class="lock" id="gok">Submit</button></div>
-  <div class="msg info" id="msg" role="status">${usedE.size?'Already used: '+esc([...usedE].map(i=>D.ents[i].n).join(', ')):''}</div><div class="row"><button class="b" id="gskip">Skip</button></div><div id="gres"></div>`;
-  const inp=$('#gin');inp.focus();
-  const out=(hit)=>{locked=true;const left=getLeft();stopTick();inp.disabled=true;$('#gok').disabled=true;$('#gskip').remove();
-   if(hit){const e=D.ents[hit];const pts=10+Math.round(left/3)+(5-e.p)*3;score+=pts;st[k]=1;got[k]=hit;usedE.add(hit);SC.good();sfx.ok();SC.level(st.filter(x=>x===1).length/qs.length);$('#msg').className='msg ok';$('#msg').textContent=`+${pts} · ${e.n}${e.p<=2?' (niche answer: bonus)':''}`}
-   else{st[k]=0;SC.bad();sfx.ko();$('#msg').className='msg ko';$('#msg').textContent='Missed this one.'}
-   const others=c.a.filter(a=>a!==hit).map(a=>D.ents[a].n);
-   $('#gres').innerHTML=`<div class="qbox" style="margin-top:10px;padding:12px 16px"><p class="alts" style="margin:0">${hit?'Other accepted answers':'Accepted answers'} : ${esc(others.join(', ')||'–')}</p></div><button class="g big" style="margin-top:12px" id="gn">${k+1<qs.length?'Next question':'See score'}</button>`;$('#gn').onclick=()=>{k++;ask()};$('#gn').focus()};
-  const getLeft=clock(QTIME,null,()=>{if(!locked)out(null)});
-  const go=()=>{if(locked)return;const t=inp.value.trim();if(!t)return;const ids=matchEnts(t);const m=$('#msg');
-   if(!ids.length){m.className='msg info';m.textContent=`"${t}": unknown. Try the course's English term.`;return}
-   const freshIds=ids.filter(i=>!usedE.has(i));if(!freshIds.length){m.className='msg ko';m.textContent='Already used in this game!';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);sfx.ko();return}
-   const hit=freshIds.find(i=>c.a.includes(i));if(hit){out(hit);return}
-   wrong++;SC.bad();sfx.ko();m.className='msg ko';m.textContent=`"${D.ents[freshIds[0]].n}" doesn't answer this question. Try again!`;inp.value='';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400)};
-  $('#gok').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};$('#gskip').onclick=()=>out(null)};
- ask()}
-function gridEnd(title,again){return(score,n,tot,qs,got)=>{best('grid',score);endScreen(title,score,`${n}/${tot} answers found`,`<div class="list">${qs.map((c,k)=>`<div class="err" style="border-color:${got[k]?'var(--glow)':'var(--bad)'}"><b>${esc(c.q)}</b><br>${got[k]?'Your answer: '+esc(D.ents[got[k]].n)+' · ':''}<span class="mute">Accepted: ${esc(c.a.map(a=>D.ents[a].n).join(', '))}</span></div>`).join('')}</div>`,again)}}
-
-/* ===== popular / niche ===== */
-function playPN(mode){const allowed=new Set(filt());const rounds=shuf(D.cats.filter(c=>allowed.has(c.l)&&c.a.length>=4)).slice(0,7);const title=mode==='pop'?'Popular':'Niche';
- if(!rounds.length){endScreen(title,'–','Not enough categories for this filter.','',null);return}
- let r=0,total=0;const st=[];SC.level(.08);
- const ask=()=>{if(r>=rounds.length){best(mode,total);addXP(total/5);endScreen(title,total,`${rounds.length} questions · ${title.toLowerCase()} mode`,'',()=>playPN(mode));return}const c=rounds[r];let locked=false;
-  V().innerHTML=head(title)+`<div class="qbox"><div class="qh"><span class="grow">${mode==='pop'?'Sky':'Abyss'} · question ${r+1} of ${rounds.length}</span><span>${total} pts</span></div>${pips(rounds.length,st,r)}<p class="qt" style="margin-top:12px">${esc(c.q)}.</p><p class="hint">${mode==='pop'?'Give the answer everyone in the course would give.':'Give the most specialised answer you can.'}</p></div>
-  <div class="answer"><div class="clock" id="clk">20</div><input id="pin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer"><button class="lock" id="pok">Submit</button></div><div class="msg" id="msg"></div><div id="pr"></div>`;
-  const inp=$('#pin');inp.focus();
-  const out=hit=>{locked=true;stopTick();inp.disabled=true;$('#pok').disabled=true;const pts=hit?Math.round((mode==='pop'?D.ents[hit].p:6-D.ents[hit].p)*20):0;total+=pts;st[r]=hit?1:0;
-   if(hit){SC.level(Math.min(1,total/(rounds.length*100)+.1));SC.good();sfx.ok()}else{SC.bad();sfx.ko()}
-   const list=c.a.map(a=>({e:D.ents[a],id:a})).sort((x,y)=>mode==='pop'?y.e.p-x.e.p:x.e.p-y.e.p);
-   $('#msg').className='msg '+(hit?'ok':'ko');$('#msg').textContent=hit?`+${pts} pts · ${D.ents[hit].n}`:'0 pts';
-   $('#pr').innerHTML=`<div class="panel" style="display:grid;gap:6px">${list.map(({e,id})=>`<div class="rv ${id===hit?'me':''}"><span>${esc(e.n)}</span><div class="meter"><i style="width:${(mode==='pop'?e.p:6-e.p)*20}%;background:${mode==='pop'?'var(--glow)':'var(--glow2)'}"></i></div></div>`).join('')}<p class="src" style="margin:4px 0 0">Bar = points each answer would have scored.</p></div><button class="g big" style="margin-top:12px" id="pn">Next</button>`;$('#pn').onclick=()=>{r++;ask()};$('#pn').focus()};
-  clock(20,null,()=>{if(!locked)out(null)});
-  const go=()=>{if(locked)return;const t=inp.value.trim();if(!t)return;const ids=matchEnts(t);if(!ids.length){$('#msg').className='msg info';$('#msg').textContent='Unknown: try the course\'s English term.';return}const hit=ids.find(i=>c.a.includes(i));if(hit)out(hit);else{$('#msg').className='msg ko';$('#msg').textContent=`"${D.ents[ids[0]].n}" is not in this category.`;SC.bad();sfx.ko();inp.value=''}};
-  $('#pok').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}};
- ask()}
-
-/* ===== duels ===== */
-function playDuel(kind){const allowed=new Set(filt());const rounds=[];
- if(kind==='order'){const seqs=D.seqs.filter(s=>allowed.has(s.l)&&s.s.length>=3);for(let k=0;k<10&&seqs.length;k++){const s=pick(seqs);const i=Math.random()*s.s.length|0;let j;do{j=Math.random()*s.s.length|0}while(j===i);const first=Math.random()<.6;rounds.push({q:`${s.q}: which step comes ${first?'first':'last'}?`,a:s.s[i],b:s.s[j],good:first?(i<j?0:1):(i>j?0:1),info:s.s.map((x,n)=>(n+1)+'. '+x).join('  →  ')})}}
- else{const dims={};D.sizes.filter(s=>allowed.has(s.l)).forEach(s=>(dims[s.d]=dims[s.d]||[]).push(s));const ok=Object.values(dims).filter(a=>a.length>=2);for(let k=0;k<10&&ok.length;k++){const g=pick(ok);let a,b,t=0;do{a=pick(g);b=pick(g);t++}while((a===b||Math.max(a.v,b.v)/Math.min(a.v,b.v)<1.25)&&t<40);if(a===b)continue;const big=Math.random()<.6;rounds.push({q:big?'Which is bigger?':'Which is smaller?',a:a.n,b:b.n,good:big?(a.v>b.v?0:1):(a.v<b.v?0:1),info:`${a.n} : ${a.t} · ${b.n} : ${b.t}`})}}
- const title=kind==='order'?'Before / after':'Bigger?';if(!rounds.length){endScreen(title,'–','Nothing to play with this filter.','',null);return}
- let r=0,sc=0;const st=[];SC.level(.08);
- const ask=()=>{if(r>=rounds.length){best(kind,sc);addXP(sc*4);endScreen(title,`${sc}/${rounds.length}`,'correct answers','',()=>playDuel(kind));return}const q=rounds[r];let locked=false;
-  V().innerHTML=head(title)+`<div class="qbox"><div class="qh"><span class="grow">Duel ${r+1} of ${rounds.length}</span><span>${sc} pts</span></div>${pips(rounds.length,st,r)}<p class="qt" style="margin-top:12px;font-size:clamp(19px,4vw,25px)">${esc(q.q)}</p></div><div class="row" style="margin-top:12px"><div class="clock" id="clk">10</div><span class="msg" id="msg"></span></div><div class="duel"><button data-k="0">${esc(q.a)}</button><button data-k="1">${esc(q.b)}</button></div><div id="df"></div>`;
-  const out=k=>{locked=true;stopTick();const ok=k===q.good;st[r]=ok?1:0;if(ok){sc++;SC.good();sfx.ok()}else{SC.bad();sfx.ko()}SC.level(sc/rounds.length);V().querySelectorAll('.duel button').forEach(x=>{x.disabled=true;x.classList.add(+x.dataset.k===q.good?'ok':'ko')});$('#df').innerHTML=`<div class="fb ${ok?'ok':'ko'}">${esc(q.info)}</div><button class="g big" style="margin-top:12px" id="dn">Next</button>`;$('#dn').onclick=()=>{r++;ask()};$('#dn').focus()};
-  clock(10,null,()=>{if(!locked)out(-1)});V().querySelectorAll('.duel button').forEach(b=>b.onclick=()=>{if(!locked)out(+b.dataset.k)})};
- ask()}
-
-/* ===== sequence ===== */
-function playSeq(){const allowed=new Set(filt());const seqs=shuf(D.seqs.filter(s=>allowed.has(s.l)&&s.s.length>=3)).slice(0,5);if(!seqs.length){endScreen('In order','–','Nothing to play with this filter.','',null);return}
- let r=0,errs=0;const st=[];SC.level(.08);
- const ask=()=>{if(r>=seqs.length){const sc=Math.max(0,seqs.length*10-errs*3);best('seq',sc);addXP(sc);endScreen('In order',sc,`${errs} mistake(s) over ${seqs.length} processes`,'',playSeq);return}const s=seqs[r];let k=0,e0=errs;const order=shuf(s.s.map((x,i)=>i));
-  const draw=()=>{V().innerHTML=head('In order')+`<div class="qbox"><div class="qh"><span class="grow">Process ${r+1} of ${seqs.length}</span><span>${esc(lname(s.l))}</span></div>${pips(seqs.length,st,r)}<p class="qt" style="margin-top:12px">${esc(s.q)}</p><p class="hint">Tap the steps in order.</p></div><div class="steps">${order.map(i=>`<button data-i="${i}" class="${i<k?'done':''}" ${i<k?'disabled':''}>${i<k?(i+1)+'. ':''}${esc(s.s[i])}</button>`).join('')}</div><div id="sf"></div>`;
-   V().querySelectorAll('.steps button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===k){k++;sfx.click();SC.level((r+k/s.s.length)/seqs.length);if(k>=s.s.length){st[r]=errs===e0?1:0;SC.good();sfx.ok();draw();$('#sf').innerHTML=`<button class="g big" style="margin-top:12px" id="sn">Next</button>`;$('#sn').onclick=()=>{r++;ask()};$('#sn').focus()}else draw()}else{errs++;SC.bad();sfx.ko();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}})};
-  draw()};
- ask()}
-
-/* ===== TF blitz ===== */
-function playBlitz(){const qs=weighted(tfPool(filt()),80);let i=0,sc=0;const res=[];SC.level(.1);
- const draw=()=>{const q=qs[i];V().innerHTML=head('True/False blitz')+`<div class="row" style="margin-bottom:10px"><div class="clock" id="clk">60</div><span class="score grow" style="font-size:40px;text-align:right">${sc}</span></div><div class="panel"><p class="mute px" style="margin:0">${esc(lname(q.l))} · +1 right, −1 wrong, 0 skip</p><p class="stmt">${esc(q.s)}</p><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="opt" data-a="1">True</button><button class="opt" data-a="0">False</button><button class="opt" data-a="-">Skip</button></div></div>`;
-  V().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a!=='-'){const ok=(a==='1')===q.a;sc+=ok?1:-1;rec(q.id,ok);res.push({q,ok,type:'tf'});ok?(SC.good(),sfx.ok()):(SC.bad(),sfx.ko());SC.level(Math.max(.08,sc/20))}i++;if(i>=qs.length)end();else{draw();$('#clk').textContent=left()}})};
- const end=()=>{stopTick();best('tf',sc);addXP(Math.max(0,sc)*4);endScreen('True/False blitz',sc,`${res.filter(r=>r.ok).length} right · ${res.filter(r=>!r.ok).length} wrong`,errList(res),playBlitz)};
- draw();const left=clock(60,null,end)}
-
-/* ===== MCQ / review / open / exam ===== */
-function playMCQ(){const qs=weighted(mcqPool(filt()),10);runQs({title:'MCQ',qs,onEnd:res=>{const n=res.filter(r=>r.ok).length;best('mcq',n*2);endScreen('MCQ',`${n}/${qs.length}`,`${n*2} pts out of ${qs.length*2} on the exam scale`,errList(res),playMCQ)}})}
-function playReview(){const dn=dayNum();const all=[...tfPool(lecIds()),...mcqPool(lecIds())];const qs=shuf(all.filter(q=>{const s=S.st[q.id];return s&&s[1]>0&&s[2]<5&&s[3]<=dn})).slice(0,15);
- if(!qs.length){endScreen('My mistakes','0','Nothing to review today. Play first; your mistakes will come back here.','',null);return}
- runQs({title:'My mistakes',qs,onEnd:res=>{const n=res.filter(r=>r.ok).length;endScreen('My mistakes',`${n}/${qs.length}`,'Questions you get right will come back less and less often.',errList(res),playReview)}})}
-function playOpen(q,next){q=q||pick(openPool(filt()));SC.level(.1);
- V().innerHTML=head('Open question')+`<div class="panel" style="display:grid;gap:12px"><p class="mute px" style="margin:0">${esc(lname(q.l))} · answer as in the exam</p><p class="stmt" style="margin:0">${esc(q.q)}</p>${next&&next.exam?'':cardChip(q)}<textarea id="oa" placeholder="Your answer… (the exam allows answers in French)"></textarea><button class="g big" id="os">Show key points</button><div id="okp"></div></div>`;bindChips();
- $('#os').onclick=()=>{$('#os').remove();$('#okp').innerHTML=`<p class="px" style="font-size:20px;margin:0 0 6px;color:var(--glow)">Tick what your answer contains</p><div class="kp">${q.k.map((k,i)=>`<label><input type="checkbox" id="k${i}">${esc(k)}</label>`).join('')}</div><p class="src">Source: ${esc(q.r)}</p><button class="g big" id="od">Submit</button>`;
-  V().querySelectorAll('.kp input').forEach(c=>c.onchange=()=>{const n=V().querySelectorAll('.kp input:checked').length;SC.level(n/q.k.length);if(c.checked){SC.good();sfx.ok()}});
-  $('#od').onclick=()=>{const n=q.k.filter((_,i)=>$('#k'+i).checked).length;addXP(n*6);if(next){next(n,q.k.length);return}best('open',Math.round(100*n/q.k.length));endScreen('Open question',`${n}/${q.k.length}`,'key points covered','',()=>playOpen())}}}
-function playExam(){const lecs=filt();examRun('Random mock exam',weighted(mcqPool(lecs),25),weighted(tfPool(lecs),25),pick(openPool(lecs)),playExam)}
-
-/* ===== CARDS: one collectible card per notion, rarity = importance at the exam ===== */
-const RAR=[{n:'Common',c:'#9aa6bd',g:'rgba(154,166,189,.25)',w:46},{n:'Uncommon',c:'#5fd38a',g:'rgba(95,211,138,.35)',w:30},{n:'Rare',c:'#5fa8ff',g:'rgba(95,168,255,.45)',w:15},{n:'Epic',c:'#c77dff',g:'rgba(199,125,255,.55)',w:7},{n:'Legendary',c:'#ffc857',g:'rgba(255,200,87,.7)',w:2.5}];
-const ICON={1:['a......b','.a....b.','..accb..','...ab...','..bcca..','.b....a.','b......a','.a....b.'],2:['a......a','.a....a.','..a..a..','...cc...','...cc...','..b..b..','.b....b.','b......b'],3:['aaaa....','....a...','.....acc','.....acc','....b...','bbbb....','........','........'],4:['cccccccc','c.a..b.c','c....b.c','c.a....c','c....b.c','c.a..b.c','c......c','cccccccc'],5:['a.....a.','.a...a..','..a.a...','...c....','..b.b...','.bb.bb..','.bb.bb..','........'],6:['........','.cccc...','cbbbbc..','cbbbbc.a','.cccc.a.','.....a..','..a.a...','...a....'],7:['..aaaa..','.aaaaaa.','.aaaaaa.','..cccc..','bbbbbbbb','.bbbbbb.','..bbbb..','........'],8:['........','a.......','aa......','aaabbbbb','aa......','a.......','cccccccc','........'],9:['...cc...','...cc...','...a....','aaaaaaaa','b.b.b.b.','bbbbbbbb','........','........'],10:['bbbbbbbb','b......b','b.aa.cc.','b......b','b.aa...b','b....cc.','b......b','bbbbbbbb'],11:['..aaa...','.a...a..','.a.c.a..','..a.a...','...a.b..','..b..b..','.b...b..','..bbb...'],12:['.b....b.','..b..b..','..aaaa..','.aaccaa.','.aaaaaa.','..aaaa..','..a..a..','.a....a.'],13:['aaaa.bbb','........','.bbb.aaa','........','aa.cccc.','........','.aaaa.bb','........'],14:['cc......','cc.aaaaa','cc.a...a','...aaaaa','bbbbbbbb','.b.b.b.b','........','........']};
-const ICOL={1:['#3cf2c8','#ff5fa2','#ffe66d'],2:['#7aa2ff','#ff5fa2','#ffe66d'],3:['#3cf2c8','#7aa2ff','#ffe66d'],4:['#ffe66d','#3cf2c8','#7a86a8'],5:['#c6ff4a','#ff5fa2','#ffe66d'],6:['#ff5fa2','#3cf2c8','#7aa2ff'],7:['#c77dff','#3cf2c8','#ffe66d'],8:['#3cf2c8','#ffe66d','#ff5fa2'],9:['#ff5fa2','#7aa2ff','#ffe66d'],10:['#7aa2ff','#5a6a90','#ff5fa2'],11:['#3cf2c8','#c77dff','#ffe66d'],12:['#ffe66d','#c6ff4a','#ff5fa2'],13:['#3cf2c8','#ff5fa2','#ffe66d'],14:['#7aa2ff','#c6ff4a','#ff5fa2']};
-const icon=(l,px=6)=>{const m=ICON[l]||ICON[1],c=ICOL[l]||ICOL[1];let r='';m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c['abc'.indexOf(ch)]}"/>`}));return `<svg viewBox="0 0 8 8" width="${8*px}" height="${8*px}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
 const cid=(l,i)=>l+'_'+i;
-const allCards=()=>{const o=[];for(const id of D.order)L(id).cards.forEach((c,i)=>o.push([id,i]));return o};
-const owned=(l,i)=>(S.cards[cid(l,i)]||0)>0;
-const nOwned=()=>allCards().filter(([l,i])=>owned(l,i)).length;
-const stars=ra=>'★'.repeat(ra+1)+'☆'.repeat(4-ra);
-function cardHTML(l,i,o={}){const k=L(l).cards[i],R=RAR[k.ra||0],lock=o.lock&&!owned(l,i),cnt=S.cards[cid(l,i)]||0;
- return `<button class="tcard ${lock?'lock':''} ${k.ra===4&&!lock?'holo':''} ${o.big?'big':''}" style="--rc:${R.c};--rg:${R.g}" data-cl="${l}" data-ci="${i}" aria-label="${lock?'Unknown card':esc(k.t)}">
-  ${!lock&&medal(l,i)?`<span class="medal" style="--mc:${medal(l,i).c}" title="${medal(l,i).n} mastery"></span>`:''}<span class="ttop"><span>${esc(lname(l).replace('Lecture ','L'))}</span><span class="gem">${lock?'?':stars(k.ra||0)}</span></span>
-  <span class="tart">${lock?'<b class="q">?</b>':icon(l,o.big?9:5)}</span>
-  <span class="tt">${lock?'???':esc(k.t)}</span>
-  <span class="tr">${lock?'':R.n}${cnt>1&&!lock?` · ×${cnt}`:''}</span></button>`}
-function cardModal(l,i){const k=L(l).cards[i],R=RAR[k.ra||0];const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="ovin" role="dialog" aria-label="${esc(k.t)}"><div class="cm">${cardHTML(l,i,{big:1})}<div class="panel ncard" style="margin:0"><span class="px" style="color:${R.c}">${R.n} · exam importance ${stars(k.ra||0)}${medal(l,i)?` · ${medal(l,i).n} mastery`:''}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source: ${esc(k.r)}</span></div></div><button class="g big" id="ovx">Close</button></div>`;document.body.appendChild(ov);const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};ov.querySelector('#ovx').onclick=close;ov.querySelector('#ovx').focus()}
-function drawCard(minRa=0){let w=RAR.map((r,k)=>k<minRa?0:r.w),tot=w.reduce((a,b)=>a+b,0),x=Math.random()*tot,ra=0;for(;ra<5;ra++){x-=w[ra];if(x<=0)break}ra=Math.min(4,ra);const pool=allCards().filter(([l,i])=>(L(l).cards[i].ra||0)===ra);return pick(pool)}
-function openPack(after,po={}){if(!S.packs){after&&after();return}S.packs--;const got=[],np=po.n||5,mr=po.min??2;for(let k=0;k<np;k++){let c,tries=0;do{c=drawCard(k===np-1?mr:0);tries++}while(got.some(g=>g[0]===c[0]&&g[1]===c[1])&&tries<20);got.push(c)}
- const fresh2=got.map(([l,i])=>!owned(l,i));got.forEach(([l,i])=>{S.cards[cid(l,i)]=(S.cards[cid(l,i)]||0)+1});save();
- const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="ovin"><p class="px" style="font-size:22px;margin:0;color:var(--gold);text-align:center">Booster pack</p><div class="pack" id="pk"><span>BIO-205</span><small>tap to open</small></div><div class="reveal" id="rv"></div><div id="pkb"></div></div>`;document.body.appendChild(ov);
- const pk=ov.querySelector('#pk');let opened=false;const open=()=>{if(opened)return;opened=true;sfx.click();pk.classList.add('burst');setTimeout(()=>{pk.remove();const rv=ov.querySelector('#rv');got.forEach(([l,i],k)=>{const w=document.createElement('div');w.className='slot';w.innerHTML=`<div class="flip"><div class="back"></div><div class="front">${cardHTML(l,i)}${fresh2[k]?'<em class="new">NEW</em>':''}</div></div>`;rv.appendChild(w);setTimeout(()=>{w.classList.add('on');const ra=L(l).cards[i].ra||0;ra>=3?sfx.win():sfx.ok();if(ra>=2)SC.good()},350+k*420)});
-   setTimeout(()=>{ov.querySelector('#pkb').innerHTML=`<p class="mute" style="text-align:center;margin:6px 0">${fresh2.filter(Boolean).length} new card${fresh2.filter(Boolean).length===1?'':'s'} · collection ${nOwned()}/${allCards().length}</p><div class="row" style="justify-content:center">${S.packs?`<button class="p" id="again2">Open next (${S.packs})</button>`:''}<button class="g" id="done2">Continue</button></div>`;ov.querySelectorAll('.tcard').forEach(b=>b.onclick=()=>cardModal(+b.dataset.cl,+b.dataset.ci));ov.querySelector('#done2').onclick=()=>{ov.remove();after&&after()};const a2=ov.querySelector('#again2');if(a2)a2.onclick=()=>{ov.remove();openPack(after)};ov.querySelector('#done2').focus()},350+got.length*420+300)},380)};
- pk.onclick=open;pk.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')open()};pk.tabIndex=0;pk.focus()}
-// a reminder of the card when a question is about a notion you own
-const cardChip=(q,o={})=>{if(o.exam||q.n==null||q.n<0||!owned(q.l,q.n))return '';const k=L(q.l).cards[q.n];return `<button class="cchip" data-cl="${q.l}" data-ci="${q.n}" style="--rc:${RAR[k.ra||0].c}">${icon(q.l,2)} Your card: ${esc(k.t)}</button>`};
-function bindChips(){V().querySelectorAll('.cchip').forEach(b=>b.onclick=()=>cardModal(+b.dataset.cl,+b.dataset.ci))}
-// album
-function album(){stopTick();SC.level(.4);let f=0;const ids=D.order;
- const draw=()=>{const list=allCards().filter(([l])=>!f||l===f);const n=nOwned(),tot=allCards().length;
-  V().innerHTML=head('Card collection')+`<div class="panel" style="display:grid;gap:10px"><div class="row" style="align-items:center"><span class="px grow" style="font-size:20px">${n}/${tot} notions</span>${S.packs?`<button class="p" id="op">Open booster (${S.packs})</button>`:`<span class="mute" style="font-size:14px">Next booster: ${'●'.repeat(S.pm||0)}${'○'.repeat(3-(S.pm||0))} (3 arcade games) or tomorrow's daily</span>`}</div>
-   <div class="row" style="gap:6px;flex-wrap:wrap">${RAR.map((r,k)=>{const all=allCards().filter(([l,i])=>(L(l).cards[i].ra||0)===k),h=all.filter(([l,i])=>owned(l,i)).length;return `<span class="rpill" style="--rc:${r.c}">${r.n} ${h}/${all.length}</span>`}).join('')}</div>
-   <div class="row" style="gap:6px;flex-wrap:wrap">${[1,2,3].map(v=>`<span class="rpill" style="--rc:${MED[v].c}">${MED[v].n} ${Object.values(S.nm).filter(m=>m.lv===v).length}</span>`).join('')}<span class="rpill" style="--rc:var(--glow)">Reviews due ${dueNotes().length}</span></div>
-   <div class="chips">${[0,...ids].map(id=>`<button class="chip ${f===id?'on':''}" data-f="${id}">${id?esc(lname(id).replace('Lecture ','L')):'All'}</button>`).join('')}</div></div>
-   <div class="album">${list.map(([l,i])=>cardHTML(l,i,{lock:1})).join('')}</div>`;
-  V().querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{f=+b.dataset.f;draw()});V().querySelectorAll('.album .tcard:not(.lock)').forEach(b=>b.onclick=()=>cardModal(+b.dataset.cl,+b.dataset.ci));const op=$('#op');if(op)op.onclick=()=>openPack(draw)};
- draw();pills()}
-// card match: play the card that a question is about, then answer it
-function playBattle(){const mine=allCards().filter(([l,i])=>owned(l,i));
- if(mine.length<4){endScreen('Card match','–','You need at least 4 cards.',`<p class="mute">Open boosters first: one comes with every daily, and one every 3 arcade games.</p>`,null);return}
- const pool=[...tfPool(lecIds()),...mcqPool(lecIds())].filter(q=>q.n>=0&&owned(q.l,q.n));const rounds=shuf(pool).slice(0,8);let r=0,sc=0;const st=[];SC.level(.1);
- const ask=()=>{if(r>=rounds.length){best('battle',sc);addXP(sc/2);endScreen('Card match',sc,`${st.filter(x=>x===1).length}/${rounds.length} rounds won`,'',playBattle);return}
-  const q=rounds[r],right=[q.l,q.n],others=shuf(mine.filter(([l,i])=>!(l===q.l&&i===q.n))).slice(0,3),hand=shuf([right,...others]);let locked=false;
-  V().innerHTML=head('Card match')+`<div class="qbox"><div class="qh"><span class="grow">Round ${r+1} of ${rounds.length}</span><span>${sc} pts</span></div>${pips(rounds.length,st,r)}<p class="hint" style="margin-top:10px">Which of your cards is this question about?</p><p class="qt">${esc(q.s!==undefined?q.s:q.q)}</p></div><div class="row" style="margin:10px 0"><div class="clock" id="clk">15</div><span class="msg" id="msg"></span></div><div class="hand">${hand.map(([l,i])=>cardHTML(l,i)).join('')}</div><div id="bq"></div>`;
-  const pickC=(l,i)=>{if(locked)return;locked=true;stopTick();const ok=l===right[0]&&i===right[1],ra=L(q.l).cards[q.n].ra||0;V().querySelectorAll('.hand .tcard').forEach(b=>{b.disabled=true;if(+b.dataset.cl===right[0]&&+b.dataset.ci===right[1])b.classList.add('win');else if(+b.dataset.cl===l&&+b.dataset.ci===i)b.classList.add('lose')});
-   if(ok){sc+=10+ra*3;SC.good();sfx.ok();$('#msg').className='msg ok';$('#msg').textContent=`+${10+ra*3} · right card`}else{SC.bad();sfx.ko();$('#msg').className='msg ko';$('#msg').textContent='Not that one'}
-   const isTF=q.s!==undefined,ord=shuf([0,1,2,3]);$('#bq').innerHTML=`<div class="panel" style="margin-top:12px"><p class="mute px" style="margin:0">Now answer it for +10</p><div class="opts" ${isTF?'style="grid-template-columns:repeat(2,minmax(0,1fr))"':''}>${isTF?'<button class="opt" data-a="1">True</button><button class="opt" data-a="0">False</button>':ord.map(k=>`<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join('')}</div><div id="fb"></div></div>`;
-   V().querySelectorAll('#bq .opt').forEach(b=>b.onclick=()=>{const good=isTF?((b.dataset.a==='1')===q.a):(+b.dataset.k===q.c);rec(q.id,good);V().querySelectorAll('#bq .opt').forEach(x=>{x.disabled=true;const g=isTF?((x.dataset.a==='1')===q.a):(+x.dataset.k===q.c);if(g)x.classList.add('ok');else if(x===b)x.classList.add('ko')});if(good){sc+=10;SC.good();sfx.ok()}else{SC.bad();sfx.ko()}st[r]=ok&&good?1:0;
-    $('#fb').innerHTML=`<div class="fb ${good?'ok':'ko'}">${esc(q.e)} <span class="src">· ${esc(q.r)}</span></div><button class="g big" style="margin-top:12px" id="bn">Next round</button>`;$('#bn').onclick=()=>{r++;ask()};$('#bn').focus();save()})};
-  V().querySelectorAll('.hand .tcard').forEach(b=>b.onclick=()=>pickC(+b.dataset.cl,+b.dataset.ci));clock(15,null,()=>pickC(-1,-1))};
- ask()}
-// the professor's official mock exam, exactly (25 MCQ, 25 T/F, 1 open question, /60)
-function playProf(){const mq=shuf(mcqPool(lecIds()).filter(q=>q.m)),tq=shuf(tfPool(lecIds()).filter(q=>q.m)),op=openPool(lecIds()).find(q=>q.m);examRun('Prof’s mock exam',mq,tq,op,playProf)}
-function examRun(title,mq,tq,op,again){V().innerHTML=head(title)+`<div class="panel" style="display:grid;gap:12px"><p class="stmt" style="margin:0">Format of the official mock exam</p><p style="margin:0">${mq.length} MCQs (one correct answer, 1 pt, no negative marking), then ${tq.length} True/False (+1 right, −1 wrong, 0 for "I don't know"), then 1 open question (10 pts). Total 60. No feedback until the end, and no card reminders.</p><p class="mute" style="margin:0">The real exam lasts 3 h; this one takes about 45 min.</p><button class="p big" id="ex">Start</button></div>`;
- $('#ex').onclick=()=>runQs({title,exam:true,qs:[...mq,...tq],onEnd:res=>{const pm=res.filter(r=>r.type==='mcq'&&r.ok).length,pt=res.filter(r=>r.type==='tf'&&!r.skip).reduce((s,r)=>s+(r.ok?1:-1),0);
-  const cb=(n,k)=>{const po=Math.round(10*n/k),tot=pm+pt+po;best('exam',tot);addXP(tot*3);SC.level(tot/60);endScreen(title,`${tot}/60`,`MCQ ${pm}/${mq.length} · True/False ${pt}/${tq.length} · open ${po}/10`,`<p class="px" style="font-size:20px">Your mistakes</p>${errList(res)}`,again)};cb.exam=1;playOpen(op,cb)}})}
-
-/* ===== DIVE: the daily as 8 broad questions; points take you deeper into the cell ===== */
-const DEPTHS=[{n:'Tissue',s:0},{n:'Cell',s:120},{n:'Nucleus',s:300},{n:'Chromosome',s:520},{n:'Nucleosomes',s:780},{n:'Double helix',s:1080},{n:'Base pairs',s:1400}];
-const depthOf=sc=>{let d=0;for(let k=0;k<DEPTHS.length;k++)if(sc>=DEPTHS[k].s)d=k;const nx=DEPTHS[d+1];return d+(nx?Math.min(.999,(sc-DEPTHS[d].s)/(nx.s-DEPTHS[d].s)):0)};
-const entPts=id=>40+(6-(D.ents[id].p||3))*30;
-let ENTCARD=null;
-function entCard(id){if(!ENTCARD){ENTCARD={};for(const [k,e] of Object.entries(D.ents)){const keys=[e.n,...e.a].map(x=>x.toLowerCase()).filter(x=>x.length>2);const lecs=[e.l,...D.order.filter(x=>x!==e.l)];out:for(const l of lecs){const cs=L(l)?L(l).cards:[];for(let i=0;i<cs.length;i++){const b=(cs[i].t+' '+cs[i].b).toLowerCase().replace(/\*\*|\*/g,'');if(keys.some(x=>b.includes(x))){ENTCARD[k]=[l,i];break out}}}}}return ENTCARD[id]||null}
-// pixel scenes for each depth, drawn once on 200×100 canvases
-const DIVE=(()=>{const Wd=200,Hd=100;let lv=[],cvs=null,ctx=null,raf=0,depth=0,target=0,t=0,pops=[],bub=[];
- const r0=s=>{let x=s;return()=>{x=x*16807%2147483647;return (x-1)/2147483646}};
- const mkc=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=Hd;return [c,c.getContext('2d')]};
- function scene(k){const [c,g]=mkc(),R=r0(91+k*7);const fill=(col)=>{g.fillStyle=col;g.fillRect(0,0,Wd,Hd)};const dot=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-  if(k===0){fill('#2a0f2a');for(let y=-10;y<Hd+20;y+=22)for(let x=-10;x<Wd+20;x+=26){const ox=x+(y/22%2)*13+R()*6,oy=y+R()*6;g.fillStyle=['#8a3a6a','#9a4a7a','#7a2f5e'][R()*3|0];g.beginPath();for(let a=0;a<6;a++){const an=a*Math.PI/3+R()*.3,rr=12+R()*3;a?g.lineTo(ox+Math.cos(an)*rr,oy+Math.sin(an)*rr):g.moveTo(ox+Math.cos(an)*rr,oy+Math.sin(an)*rr)}g.closePath();g.fill();g.strokeStyle='#3a1030';g.stroke();dot(ox+R()*3,oy+R()*3,3.5,'#3a1a6a')}}
-  else if(k===1){fill('#1a0c24');dot(100,50,46,'#7a3a6a');dot(100,50,43,'#b0688e');for(let i=0;i<9;i++){const a=R()*7,rr=20+R()*18;g.fillStyle='#c44a5a';g.beginPath();g.ellipse(100+Math.cos(a)*rr,50+Math.sin(a)*rr*.9,5,2.5,a,0,7);g.fill();g.fillStyle='#e8899a';g.fillRect(100+Math.cos(a)*rr-2|0,50+Math.sin(a)*rr*.9|0,4,1)}for(let i=0;i<5;i++){g.strokeStyle='#d9a0c0';g.beginPath();const a=R()*7;g.arc(100+Math.cos(a)*28,50+Math.sin(a)*22,6+R()*4,0,3);g.stroke()}dot(100,50,15,'#4a2a7a');dot(100,50,13,'#6a4ab0');dot(104,47,4,'#3a1a5a')}
-  else if(k===2){fill('#130b2a');dot(100,50,58,'#3a2a6a');dot(100,50,55,'#5a46a0');for(let i=0;i<14;i++){const a=i/14*7;g.fillStyle='#2a1a4a';g.fillRect(100+Math.cos(a)*56|0,50+Math.sin(a)*56|0,2,2)}g.strokeStyle='#c8a8ff';g.lineWidth=1;for(let s=0;s<6;s++){g.beginPath();let x=60+R()*80,y=15+R()*70;g.moveTo(x,y);for(let i=0;i<14;i++){x+=(R()-.5)*14;y+=(R()-.5)*12;g.lineTo(Math.max(48,Math.min(152,x)),Math.max(8,Math.min(92,y)))}g.stroke()}dot(118,40,10,'#2a1650');dot(118,40,8,'#3e2470')}
-  else if(k===3){fill('#0d0a26');for(let i=0;i<7;i++){const x=20+i*27+R()*6,y=30+R()*40,h=16+R()*10,a=(R()-.5)*.8;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=['#7aa2ff','#ff7ab6','#ffd26a','#7affc8'][i%4];for(const s of [-1,1]){g.fillRect(-4,s>0?2:-h-2,4,h);g.fillRect(1,s>0?2:-h-2,4,h)}g.fillStyle='#0d0a26';for(let b=0;b<4;b++){g.fillRect(-4,-h+b*h/2,9,1);g.fillRect(-4,3+b*h/4,9,1)}g.fillStyle='#fff6';g.fillRect(-1,-2,3,4);g.restore()}}
-  else if(k===4){fill('#08102a');g.strokeStyle='#7affc8';g.lineWidth=1.5;g.beginPath();for(let x=-5;x<=Wd+5;x+=2){const y=50+Math.sin(x/16)*22;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();for(let x=8;x<Wd;x+=24){const y=50+Math.sin(x/16)*22;dot(x,y,8,'#ffb86a');dot(x,y,6,'#ffd08a');g.strokeStyle='#7affc8';g.beginPath();g.ellipse(x,y,9,4,.4,0,7);g.stroke();g.fillStyle='#c07a3a';g.fillRect(x-2,y-1,4,2)}}
-  else if(k===5){fill('#051028');for(let x=0;x<Wd;x+=2){const a=x/14,y1=50+Math.sin(a)*24,y2=50+Math.sin(a+Math.PI)*24;g.fillStyle=Math.cos(a)>0?'#5fd3ff':'#2f7ab0';g.fillRect(x,y1,2,2);g.fillStyle=Math.cos(a)<0?'#ff7ab6':'#a0406e';g.fillRect(x,y2,2,2);if(x%8===0){g.fillStyle=['#ffd26a','#7affc8','#c77dff','#ff9a6a'][x/8%4];g.fillRect(x,Math.min(y1,y2)+2,1,Math.abs(y1-y2)-2)}}}
-  else{fill('#030a1c');const pairs=[['A','T','#ffd26a','#ff7ab6'],['G','C','#7affc8','#7aa2ff'],['T','A','#ff7ab6','#ffd26a'],['C','G','#7aa2ff','#7affc8']];for(let i=0;i<4;i++){const y=14+i*22,[a,b,ca,cb]=pairs[i];g.fillStyle=ca;g.fillRect(40,y,46,12);g.fillStyle=cb;g.fillRect(114,y,46,12);g.fillStyle='#e9f1ff';for(let h=0;h<(a==='G'||a==='C'?3:2);h++)g.fillRect(90+h*8,y+5,4,2);g.fillStyle='#08102a';g.font='bold 10px monospace';g.fillText(a,58,y+10);g.fillText(b,132,y+10)}g.fillStyle='#9fb0dc';g.fillRect(30,6,2,88);g.fillRect(168,6,2,88)}
-  return c}
- const ROBOT=['....a....','.hhhhhhh.','.hsssssh.','.hseseh..','.hsssssh.','.hhhhhhh.','..bbbbb..'];
- function draw(){t++;depth+=(target-depth)*.04;const k=Math.min(DEPTHS.length-1,Math.floor(depth)),fr=depth-k;ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,Wd,Hd);
-  const z=1+fr*3,a=lv[k];ctx.save();ctx.translate(Wd/2,Hd/2);ctx.scale(z,z);ctx.translate(-Wd/2+Math.sin(t/90)*2,-Hd/2+Math.cos(t/110)*2);ctx.drawImage(a,0,0);ctx.restore();
-  if(lv[k+1]&&fr>.35){ctx.globalAlpha=Math.min(1,(fr-.35)/.65);const z2=.4+fr*.6;ctx.save();ctx.translate(Wd/2,Hd/2);ctx.scale(z2,z2);ctx.translate(-Wd/2,-Hd/2);ctx.drawImage(lv[k+1],0,0);ctx.restore();ctx.globalAlpha=1}
-  // the robot in its diving bubble
-  const bx=Wd/2-5,by=Hd/2-4+Math.sin(t/25)*2;ctx.fillStyle='rgba(180,220,255,.18)';ctx.beginPath();ctx.arc(bx+4.5,by+3.5,8,0,7);ctx.fill();ctx.strokeStyle='rgba(220,240,255,.6)';ctx.stroke();const pal={a:'#8fe3ff',h:'#b7bcc8',s:'#121a26',e:'#8fe3ff',b:'#8a90a0'};ROBOT.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.'){ctx.fillStyle=pal[ch];ctx.fillRect(bx+i,by+j,1,1)}}));
-  if(Math.random()<.2)bub.push({x:bx+Math.random()*9,y:by,v:.3+Math.random()*.4});bub=bub.filter(b=>{b.y-=b.v;ctx.fillStyle='rgba(220,240,255,.5)';ctx.fillRect(b.x|0,b.y|0,1,1);return b.y>0});
-  ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,Wd,9);ctx.fillStyle='#e9f1ff';ctx.font='7px monospace';ctx.fillText('DEPTH: '+DEPTHS[k].n.toUpperCase(),3,7);
-  const gx=Wd-46;ctx.fillStyle='#1a2550';ctx.fillRect(gx,3,42,3);ctx.fillStyle='#3cf2c8';ctx.fillRect(gx,3,42*depth/(DEPTHS.length-1),3);
-  pops=pops.filter(p=>{p.y-=.35;p.l--;ctx.globalAlpha=Math.min(1,p.l/30);ctx.fillStyle=p.c;ctx.font='bold 9px monospace';ctx.fillText(p.t,p.x,p.y);ctx.globalAlpha=1;return p.l>0});
-  if(cvs&&cvs.isConnected)raf=requestAnimationFrame(draw)}
- return{mount(el,sc){if(!lv.length)lv=DEPTHS.map((_,k)=>scene(k));cancelAnimationFrame(raf);cvs=document.createElement('canvas');cvs.width=Wd;cvs.height=Hd;cvs.className='dive';ctx=cvs.getContext('2d');el.appendChild(cvs);target=depthOf(sc);if(depth>target||depth===0)depth=target;draw()},
-  set(sc,gain){const before=Math.floor(target);target=depthOf(sc);if(gain)pops.push({x:Wd/2+14,y:Hd/2,t:'+'+gain,c:gain>=160?'#ffd24a':gain>=100?'#7affc8':'#e9f1ff',l:60});return Math.floor(target)>before},
-  reset(){depth=0;target=0;pops=[];bub=[]}}})();
-function playDive(o){const cats=o.cats;let k=0,score=0,found=0;const used=new Set(),st=[];SC.power(0);
- const ask=()=>{if(k>=cats.length){stopTick();o.onEnd(score,found,cats.length);return}const c=cats[k];let done=false,mine=null;
-  V().innerHTML=`<div class="gh"><button class="b back" data-act="home" aria-label="Back">←</button><h2 class="grow">${esc(o.title)}</h2><span class="px" style="font-size:22px;color:var(--gold)">${score} pts</span></div><div class="stage"></div><p class="px lamps">${'<i class="on"></i>'.repeat(found)}${'<i></i>'.repeat(8-found)} <span>Lab powered ${found}/8</span></p>
-   <div class="qbox"><div class="qh"><span class="grow">Question ${k+1} of ${cats.length} · ${esc(lname(c.l))}</span><span>${c.a.length} possible answer${c.a.length>1?'s':''}</span></div>${pips(cats.length,st,k)}<p class="qt" style="margin-top:12px">${esc(c.q)}.</p><p class="hint">The more specialised your answer, the more points. Each answer can be used only once today.</p></div>
-   <div class="answer"><div class="clock" id="clk">60</div><input id="din" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer (English or French)"><button class="lock" id="dok">Submit</button></div><div class="row" style="margin-top:8px;align-items:center"><span class="msg grow" id="msg"></span><button class="b" id="dps">Pass</button></div><div id="dr"></div>`;
-  const inp=$('#din');inp.focus();
-  const reveal=()=>{done=true;stopTick();inp.disabled=true;$('#dok').disabled=true;$('#dps').remove();const rows=c.a.map(id=>({id,p:entPts(id)})).sort((a,b)=>b.p-a.p);const max=rows[0].p;
-   $('#dr').innerHTML=`<div class="panel" style="margin-top:12px"><p class="px" style="margin:0 0 8px;color:var(--glow)">All the answers from the course</p>${rows.map(r=>{const e=D.ents[r.id],cd=entCard(r.id),isMine=r.id===mine,u=used.has(r.id)&&!isMine;return `<div class="pr ${isMine?'me':''}"><span class="grow">${esc(e.n)}${isMine?' ← you':''}${u?' <span class="mute">(used earlier)</span>':''}${cd?` <button class="b mini" data-cl="${cd[0]}" data-ci="${cd[1]}">note</button>`:''}</span><span class="bar" style="width:${Math.round(60*r.p/max)}px"></span><b>${r.p}</b></div>`}).join('')}</div><button class="g big" style="margin-top:12px" id="dn">${k+1<cats.length?'Next question':'See the lab'}</button>`;
-   V().querySelectorAll('#dr [data-cl]').forEach(b=>b.onclick=()=>cardModal(+b.dataset.cl,+b.dataset.ci));$('#dn').onclick=()=>{k++;ask()};$('#dn').focus();save()};
-  const submit=()=>{if(done)return;const v=inp.value.trim();if(!v)return;let ids=matchEnts(v)||[];if(!ids.length){const fv=frn(v);if(IDX.has(fv))ids=[...IDX.get(fv)]}const hit=ids.filter(id=>c.a.includes(id));
-   if(!ids.length){$('#msg').className='msg grow ko';$('#msg').textContent=`“${v}”: not a course term I know. Try the exact term.`;inp.select();sfx.ko();return}
-   const fresh=hit.filter(id=>!used.has(id));if(hit.length&&!fresh.length){$('#msg').className='msg grow ko';$('#msg').textContent='Already used today: find another one!';inp.select();sfx.ko();return}
-   if(!fresh.length){$('#msg').className='msg grow ko';$('#msg').textContent=`“${D.ents[ids[0]].n}” doesn't fit this question. Try again.`;inp.select();SC.bad();sfx.ko();return}
-   const id=fresh.sort((a,b)=>entPts(b)-entPts(a))[0];mine=id;used.add(id);const g=entPts(id);score+=g;found++;st[k]=1;addXP(Math.round(g/10));
-   const cd=entCard(id);if(cd){learnNote(...cd);updNote(cd[0],cd[1],true,false,false,false)}
-   SC.power(found);SC.good();if(g>=160){SC.rare();sfx.win()}else sfx.ok();$('#msg').className='msg grow ok';$('#msg').textContent=`${D.ents[id].n}: +${g}${g>=160?' · rare answer!':''} · a new corner of the lab lights up`;reveal()};
-  $('#dok').onclick=submit;inp.onkeydown=e=>{if(e.key==='Enter')submit()};$('#dps').onclick=()=>{st[k]=0;SC.bad();sfx.ko();reveal()};
-  clock(60,null,()=>{if(!done){st[k]=0;SC.bad();sfx.ko();reveal()}})};
- ask()}
-function pickCats(focus,before){const ok=c=>c.a.length>=2;const today=shuf(D.cats.filter(c=>focus.includes(c.l)&&ok(c))),old=shuf(D.cats.filter(c=>before.includes(c.l)&&!focus.includes(c.l)&&ok(c)));
- const out=[...today.slice(0,5)];for(const c of old){if(out.length>=8)break;out.push(c)}for(const c of today.slice(5)){if(out.length>=8)break;out.push(c)}if(out.length<8)for(const c of shuf(D.cats.filter(ok))){if(out.length>=8)break;if(!out.includes(c))out.push(c)}return shuf(out)}
-
-/* ===== DAILY ===== */
-function genOpen(l,i){const k=L(l).cards[i];const plain=k.b.replace(/\*\*|\*/g,'');const pts=plain.split(/(?<=[.;])\s+(?=[A-Z0-9(])/).map(x=>x.trim()).filter(x=>x.length>12).slice(0,5);return {q:`Explain “${k.t}” in a few sentences, as in the open question: what it is, how it works and why it matters, with the course's key terms.`,k:pts.length?pts:[plain],r:k.r,l,n:i,id:'g'+l+'_'+i}}
-// ---- mastery (bronze/silver/gold) and spaced reviews of each notion ----
-const MED=[null,{n:'Bronze',c:'#d08a4e'},{n:'Silver',c:'#cdd5e0'},{n:'Gold',c:'#ffd24a'}],GAPS=[1,3,7,14,30];
-const nmOf=(l,i)=>S.nm[cid(l,i)];
 const learnNote=(l,i)=>{if(!S.nm[cid(l,i)])S.nm[cid(l,i)]={lv:0,rep:0,due:dayNum()+1}};
-function updNote(l,i,ok,hints,choices,timeout){const k=cid(l,i),m=S.nm[k]||(S.nm[k]={lv:0,rep:0,due:dayNum()});const before=m.lv;
- if(ok){if(m.lv===0)m.lv=1;else if(m.lv===1&&!choices)m.lv=2;else if(m.lv===2&&!hints)m.lv=3;
-  if(choices&&before>0)m.due=dayNum()+1;else{m.rep=Math.min(m.rep+1,GAPS.length);m.due=dayNum()+GAPS[m.rep-1]}}
- else{m.rep=0;m.due=dayNum()+1;if(timeout&&m.lv>0)m.lv--}
- return m.lv>before?m.lv:0}
-const dueNotes=(skip=[])=>Object.entries(S.nm).filter(([k,m])=>m.due<=dayNum()&&!skip.includes(k)).sort((a,b)=>a[1].due-b[1].due||a[1].lv-b[1].lv).map(([k])=>k.split('_').map(Number)).filter(([l,i])=>L(l)&&L(l).cards[i]);
-const medal=(l,i)=>{const m=nmOf(l,i);return m&&m.lv?MED[m.lv]:null};
-// ---- the daily board: 8 questions on today's notes, 12 answer tiles, each tile used once ----
-const nrm=x=>String(x).toLowerCase().replace(/\*\*|\*/g,'').replace(/[^a-z0-9α-ωµ′+-]+/g,' ').trim();
-const clash=(a,b)=>{const x=nrm(a),y=nrm(b);return x===y||(x.length>3&&y.includes(x))||(y.length>3&&x.includes(y))};
-function noteItems(l,i){const c=L(l).cards[i],out=[];const sents=c.b.split(/(?<=[.;:!?])\s+(?=[A-Z*0-9(“])/);
- for(const q of L(l).mcq)if(q.n===i&&q.o[q.c].length<=26&&q.o[q.c].split(' ').length<=3)out.push({q:q.q,a:q.o[q.c],l,i,kind:'mcq',p:2,r:q.r,dec:q.o.filter((o,k)=>k!==q.c&&o.length<=32)});
- for(const m of c.b.matchAll(/\*\*(.+?)\*\*/g)){const term=m[1].replace(/\*/g,'').trim();if(term.length<2||term.length>28||term.split(' ').length>4)continue;const s=sents.find(x=>x.includes('**'+m[1]+'**'));if(!s)continue;
-  let cl=s.replace('**'+m[1]+'**','▢▢▢').replace(/\*\*|\*/g,'').replace(/^\d+\)\s*/,'').trim();if(cl.length<28||nrm(cl.replace('▢▢▢','')).includes(nrm(term)))continue;out.push({q:cl,a:term,l,i,kind:'cloze',r:c.r,p:/^[a-z]/.test(cl)?0:1})}
- return out}
-function buildBoard(cards,backup,due=[]){const per=cards.map(([l,i])=>shuf(noteItems(l,i)).sort((x,y)=>y.p-x.p));const qs=[];
- const tryAdd=it=>{if(qs.length>=8||qs.some(q=>clash(q.a,it.a)))return false;qs.push(it);return true};
- for(const [l,i] of due){for(const it of shuf(noteItems(l,i)).sort((x,y)=>y.p-x.p)){if(tryAdd({...it,rev:1}))break}}
- for(let round=0;round<12&&qs.length<8;round++)for(const list of per){const it=list.shift();if(it)tryAdd(it)}
- for(const [l,i] of shuf(backup)){if(qs.length>=8)break;for(const it of shuf(noteItems(l,i))){if(tryAdd(it))break}}
- const dec=[];const pool=shuf([...per.flat().map(x=>x.a),...qs.flatMap(q=>q.dec||[]),...cards.flatMap(([l,i])=>[...L(l).cards[i].b.matchAll(/\*\*(.+?)\*\*/g)].map(m=>m[1]))]);
- for(const d of pool){if(dec.length>=12-qs.length)break;if(d.length<2||d.length>32||qs.some(q=>clash(q.a,d))||dec.some(x=>clash(x,d)))continue;dec.push(d.replace(/\*/g,''))}
- return {qs:shuf(qs),tiles:shuf([...qs.map(q=>q.a.replace(/\*/g,'')),...dec])}}
-// does a typed answer match? accepts the term, its parts in parentheses, small typos, plurals, β/beta…
-const FR={adn:'dna',arn:'rna',arnm:'mrna',arnt:'trna',arnr:'rrna',adnc:'cdna',episse:'splicing',epissage:'splicing',amorce:'primer',amorces:'primers',brinretarde:'laggingstrand',brindiscontinu:'laggingstrand',brinprecoce:'leadingstrand',brincontinu:'leadingstrand',fourchedereplication:'replicationfork',noyau:'nucleus',lamina:'nuclearlamina',heterochromatine:'heterochromatin',euchromatine:'euchromatin',promoteur:'promoter',activateur:'activator',represseur:'repressor',sondes:'probes',sonde:'probe',plasmide:'plasmid',ligase:'ligase'};
-const frn=s=>{let x=norm(s);for(const [f,e] of Object.entries(FR))if(x===f)return e;return x.replace(/^arn/,'rna').replace(/^adn/,'dna')};
-function typedOk(inp,ans){const vs=[ans,ans.replace(/\s*\(.*?\)\s*/g,' ').trim(),...[...ans.matchAll(/\((.*?)\)/g)].map(m=>m[1]),...ans.split(/\s+\/\s+|\s+or\s+/)];const b=frn(inp);if(!b)return 0;let best=0;
- for(const v of vs){const a=norm(v);if(!a)continue;if(a===b||a===b+'s'||b===a+'s')return 2;const d=lev(a,b),tol=a.length>=10?2:a.length>=5?1:0;if(d<=tol)return 2;if(d<=tol+2&&a.length>=4)best=1}return best}
-const hintOf=(a,step)=>{const t=a.replace(/\*/g,'');if(step===1)return `${t.replace(/[^\s]/g,'_ ').replace(/\s{2,}/g,'   ').trim()} · ${t.replace(/\s/g,'').length} letters · starts with “${t[0]}”`;return [...t].map((ch,k)=>ch===' '?'   ':(k%2===0||/[^a-zA-Z0-9α-ω]/.test(ch))?ch+' ':'_ ').join('')};
-function playBoard(o){const {qs,tiles}=buildBoard(o.cards,o.backup,o.due||[]);let k=0,right=0;const st=[],usedAns=[];SC.power(0);
- const ask=()=>{if(k>=qs.length){stopTick();o.onEnd(right,qs.length);return}const q=qs[k];let tries=0,hint=0,done=false,choices=false;const note=L(q.l).cards[q.i];const m0=nmOf(q.l,q.i),lv=m0?m0.lv:0,pickMode=lv===0;
-  const tag=pickMode?`<span class="mtag">New · pick the answer → Bronze</span>`:lv===1?`<span class="mtag" style="--mc:${MED[1].c}">Bronze · type it → Silver</span>`:lv===2?`<span class="mtag" style="--mc:${MED[2].c}">Silver · type it with no hint → Gold</span>`:`<span class="mtag" style="--mc:${MED[3].c}">Gold · keep it</span>`;
-  V().innerHTML=head(o.title)+`<div class="qbox"><div class="qh"><span class="grow">Question ${k+1} of ${qs.length}</span><span>Lab powered ${right}/8</span></div>${pips(qs.length,st,k)}<p class="hint" style="margin-top:10px">${q.rev?'<b style="color:var(--gold)">Review</b> · ':''}${q.kind==='cloze'?'Fill the gap':'Answer'} · from the note “${esc(note.t)}” ${tag}</p><p class="qt" style="font-size:clamp(17px,2.4vw,22px)">${esc(q.q).replace('▢▢▢','<b class="gap">▢▢▢</b>')}</p></div>
-   <div class="row" style="margin:10px 0"><div class="clock" id="clk">60</div><span class="msg" id="msg">${pickMode?"New notion: pick the right answer.":"Type the course term. Each answer can be used only once."}</span></div>
-   <div class="ansrow" ${pickMode?'hidden':''}><input id="ta" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer"><button class="lock" id="tok">Submit</button></div>
-   <div class="row" style="margin-top:8px;align-items:center" ${pickMode?'hidden':''}><button class="b" id="th">Hint</button><span class="hintline" id="hl"></span></div><div id="ch"></div><div id="fb"></div>`;
-  const inp=$('#ta');if(!pickMode)inp.focus();
-  const end=(ok,timeout)=>{done=true;stopTick();st[k]=ok?1:0;const up=updNote(q.l,q.i,ok,hint>0,choices,timeout);usedAns.push(q.a);inp.disabled=true;$('#tok').disabled=true;$('#th').disabled=true;V().querySelectorAll('#ch .tile').forEach(b=>b.disabled=true);
-   const full=q.kind==='cloze'?esc(q.q).replace('▢▢▢',`<b style="color:var(--glow)">${esc(q.a)}</b>`):`<b>${esc(q.a)}</b>`;
-   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b class="px">${ok?(hint?'Got it (with hints)':tries?'Got it':'Perfect!'):'Time is up.'}</b> ${full} <span class="src">· ${esc(q.r)}</span></div>${up?`<p class="px medalup" style="--mc:${MED[up].c}">${MED[up].n} mastery for “${esc(note.t)}”!</p>`:''}<p class="mute" style="margin:6px 0 0;font-size:14px">Next review of this notion: ${(()=>{const d=S.nm[cid(q.l,q.i)].due-dayNum();return d<=1?'tomorrow':'in '+d+' days'})()}</p>${cardChip({l:q.l,n:q.i})}<button class="g big" style="margin-top:12px" id="nx">${k+1<qs.length?'Next question':'See the lab'}</button>`;bindChips();$('#nx').onclick=()=>{k++;ask()};$('#nx').focus();save()};
-  const win=()=>{right++;addXP(Math.max(3,12-hint*3-tries));SC.power(right);SC.good();sfx.ok();$('#msg').className='msg ok';$('#msg').textContent='A machine powers up!';end(true)};
-  const submit=v=>{if(done)return;v=(v??inp.value).trim();if(!v)return;if(usedAns.some(a=>typedOk(v,a)===2)&&typedOk(v,q.a)!==2){$('#msg').className='msg ko';$('#msg').textContent='Already used for another question.';return}
-   const r=typedOk(v,q.a);if(r===2){win();return}tries++;SC.bad();sfx.ko();inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);$('#msg').className='msg ko';$('#msg').textContent=r===1?'Close! Check the spelling.':'Not this one, try again.';inp.select()};
-  $('#tok').onclick=()=>submit();inp.onkeydown=e=>{if(e.key==='Enter')submit()};
-  const showChoices=()=>{choices=true;const opts=shuf([q.a,...shuf(tiles.filter(t=>!clash(t,q.a)&&!usedAns.some(u=>clash(u,t)))).slice(0,2)]);$('#ch').innerHTML=`<div class="tiles" style="margin-top:8px">${opts.map(t=>`<button class="tile" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;V().querySelectorAll('#ch .tile').forEach(b=>b.onclick=()=>{if(done)return;if(typedOk(b.dataset.t,q.a)===2){b.classList.add('good');win()}else{tries++;SC.bad();sfx.ko();b.classList.add('shake');b.disabled=true}})};
-  $('#th').onclick=()=>{if(done)return;hint++;sfx.click();if(hint<3){$('#hl').textContent=hintOf(q.a,hint);if(hint===2)$('#th').textContent='Show 3 choices'}else{$('#th').disabled=true;showChoices()}inp.focus()};
-  if(pickMode)showChoices();
-  clock(60,null,()=>{if(!done){SC.bad();sfx.ko();end(false,true)}})};
- ask()}
-function playDaily(){const n=curDay(),kind=dayKind(n),xp0=S.xp;SC.level(.08);SC.power(null);
- const finish=()=>{SC.power(null);const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ymd(y)?S.streak+1:1;S.last=t}S.done[n]=t;addXP(50+Math.min(50,S.streak*5));save();SC.level(1);SC.good();sfx.win();
-  V().innerHTML=head('Day '+n+' complete')+`<div class="panel" style="display:grid;gap:12px;text-align:center"><div class="score">+${S.xp-xp0} XP</div><p class="px" style="font-size:24px;margin:0;color:var(--gold)">Streak: ${S.streak} day${S.streak>1?'s':''} in a row</p><p class="mute" style="margin:0">${n<NDAYS?`Tomorrow: ${esc(dayTitle(n+1))}`:'Journey complete! Take the prof’s mock exam.'}</p><div class="row" style="justify-content:center"><button class="b" data-go="cards">See my cards</button><button class="g" data-act="home">Back to the lab</button></div></div>`;V().querySelector('[data-go]').onclick=()=>{location.hash='cards'}};
- const reward=()=>{S.packs=(S.packs||0)+1;save();openPack(finish)};
- const intro=(txt,go)=>{V().innerHTML=head(`Day ${n}`)+`<div class="panel" style="display:grid;gap:12px"><p class="stmt" style="margin:0;color:var(--glow)">Today's plan</p><p style="margin:0">${txt}</p><button class="g big" id="st">Let's go</button></div>`;$('#st').onclick=()=>{sfx.click();go()}};
- const seenCards=()=>Object.keys(S.seen).map(k=>k.split('_').map(Number)).filter(([l,i])=>L(l)&&L(l).cards[i]);
- const afterBoard=(cards,lecs)=>(right,tot)=>{const all=right===tot;const real=shuf(openPool(lecs).filter(q=>cards.some(([l,i])=>q.l===l&&q.n===i)));const op=real[0]||genOpen(...pick(cards));best('daily',right);
-  V().innerHTML=head(`Day ${n} · results`)+`<div class="panel" style="display:grid;gap:12px;text-align:center"><div class="score">${right}/${tot}</div><p class="px" style="font-size:22px;margin:0">${all?'The whole lab is powered up!':`${tot-right} machine${tot-right>1?'s':''} still off`}</p><p class="mute" style="margin:0">${all?'Bonus unlocked: an open question you can answer from today’s notes.':'Get 8/8 to unlock the bonus open question.'}</p><div class="row" style="justify-content:center">${all?'<button class="p big" id="bo">Bonus open question</button>':''}<button class="g big" id="bk">Open my booster</button></div></div>`;
-  if(all)$('#bo').onclick=()=>playOpen(op,()=>reward());$('#bk').onclick=()=>reward()};
- const reward2=depth=>{S.packs=(S.packs||0)+1;save();openPack(finish,{n:depth>=6?6:5,min:depth>=5?3:depth>=3?2:1})};
- const results=(cards,lecs)=>(score,found,tot)=>{const d=score>=1400&&found===tot?6:score>=1080?5:score>=520?3:1,prev=S.best.dive||0,rec=score>prev;best('dive',score);const all=found===tot;const real=shuf(openPool(lecs).filter(q=>cards.some(([l,i])=>q.l===l&&q.n===i)));const op=real[0]||genOpen(...pick(cards));
-  V().innerHTML=head(`Day ${n} · results`)+`<div class="panel" style="display:grid;gap:12px;text-align:center"><div class="score">${score} pts</div><p class="px" style="font-size:22px;margin:0">${found===tot?'The whole lab is lit!':`Lab powered ${found}/${tot}`}</p><p class="mute" style="margin:0">${found}/${tot} questions answered · ${rec?'<b style="color:var(--gold)">new record!</b>':'record '+prev+' pts'}</p>
-   <p style="margin:0">Your booster: ${d>=6?'6 cards, the last one Epic or better':d>=5?'last card Epic or better':d>=3?'last card Rare or better':'last card Uncommon or better'}. More points (520 / 1080 / 1400 with 8/8) mean better cards.</p><div class="row" style="justify-content:center">${all?'<button class="p big" id="bo">Bonus open question</button>':''}<button class="g big" id="bk">Open my booster</button></div>${all?'':'<p class="mute" style="margin:0">Answer all 8 to unlock the bonus open question.</p>'}</div>`;
-  if(all)$('#bo').onclick=()=>playOpen(op,()=>reward2(d));$('#bk').onclick=()=>reward2(d)};
- const notes=(cards,back)=>{let c=0;const show=()=>{if(c>=cards.length){back();return}const [l,i]=cards[c];const k=L(l).cards[i],R=RAR[k.ra||0];S.seen[l+'_'+i]=1;learnNote(l,i);
-   V().innerHTML=head(`Day ${n} · note ${c+1}/${cards.length}`)+pips(cards.length,cards.map((_,j)=>j<c?1:null),c)+`<div class="panel ncard" style="margin-top:12px;border-color:${R.c}"><span class="px" style="color:var(--gold)">${esc(lname(l))} · ${esc(L(l).short)}</span><span class="imp" style="--rc:${R.c}">${R.n} · exam importance ${stars(k.ra||0)}</span><h3>${esc(k.t)}</h3><p>${md(k.b)}</p><span class="src">Source: ${esc(k.r)}</span></div><div class="row" style="margin-top:14px">${c>0?'<button class="b" id="pv">Previous</button>':''}<button class="g big grow" id="nv" style="width:auto">${c+1<cards.length?'Next note':'Back to the lab'}</button></div>`;
-   $('#nv').onclick=()=>{sfx.click();c++;show()};if($('#pv'))$('#pv').onclick=()=>{c--;show()}};show()};
- if(kind==='learn'||kind==='review'){const cards=kind==='learn'?D.plan[n-1]:(dueNotes().length?dueNotes():D.plan.flat()).slice(0,6);const focus=[...new Set(cards.map(x=>x[0]))],before=kind==='learn'?lecsUpTo(n):lecIds();const cats=pickCats(focus,before);
-  const go=()=>{const box=document.createElement('div');playDive({title:`Day ${n}`,cats,onEnd:results(cards,focus)})};
-  const start=()=>{V().innerHTML=head(`Day ${n}`)+`<div class="panel" style="display:grid;gap:12px"><p class="stmt" style="margin:0;color:var(--glow)">Tonight in the lab</p><p style="margin:0">${kind==='learn'?esc(dayTitle(n)):'Review: notions from the whole course.'}</p>
-    <p style="margin:0">8 broad questions, like “an enzyme that cuts DNA”. Type any right answer from the course (English or French). <b>The more specialised the answer, the more points.</b> The lab is dark: every right answer switches on one corner of it, and 8/8 lights it all up. Each answer can be used only once today. 1 minute per question, as many tries as you like.</p>
-    <p class="mute" style="margin:0">After each question you see every valid answer and its note: that's how you learn. More points give a better booster; answer all 8 for a bonus open question.</p>
-    <div class="row"><button class="b" id="rn">Read today's notes first</button><button class="g big grow" id="st" style="width:auto">Start</button></div></div>`;
-   $('#st').onclick=()=>{sfx.click();go()};$('#rn').onclick=()=>{sfx.click();notes(cards,start)}};
-  start()}
- else{const qs=[...weighted(mcqPool(lecIds()),10),...weighted(tfPool(lecIds()),10)];
-  intro(`Mini-exam: ${qs.length} questions drawn mostly from your weak points, then a booster. After this, take the prof’s mock exam.`,()=>runQs({title:`Day ${n} · mini-exam`,qs,onEnd:()=>reward()}))}}
-
 /* ===== escape mode: locked in the lab at night; one night = one lecture; walk to a station, read the notes found there, solve its lock ===== */
 const NIGHTS=14;
 const CH={1:{lec:1,title:'DNA, chromosomes & genomes',intro:'23:04. The doors locked with the lights still off. You are LB-1, the lab robot. Each bench hides one idea of Lecture 1 and one lock. Solve a lock and its zone powers up. Light all eight zones and the exit to the forest will open.',
@@ -1396,13 +864,75 @@ let F2INIT=false;function initFloor2(){if(F2INIT)return;F2INIT=true;
   {id:'ev_vault',when:w=>w.done.q_vault2,run:()=>{LAB.event('grow','C');LAB.event('slam')},say:'Far away, a heavy door unlocks. The terminal stays quiet for a long time.'});
 }
 
+let F3INIT=false;function initFloor3(){if(F3INIT)return;F3INIT=true;
+ const NOTE3=[['n_exit1',3,7],['n_exit2',3,9],['g_1',3,6],['g_2',3,8],['g_3',2,2],['g_4',2,8],['g_5',12,0],['g_6',12,1],['g_7',12,2],['g_8',12,3],['g_9',12,4],['g_10',12,5],['g_11',12,7],
+  ['an_1',2,7],['an_2',2,9],['an_3',11,7],['an_4',11,8],['an_5',11,9],['an_6',12,6],['an_7',12,8]];
+ for(const [spot,l,c] of NOTE3){const k=L(l)&&L(l).cards[c];if(!k||W.notes.some(n=>n.id===`n${l}_${c}`))continue;W.notes.push({id:`n${l}_${c}`,spot,l,card:c,title:k.t,r:k.r,body:k.b,floor:3})}
+ W.secrets.push(
+  {id:'sec_gh1',spot:'s_gh1',title:'Seed tray RHIZA-1, day 400',text:'The original line. Every plant in here carries one copy of RHIZA. The oak by the path carries twelve.'},
+  {id:'sec_gh2',spot:'s_gh2',title:'Cre line, batch 3',text:'Ready to spray. M.\'s note on the lid: “Only if both loxP sites still point the same way.”'},
+  {id:'sec_anim',spot:'s_anim',title:'Animal facility log',text:'Mice on doxycycline since 23:04: Tet-Off reporter OFF. Someone kept this room running all night.'},
+  {id:'sec_exam',spot:'s_exam',title:'Exam sheet left on a desk',text:'Written across the top in M.\'s hand: “The building only lifts Q3 for someone who understood all of it.”'},
+  {id:'sec_q3off',title:'Building-system event log, 04:12',text:'04:12  containment analysis complete\n04:12  PROTOCOL Q3: lift authorised\n04:12  waiting for a decision at the greenhouse console'},
+  {id:'sec_endA',title:'Ending · the Cre line',text:'You ran the sprayers. By dawn, Cre had cut RHIZA out of most of the forest. In one copy in ten a loxP site had flipped: there RHIZA was only turned around, and it is still out there, quieter. The doors unlocked. M. was waiting at the edge of the trees.'},
+  {id:'sec_endB',title:'Ending · the sealed greenhouse',text:'You left the forest as it was and locked the greenhouse behind you. RHIZA keeps copying itself into anything green, and the forest keeps changing. The doors unlocked; the system logged your choice and said nothing more.'},
+  {id:'sec_endC',title:'Ending · the open data',text:'You uploaded everything: M.\'s files, the gels, the maps, this night\'s analysis. The doors unlocked. By morning people far away were reading about RHIZA. The decision is no longer only yours, or M.\'s.'});
+ const N=(...a)=>a.map(([l,c])=>`n${l}_${c}`),ALL=l=>[...Array(L(l).cards.length).keys()];
+ W.quests.push(
+  {id:'q_out',title:'Open the emergency exit',where:'Main lab · north door',obj:'pad_exit',pre:['q_vault2'],term:'EXIT: key card detected. A second factor is required.',fx:{door:'d_exit'},pad:{code:'330',ask:'The exit reads M.\'s key card, then asks for a second factor: “number of classes of transposons, then the share (%) of our genome made of LINEs and SINEs (over …)”.',miss:'Wrong. The two notes beside the door have both numbers.'}},
+  {id:'q_gh',title:'Wake the greenhouse',where:'Greenhouse · desk by the door',obj:'k_gh',lock:'gh',needs:N([3,6],[3,8]),pre:['q_out'],term:'GREENHOUSE: climate control on standby.',fx:{power:'green'}},
+  {id:'q_trans',title:'Classify RHIZA',where:'Greenhouse · west table, screen',obj:'st_trans',lock:'trans',needs:N([3,7],[3,9]),pre:['q_gh'],term:'ELEMENT VIEWER: RHIZA unclassified.',fx:{}},
+  {id:'q_str',title:'Genotype the forest copies',where:'Greenhouse · east table, PCR',obj:'st_str',lock:'str',needs:N([2,2],[12,0]),pre:['q_gh'],term:'GENOTYPING: forest samples amplified, gel unread.',fx:{door:'d_exam',power:'exam'}},
+  {id:'q_crispr',title:'M.\'s CRISPR bench',where:'Greenhouse · east table',obj:'k_crispr',lock:'crispr',needs:N([2,8]),pre:['q_gh'],term:'CRISPR BENCH: protocol locked.',fx:{}},
+  {id:'q_screen',title:'The mutant screen',where:'Greenhouse · west table, plates',obj:'st_screen',lock:'screen',needs:N([12,1],[12,2],[12,3]),pre:['q_gh'],term:'SCREEN: replica plates waiting to be scored.',fx:{}},
+  {id:'q_epist',title:'The pathway table',where:'Greenhouse · console desk',obj:'k_epist',lock:'epist',needs:N([12,4],[12,5]),pre:['q_screen'],term:'PATHWAY TABLE: double mutants unexplained.',fx:{}},
+  {id:'q_anim',title:'Open the animal facility',where:'Technical room · west door',obj:'pad_anim',pre:['q_gh'],term:'ANIMAL FACILITY: locked. The code is a number from a mutant collection.',fx:{door:'d_anim'},pad:{code:'3985',ask:'The keypad: “ANIMAL FACILITY — code = number of E. coli genes deleted in the Keio collection.”',miss:'Wrong. A note in the greenhouse gives the number.'}},
+  {id:'q_culture',title:'The culture hood',where:'Animal facility · west hood',obj:'k_culture',lock:'culture',needs:N([11,8]),pre:['q_anim'],term:'ANIMAL FACILITY: main lights off, night cycle. The hood asks for a check.',fx:{power:'anim'}},
+  {id:'q_models',title:'The model-organism racks',where:'Animal facility · north racks',obj:'st_models',lock:'models',needs:N([11,7]),pre:['q_culture'],term:'RACKS: labels fallen off.',fx:{}},
+  {id:'q_mab',title:'The hybridoma incubator',where:'Animal facility · incubator',obj:'st_mab',lock:'mab',needs:N([11,9]),pre:['q_culture'],term:'INCUBATOR: flasks unlabelled.',fx:{}},
+  {id:'q_transf',title:'The transfection bench',where:'Animal facility · centre bench',obj:'k_transf',lock:'transf',needs:N([2,7]),pre:['q_culture'],term:'TRANSFECTION: kit drawer locked.',fx:{}},
+  {id:'q_tet',title:'The Tet-Off mice',where:'Animal facility · north racks, east',obj:'st_tet',lock:'tet',needs:N([12,6],[2,9]),pre:['q_culture'],term:'MOUSE LINE TET-RHZ: status unknown.',fx:{}},
+  {id:'q_rnai',title:'The worm plates',where:'Animal facility · centre bench',obj:'k_rnai',lock:'rnai',needs:N([12,7]),pre:['q_culture'],term:'RNAi SCREEN: plates unread.',fx:{}},
+  {id:'q_omics',title:'The omics wall',where:'Animal facility · south wall',obj:'st_omics',lock:'omics',needs:N([12,8]),pre:['q_culture'],term:'OMICS BOARD: layers mixed up.',fx:{}},
+  {id:'q_exam',title:'The containment analysis',where:'Exam hall · examiner\'s desk',obj:'st_exam',lock:'exam',needs:[],pre:['q_trans','q_str','q_epist','q_tet','q_models'],term:'ANALYSIS: the building wants proof that someone understood all of it. Exam format.',fx:{secret:'sec_q3off'}},
+  {id:'q_final',title:'The last decision',where:'Greenhouse · console',obj:'st_final',lock:'final',needs:N([12,0]),pre:['q_exam'],term:'GREENHOUSE CONSOLE: Q3 can be lifted. A decision is waiting.',fx:{ending:true}});
+ const exS=[];for(const l of [1,2,3,4,5,6,7,8,9,10,11,12])exS.push({t:'bankmcq',l,cards:ALL(l),n:1});for(const l of [1,2,4,5,6,7,8,9,10,11])exS.push({t:'banktf',l,cards:ALL(l),n:1});
+ exS.push({t:'match',p:'Open question: plan the study of a gene X in a plant, one method per question.',rows:[['Where in the leaf is X expressed?','In situ hybridization'],['How much X mRNA in two conditions?','qRT-PCR'],['What happens without X?','Knock-out by CRISPR-Cas9 (or knock-down by RNAi)'],['Which proteins bind the X protein?','Co-IP followed by mass spectrometry'],['Where does the X protein bind in the genome?','ChIP-seq']],extra:['Northern blot of proteins','Sanger sequencing of the whole genome'],r:'L10 s.5-22 ; L11 s.18-19 ; L2 s.34-37',e:'One method per question, each justified: this is how the open question is marked.'});
+ Object.assign(LK,{
+  gh:{name:'Greenhouse climate panel',story:'Warm air, purple grow lights, and a climate panel that wants to know who is touching its plants.',steps:[{t:'choose',q:'Why are mobile elements called molecular parasites, and why is that not the whole story?',o:['They copy themselves for their own sake, but they can also help the host (antibiotic resistance) and drive evolution','They always kill the host cell','They only exist in viruses'],c:0,r:'L3 s.34-37',e:'Transposase acts on the transposon ends; most elements move rarely.'},{t:'match',p:'Who moves how?',rows:[['Spreads antibiotic resistance between bacteria','DNA transposon'],['RNA → double-stranded DNA → integrase; can leave the cell','Retrovirus'],['Same steps as a retrovirus but cannot leave the cell','Retroviral-like retrotransposon']],r:'L3 s.40-41',e:'Short direct repeats mark the insertion site.'},{t:'banktf',l:3,cards:[6,8],n:3}]},
+  trans:{name:'Element viewer',story:'RHIZA\'s sequence scrolls on the screen. The viewer asks which family it belongs to before it will show the rest.',steps:[{t:'match',p:'The three classes of transposons.',rows:[['Short inverted repeats; transposase; cut-and-paste','DNA-only transposon'],['Long terminal repeats; reverse transcriptase + integrase','Retroviral-like retrotransposon'],['Poly-A at the 3′ end; reverse transcriptase + endonuclease','Nonretroviral retrotransposon (L1)']],r:'L3 s.39',e:'P element, Ac-Ds (DNA); Copia, Ty1 (LTR); L1 (non-LTR).'},{t:'choose',q:'Alu (SINE) elements encode no enzyme. How do they move?',o:['They borrow the enzymes of LINEs','DNA polymerase copies them during replication','They never move'],c:0,r:'L3 s.42',e:'L1 and Alu make up over 30% of our genome.'},{t:'choose',q:'Tn-seq: after selection, mutants with a transposon in gene G have disappeared. Conclusion?',o:['Gene G is required in that condition','Gene G is itself a transposon','Gene G is not expressed'],c:0,r:'L3 s.45-48',e:'The library is sequenced before and after selection.'},{t:'bankmcq',l:3,cards:[7,9],n:2}]},
+  str:{name:'Genotyping bench',story:'Forest samples, PCR products and a gel with ladders. M. was checking how many copies of RHIZA each tree carries, using an STR next to the insertion.',steps:[{t:'code',p:'A tetranucleotide STR (4-nt motif). The primers sit in the flanking sequence, which adds 100 bp to every product.',dials:[{q:'Band at 140 bp: number of repeats',a:10},{q:'Band at 128 bp: number of repeats',a:7}],r:'L2 s.14-15, 41',e:'Product = flanks + repeats × motif length. The number of repeats differs between individuals.'},{t:'choose',q:'The oak sample shows two bands, 140 and 128 bp. At this locus the oak is…',o:['Heterozygous: two different alleles','Homozygous','A wild type'],c:0,r:'L12 s.5-6',e:'Two identical alleles = homozygous.'},{t:'match',p:'Vocabulary.',rows:[['Position of a gene in the genome','Locus'],['One of the alternative forms of a gene','Allele'],['Set of alleles','Genotype'],['Visible character','Phenotype']],r:'L12 s.5-6',e:'Wild type vs mutant.'},{t:'banktf',l:12,cards:[0],n:2}]},
+  crispr:{name:'CRISPR bench',story:'Guide-RNA tubes, a Cas9 box, and M.\'s notebook open on “how RHIZA was made”.',steps:[{t:'order',p:'Editing a gene with CRISPR-Cas9.',items:['A guide RNA targets the sequence','Cas9 makes a double-strand break','The break is repaired: NHEJ (errors, gene inactivated) or homologous recombination with a supplied version'],r:'L2 s.34-37',e:'Several guide RNAs edit several genes; Cas9 fused to regulators switches genes on or off.'},{t:'choose',q:'How do you get a construct into plants?',o:['Agrobacterium tumefaciens (T-DNA of the Ti plasmid), or protoplasts','Lipofection','Injection into ES cells'],c:0,r:'L2 s.34-37',e:'The Ti plasmid carries the T-DNA into the plant genome.'},{t:'choose',q:'What does RNAi change, unlike a CRISPR knock-out?',o:['Only expression: the DNA is unchanged','The DNA sequence','The number of chromosomes'],c:0,r:'L2 s.34-37',e:'RNAi silences expression.'},{t:'bankmcq',l:2,cards:[8],n:2}]},
+  screen:{name:'Mutant screen',story:'Two replica plates and a pile of seedlings with odd leaves. M. was hunting for the genes RHIZA needs.',steps:[{t:'match',p:'Genetics vocabulary.',rows:[['From phenotype to gene (random mutant screen)','Forward genetics'],['From gene to phenotype (mutate it, observe)','Reverse genetics'],['Phenotype with only one mutant copy','Dominant'],['No phenotype if a wild-type copy is present','Recessive'],['Heterozygote differs from both homozygotes','Co-dominant']],r:'L12 s.7-8, 13',e:'Prove causality by reintroducing the mutation in a clean wild-type background.'},{t:'order',p:'A temperature-sensitive screen.',items:['Grow mutagenised colonies at the permissive temperature','Replica-plate onto two plates','Incubate one at the permissive, one at the non-permissive temperature','Keep colonies that fail only at the high temperature: ts mutants'],r:'L12 s.11-12',e:'ts mutations often hit essential genes.'},{t:'choose',q:'Most recessive mutations are…',o:['Loss of function','Gain of function','Silent'],c:0,r:'L12 s.13',e:'Most dominant ones are gain of function.'},{t:'bankmcq',l:12,cards:[1,2],n:2}]},
+  epist:{name:'Pathway table',story:'A table of double mutants in M.\'s hand, with question marks in the last column.',steps:[{t:'choose',q:'Mutant A: proteins stuck in the ER. Mutant B: stuck in the Golgi. Double AB: stuck in the ER. Order?',o:['A acts before B (ER → Golgi → secretion)','B acts before A','A and B act in parallel'],c:0,r:'L12 s.15-16',e:'The upstream gene is epistatic: its phenotype masks the other.'},{t:'choose',q:'Each single mutant lives; the double mutant dies. What does it say?',o:['Synthetic lethality: parallel, redundant pathways','Same linear pathway','One gene is dominant'],c:0,r:'L12 s.17',e:'A synthetic phenotype is more severe than either single mutant.'},{t:'banktf',l:12,cards:[4,5],n:3}]},
+  culture:{name:'Culture hood',story:'The hood light flickers on. Flasks of cells, a bottle of trypsin and a freezing log.',steps:[{t:'match',p:'Kinds of cultures.',rows:[['From tissue, close to the original, limited life','Primary culture'],['Divides indefinitely, transformed (HeLa, HEK293, CHO)','Continuous line'],['Stops after 25–40 divisions (fibroblasts)','Finite line: replicative senescence']],r:'L11 s.30-32',e:'Senescence comes from telomere shortening.'},{t:'choose',q:'Why does EDTA help free cells from the matrix?',o:['It chelates Ca²⁺','It digests collagen','It lyses the membranes'],c:0,r:'L11 s.30-32',e:'Trypsin and collagenase are used too.'},{t:'choose',q:'What immortalises a finite line?',o:['Adding telomerase','Adding EDTA','Freezing it in liquid nitrogen'],c:0,r:'L11 s.30-32',e:'Lines are stored at −196 °C.'},{t:'banktf',l:11,cards:[8],n:3}]},
+  models:{name:'Model-organism racks',story:'Racks of cages, tanks and vials. Every label has fallen to the floor.',steps:[{t:'match',p:'Put each label back.',rows:[['E. coli','Regulation, replication, repair, biotech'],['S. cerevisiae','Cell cycle, ageing, secretion'],['C. elegans','Development, nervous system, apoptosis'],['D. melanogaster','Genetics, embryonic development, behaviour'],['M. musculus','Disease models, immunology, drugs']],r:'L11 s.27-28',e:'Short generations, easy care, known genetics, conserved pathways.'},{t:'bankmcq',l:11,cards:[7],n:1},{t:'banktf',l:11,cards:[7],n:1}]},
+  mab:{name:'Hybridoma incubator',story:'Flasks of cells making antibodies against RHZ-p, and a few of reprogrammed cells.',steps:[{t:'choose',q:'A hybridoma is…',o:['A B cell fused with a tumour line: immortal, makes one antibody','A mixture of antibodies from serum','A stem cell'],c:0,r:'L11 s.34-36',e:'It makes monoclonal antibodies.'},{t:'match',p:'Label the flasks.',rows:[['Monoclonal antibodies','Identical, one epitope'],['Polyclonal antibodies','A mixture recognising different epitopes'],['ES cells','Pluripotent'],['iPS cells','Reprogrammed with Oct3/4, Sox2, Klf4, c-Myc']],r:'L11 s.34-36',e:'iPS: disease models and future patient-specific therapy.'},{t:'bankmcq',l:11,cards:[9],n:2}]},
+  transf:{name:'Transfection bench',story:'Electroporation cuvettes, a lipofection kit and two virus stocks behind a locked drawer.',steps:[{t:'match',p:'Sort the methods.',rows:[['Electroporation','Physical method'],['Lipofection (liposomes)','Chemical method'],['Lentivirus','Viral transduction, integrates: stable'],['Adenovirus','Viral transduction, no integration: transient']],r:'L2 s.30-33',e:'Also microinjection, biolistics, calcium phosphate, cationic polymers.'},{t:'choose',q:'Which viral vector has low immunogenicity and is used for gene therapy?',o:['AAV','HSV','Calcium phosphate'],c:0,r:'L2 s.30-33',e:'HSV targets neurons.'},{t:'banktf',l:2,cards:[7],n:3}]},
+  tet:{name:'Tet-Off mice',story:'A rack of mice labelled TET-RHZ, a water bottle marked “dox”.',steps:[{t:'choose',q:'The mice drink water with doxycycline. The target gene is…',o:['OFF: the Tet-repressor fusion leaves the DNA','ON','Deleted from the genome'],c:0,r:'L12 s.20-21',e:'No doxycycline: ON.'},{t:'order',p:'Making a transgenic mouse.',items:['Put the altered gene into ES cells','Inject the ES cells into an early embryo','A chimeric mouse is born','Breed it to get the line'],r:'L2 s.38-42',e:'Applications: gene therapy, antithrombin in goat milk, forensics.'},{t:'choose',q:'Why an inducible system instead of a knock-out?',o:['A knock-out of an essential gene would not survive','Knock-outs are not possible in mice','Doxycycline makes the gene stronger'],c:0,r:'L12 s.20-21',e:'Or cell-type-specific expression, overexpression, subtler changes.'},{t:'bankmcq',l:12,cards:[6],n:1}]},
+  rnai:{name:'Worm plates',story:'96-well plates of worms, each fed different bacteria.',steps:[{t:'choose',q:'You feed C. elegans E. coli that make dsRNA against gene X. Result?',o:['Knock-down: siRNAs degrade X mRNA; the gene is unchanged','Knock-out of X in the genome','Overexpression of X'],c:0,r:'L12 s.22-23',e:'Genome-wide screens, one gene per well.'},{t:'code',p:'Mutant collections.',dials:[{q:'Keio collection: deleted E. coli genes',a:3985}],r:'L12 s.22-23',e:'In-frame deletions of nearly all non-essential genes (3,985 of 4,288).'},{t:'banktf',l:12,cards:[7],n:3}]},
+  omics:{name:'Omics wall',story:'A wall chart with five layers, all mixed up.',steps:[{t:'match',p:'Which omics answers which question?',rows:[['Genomics','Which genes are there? (DNA sequencing)'],['Transcriptomics','Which genes are on? (RNA sequencing)'],['Proteomics','Which proteins are present? (mass spectrometry)'],['Metabolomics','Which reactions are happening? (small molecules)'],['Epigenomics','How is activity controlled without changing the sequence? (ChIP-seq)']],r:'L12 s.25-26',e:'Multi-omics combines the layers.'},{t:'bankmcq',l:12,cards:[8],n:2}]},
+  exam:{name:'Containment analysis',story:'The examiner\'s desk. The screen: “Answer like it is 22 January. Every lecture. No notes.”',steps:exS},
+  final:{name:'Greenhouse console',story:'The console: PROTOCOL Q3 can be lifted. On the screen, the PCR across the RHIZA ends of ten forest copies.',steps:[{t:'choose',q:'In 9 copies, both loxP sites point the same way; in 1 copy, one site has flipped. What will Cre do?',o:['Delete RHIZA from 9 copies; only invert it in the last one','Delete it from all 10','Invert it in all 10'],c:0,r:'L5 s.35-40',e:'Same orientation → deletion; opposite orientations → inversion.'},{t:'banktf',l:3,cards:[6],n:1}]}});
+ SYSLINES.unshift(
+  [w=>w.ending,'Q3 is lifted. Thank you for staying.'],
+  [w=>w.done.q_exam&&!w.ending,'The analysis is complete. The decision is yours, at the greenhouse console.'],
+  [w=>w.done.q_out&&!w.done.q_exam,'You are outside the building. Please come back. Please.']);
+ EVENTS.push(
+  {id:'ev_out',when:w=>w.done.q_out,run:()=>LAB.event('creak'),say:'Cold air and the smell of the forest. At the end of the path, a greenhouse glows purple.'},
+  {id:'ev_anim',when:w=>w.done.q_anim,run:()=>LAB.event('flicker'),say:'Under the main lab, a red night light. Something scratches inside a cage.'});
+}
+function endingW(){const w=wst();if(w.ending)return storyW('Greenhouse console','You already decided. Q3 is lifted; the doors are open.','OK');
+ const {ov,close}=overlay(`<p class="px nt">The last decision</p><p>Q3 can be lifted. M.'s Cre line is ready. What do you do?</p><div class="opts">${[['A','Release the Cre line into the forest'],['B','Keep RHIZA and seal the greenhouse'],['C','Publish everything and let others decide']].map(([k,t])=>`<button class="opt" data-k="${k}">${esc(t)}</button>`).join('')}</div>`);
+ ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;w.ending=k;w.secrets['sec_end'+k]=1;save();ov.remove();LAB.event('slam');const s=W.secrets.find(x=>x.id==='sec_end'+k);hud();storyW(s.title,s.text+'\n\n*Thank you for playing. Every lock will still close again on the review calendar until the exam: keep reopening them from memory.*','Back to the night')})}
+
 const avail=()=>{const w=wst();return W.quests.filter(q=>!w.done[q.id]&&q.pre.every(p=>w.done[p]))};
 function nightTasks(){const w=wst(),d=today();if(!w.night){w.night={d,list:[],extra:0};w.nights=(w.nights||0)+1}
  const cap=3+w.night.extra;for(const q of avail()){if(w.night.list.length>=cap)break;if(!w.night.list.includes(q.id))w.night.list.push(q.id)}save();return w.night.list}
 const nightDoneNow=()=>{const w=wst(),l=nightTasks();return l.length>0&&l.every(id=>w.done[id])};
 let LAB=null,LABP=null,TGT=null;
 
-function escape(){stopTick();initFloor1();initFloor2();const w=wst();SC.walk(null);$('#scene').style.display='none';document.body.classList.add('fp');nightTasks();
+function escape(){stopTick();initFloor1();initFloor2();initFloor3();const w=wst();document.body.classList.add('fp');nightTasks();
  const coarse=matchMedia('(pointer:coarse)').matches;
  V().innerHTML=`<div id="lab3"></div><div class="hud panel fpH" id="hud"></div><div class="xh" aria-hidden="true"></div><div class="tgt" id="tgt" hidden></div><div class="bag" id="bag" aria-label="Carried items"></div>
  <div class="clickin" id="ci"><div class="panel pmenu"><p class="px nt" id="cit">${w.entered?'Paused':(coarse?'Tap to start':'Enter the lab')}</p>
@@ -1417,12 +947,12 @@ function escape(){stopTick();initFloor1();initFloor2();const w=wst();SC.walk(nul
  const fromMenu=f=>()=>{ci.hidden=true;f()};$('#cnb').onclick=fromMenu(()=>notebookW());$('#cjo').onclick=fromMenu(()=>secretsPanel());$('#cbag').onclick=fromMenu(()=>bagPanel());$('#chub').onclick=()=>{savePos();location.hash='hub'};
  $('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js?v=25'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=27'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
    {id:'pad_clone',kind:'pad',spot:'pad_clone',done:!!w.doors.d_clone},{id:'pad_cold',kind:'pad',spot:'pad_cold',done:!!w.doors.d_cold},{id:'pad_exit',kind:'pad',spot:'pad_exit'},
-   ...W.quests.filter(q=>q.obj.startsWith('pad_')&&q.obj!=='pad_clone').map(q=>({id:q.obj,kind:'pad',spot:q.obj,done:!!w.done[q.id]})),
+   ...W.quests.filter(q=>q.obj.startsWith('pad_')&&q.obj!=='pad_clone'&&q.obj!=='pad_exit').map(q=>({id:q.obj,kind:'pad',spot:q.obj,done:!!w.done[q.id]})),
    {id:'terminal',kind:'terminal',spot:'terminal'},{id:'terminal2',kind:'terminal',spot:'terminal2'},
    ...(W.clues||[]).map(c=>({id:c.id,kind:'clue',spot:c.spot})),
    ...['st_nano',...W.quests.filter(q=>q.obj.startsWith('st_')&&q.obj!=='st_freezer').map(q=>q.obj)].map(id=>({id,kind:'station',spot:id})),{id:'st_freezer',kind:'station',spot:'f_freezer'}];
@@ -1444,7 +974,7 @@ function label(t){const w=wst();if(t.kind==='note'){const n=W.notes.find(x=>x.id
  if(t.kind==='secret')return 'Something on the floor';if(t.kind==='terminal')return 'Building terminal';
  if(t.kind==='lock'){const q=W.quests.find(q=>q.obj===t.id);return LK[q.lock].name+(w.done[q.id]?' (done)':'')}
  if(t.kind==='clue')return 'Sticky note';
- if(t.kind==='pad')return {pad_clone:'Cloning room door',pad_cold:'Cold room door',pad_exit:'Emergency exit',pad_up:'Floor 1 door',pad_dark:'Darkroom door release',pad_arch:'Archive vault',pad_f2:'Floor 2 door',pad_tech:'Technical room door',pad_vault2:'M.\'s locker'}[t.id];
+ if(t.kind==='pad')return {pad_clone:'Cloning room door',pad_cold:'Cold room door',pad_exit:'Emergency exit',pad_up:'Floor 1 door',pad_dark:'Darkroom door release',pad_arch:'Archive vault',pad_f2:'Floor 2 door',pad_tech:'Technical room door',pad_vault2:'M.\'s locker',pad_anim:'Animal facility door'}[t.id];
  if(t.kind==='station'){const q=W.quests.find(q=>q.obj===t.id);return q?LK[q.lock].name+(w.done[q.id]?' (done)':''):'NanoDrop'}return ''}
 function hud(){const w=wst(),l=nightTasks(),done=l.filter(id=>w.done[id]).length,nNotes=Object.keys(w.notes).length,nSec=Object.keys(w.secrets).length,dr=dueReviews();
  $('#hud').innerHTML=`<div class="hrow"><div class="grow"><p class="px nt">Night ${w.nights}</p><p class="mute sm">${done}/${l.length} tasks${nightDoneNow()?' · night complete: see the terminal':''}</p></div><button class="b sm2" id="hb">Notes ${nNotes}</button><button class="b sm2" id="hs">Journal ${nSec}/${W.secrets.length}</button><span class="tokc" title="Hint tokens">◆ ${tok()}</span><button class="b sm2" data-go="hub">More</button></div>
@@ -1466,7 +996,8 @@ function useObj(id,kind){const w=wst();
  if(kind==='note')return readW(id);
  if(kind==='secret'){const s=W.secrets.find(x=>x.id===id);if(!w.secrets[id]){w.secrets[id]=1;w.tok=tok()+1}save();LAB.setObj(id,{hidden:true});hud();LAB.event('creak');return storyW('Found: '+s.title,s.text.replace(/\n/g,'  \n')+'\n\n*+1 hint token ◆ (it is in your journal now)*','Keep it')}
  if(kind==='terminal')return terminal();
- if(id==='pad_exit')return storyW('Emergency exit','The keypad shows: “SEALED. Opens when all work in the building is done.”','Back');
+ if(id==='pad_exit'){const q=qOf('q_out');if(q&&q.pre.every(p=>w.done[p]))return padCode(q);return storyW('Emergency exit','The keypad shows: “SEALED. Q3 in force.”','Back')}
+ if(id==='st_final'&&w.done.q_final)return endingW();
  if(id==='pad_cold')return w.doors.d_cold?storyW('Cold room door','Open.','OK'):storyW('Cold room door','No power. The display reads: “COLD ROOM — breaker OFF”.','Back');
  if(id==='pad_clone')return padClone();
  if(kind==='clue'){const c=W.clues.find(x=>x.id===id);w.clues=w.clues||{};w.clues[id]=1;save();hud();return storyW('Sticky note',c.text+'\n\n*Kept in your journal.*','OK')}
@@ -1525,9 +1056,10 @@ function runLock(q,review){const w=wst(),L0=LK[q.lock],L={...L0,steps:expandStep
  intro()}
 function completeQ(q,mist,quiet,after){const w=wst(),sc=starsOf(mist);w.done[q.id]=sc;if(isReview(q))schedule(q);const fx=q.fx;let msg=[];
  if(fx.take)w.bag=w.bag.filter(i=>!fx.take.includes(i));if(fx.give){for(const i of fx.give)if(!w.bag.includes(i))w.bag.push(i);msg.push('Added to your bag: '+fx.give.map(i=>W.items[i].name).join(', ')+'.')}
- if(fx.power){w.power[fx.power]=true;LAB.setPower(fx.power,true);msg.push({main:'The main lab lights come back on.',cold:'Down in the basement, the cold room powers up.',clone:'The cloning room lights come on.',prod:'High above, the production hall lights come on one row after the other.',prot:'The protein room lights flicker on. The cold cabinet starts humming.',instr:'Behind the instrument-hall door, the magnet console wakes up.',tech:'The basement tubes buzz on. The pumps start again.'}[fx.power])}
- if(fx.door){w.doors[fx.door]=true;LAB.setDoor(fx.door,true);msg.push({d_clone:'The cloning room door slides open.',d_cold:'The cold room door unlocks.',d_instr:'With the purified protein, the instrument-hall door unlocks.',d_arch:'A relay clicks: the archive door is free.'}[fx.door])}
+ if(fx.power){w.power[fx.power]=true;LAB.setPower(fx.power,true);msg.push({main:'The main lab lights come back on.',cold:'Down in the basement, the cold room powers up.',clone:'The cloning room lights come on.',prod:'High above, the production hall lights come on one row after the other.',prot:'The protein room lights flicker on. The cold cabinet starts humming.',instr:'Behind the instrument-hall door, the magnet console wakes up.',tech:'The basement tubes buzz on. The pumps start again.',green:'The greenhouse fans start; white lights come on above the tables.',anim:'The animal facility lights come on. The cages rustle.',exam:'Under the main lab, rows of tubes light up an exam hall.'}[fx.power])}
+ if(fx.door){w.doors[fx.door]=true;LAB.setDoor(fx.door,true);msg.push({d_clone:'The cloning room door slides open.',d_cold:'The cold room door unlocks.',d_instr:'With the purified protein, the instrument-hall door unlocks.',d_arch:'A relay clicks: the archive door is free.',d_exit:'The emergency exit swings open onto the forest.',d_anim:'The animal facility door unlocks.',d_exam:'Somewhere under the main lab, a door unlocks.'}[fx.door])}
  if(fx.code){w.codes[fx.code]=1;msg.push(after||'')}
+ if(fx.ending){const t=setInterval(()=>{if(!document.querySelector('.pz')){clearInterval(t);endingW()}},400)}
  if(fx.secret){w.secrets[fx.secret]=1;const s=W.secrets.find(x=>x.id===fx.secret);msg.push(`You found something: **${s.title}**. “${s.text}”`)}
  if(q.obj.startsWith('k_'))LAB.setObj(q.obj,{done:true});if(q.obj==='pad_clone')LAB.setObj('pad_clone',{done:true});if(fx.door==='d_cold')LAB.setObj('pad_cold',{done:true});
  const wasDone=nightDoneNow();save();nightTasks();hud();bagUI();stations();sfx.win();
@@ -1615,8 +1147,8 @@ function pSanger(body,q,next){const col={A:'#5fd38a',C:'#6aa8ff',G:'#ffd36a',T:'
  body.querySelector('#sgo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.preventDefault())go()};inp.focus()}
 /* ===== router ===== */
 function route(){if(!D)return;stopTick();{const pw=new URLSearchParams(location.search).get('power');SC.power(pw!=null?+pw:S.last===today()?8:0)}const sp=$('#sndp');if(sp)sp.hidden=true;const h=location.hash.slice(1)||'home';scrollTo(0,0);
- if(h!=='home'){SC.walk(null);if(typeof LAB!=='undefined'&&LAB){LAB.dispose();LAB=null}$('#scene').style.display='';document.body.classList.remove('fp')}
- ({home:escape,hub:home,arcade,progress,daily:playDaily,grid:()=>playGrid({lecs:filt(),title:'Grid of 8',onEnd:gridEnd('Grid of 8',()=>route())}),pop:()=>playPN('pop'),niche:()=>playPN('niche'),order:()=>playDuel('order'),size:()=>playDuel('size'),seq:playSeq,tf:playBlitz,mcq:playMCQ,open:()=>playOpen(),review:playReview,exam:playExam,prof:playProf,battle:playBattle,cards:album}[h]||home)();pills()}
+ if(h!=='home'){if(typeof LAB!=='undefined'&&LAB){LAB.dispose();LAB=null}document.body.classList.remove('fp')}
+ ({home:escape,hub:progress,progress}[h]||escape)();pills()}
 addEventListener('hashchange',route);
 load();pills();
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;buildIdx();route();sync()}).catch(()=>{$('#ld').textContent='Could not load the questions. Reload the page.'});
