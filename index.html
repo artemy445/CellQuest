@@ -1327,7 +1327,7 @@ function escape(){stopTick();initFloor1();const w=wst();SC.walk(null);$('#scene'
  hud();bagUI();
  const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};$('#sensl').onclick=ev=>ev.stopPropagation();$('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bl').onclick=ev=>ev.stopPropagation();$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js?v=13'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=14'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
@@ -1408,8 +1408,8 @@ function challenge(){const w=wst(),read=W.notes.filter(n=>w.notes[n.id]);if(!rea
  else{body.innerHTML=`<p class="qp">True or false?</p><p>${esc(q.s)}</p><div class="row"><button class="b opt" data-v="1">True</button><button class="b opt" data-v="0">False</button></div>`;body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{body.querySelectorAll('.opt').forEach(x=>x.disabled=true);const ok=(b.dataset.v==='1')===!!q.a;b.classList.add(ok?'ok':'ko');(ok?sfx.ok:sfx.ko)();done(ok)})}}
 function padCode(q){const w=wst();if(w.done[q.id])return storyW(q.title,'Open.','OK');if(!q.pre.every(p=>w.done[p]))return storyW(q.title,'The keypad is dead for now.','Back');
  const cl=q.pad.clues?(W.clues||[]).filter(c=>(w.clues||{})[c.id]).map(c=>`<li>${esc(c.text)}</li>`).join(''):'';
- const {ov,close}=overlay(`<p class="px nt">${esc(q.title)}</p><p>${esc(q.pad.ask)}</p>${q.pad.clues?`<ul class="clues">${cl||'<li>No sticky note found yet.</li>'}</ul>`:''}<div class="answer"><input id="pc" inputmode="numeric" autocomplete="off" aria-label="Code"><button class="p" id="pgo">Enter</button></div><p class="mute sm" id="pm"></p>`);
- const inp=ov.querySelector('#pc');inp.focus();const go=()=>{if(inp.value.trim()===q.pad.code){LAB.sfx.blip(1200,.12,'sine',.1);ov.remove();completeQ(q,0,true)}else{LAB.sfx.blip(180,.2,'square',.08);ov.querySelector('#pm').textContent=q.pad.miss}};
+ const {ov,close}=overlay(`<p class="px nt">${esc(q.title)}</p><p>${esc(q.pad.ask)}</p>${q.pad.clues?`<ul class="clues">${cl||'<li>No sticky note found yet.</li>'}</ul>`:''}<div class="answer"><input id="pc" inputmode="numeric" autocomplete="off" aria-label="Code"><button class="p" id="pgo">Enter</button></div><p class="mute sm" id="pm"></p><button class="b" id="pleave">Leave (Esc)</button>`);
+ ov.querySelector('#pleave').onclick=close;const inp=ov.querySelector('#pc');inp.focus();const go=()=>{if(inp.value.trim()===q.pad.code){LAB.sfx.blip(1200,.12,'sine',.1);ov.remove();completeQ(q,0,true)}else{LAB.sfx.blip(180,.2,'square',.08);ov.querySelector('#pm').textContent=q.pad.miss}};
  ov.querySelector('#pgo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}}}
 let darkT=null;
 function padDark(){const w=wst(),q=qOf('q_darkdoor');if(w.done[q.id])return storyW('Darkroom door release','The darkroom door stays open now.','OK');if(!q.pre.every(p=>w.done[p]))return storyW('Darkroom door release','No power.','Back');
@@ -1417,8 +1417,8 @@ function padDark(){const w=wst(),q=qOf('q_darkdoor');if(w.done[q.id])return stor
   if(inside){darkT=null;LAB.sfx.blip(1200,.12,'sine',.1);completeQ(q,0,true);return}if(performance.now()-t0>lim){darkT=null;LAB.setDoor('d_dark',false);LAB.sfx.blip(160,.25,'square',.08);storyW('Too slow','The darkroom door slams shut. Press the button and run (Shift).','Try again');return}darkT=requestAnimationFrame(tick)};darkT=requestAnimationFrame(tick)}
 function padClone(){const w=wst();if(w.doors.d_clone)return storyW('Cloning room door','Open.','OK');
  if(!w.codes.clone)return storyW('Cloning room door','A keypad asks for a code. You don\'t know it yet.','Back');
- const {ov,close}=overlay(`<p class="px nt">Cloning room door</p><p>The microscope screen said: “last code: number of bp wrapped around one nucleosome.” From memory:</p><div class="answer"><input id="pc" inputmode="numeric" autocomplete="off" aria-label="Door code"><button class="p" id="pgo">Enter</button></div><p class="mute sm" id="pm"></p>`);
- const inp=ov.querySelector('#pc');inp.focus();const go=()=>{if(inp.value.trim()==='147'){LAB.sfx.blip(1200,.12,'sine',.1);ov.remove();completeQ(qOf('q_door'),0,true)}else{LAB.sfx.blip(180,.2,'square',.08);ov.querySelector('#pm').textContent='Wrong code. Think of the nucleosome.'}};
+ const {ov,close}=overlay(`<p class="px nt">Cloning room door</p><p>The microscope screen said: “last code: number of bp wrapped around one nucleosome.” From memory:</p><div class="answer"><input id="pc" inputmode="numeric" autocomplete="off" aria-label="Door code"><button class="p" id="pgo">Enter</button></div><p class="mute sm" id="pm"></p><button class="b" id="pleave">Leave (Esc)</button>`);
+ ov.querySelector('#pleave').onclick=close;const inp=ov.querySelector('#pc');inp.focus();const go=()=>{if(inp.value.trim()==='147'){LAB.sfx.blip(1200,.12,'sine',.1);ov.remove();completeQ(qOf('q_door'),0,true)}else{LAB.sfx.blip(180,.2,'square',.08);ov.querySelector('#pm').textContent='Wrong code. Think of the nucleosome.'}};
  ov.querySelector('#pgo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}}}
 
 function expandSteps(steps){const out=[];for(const s of steps){if(s.t==='bankmcq'){const pool=shuf((L(s.l).mcq||[]).filter(x=>s.cards.includes(x.n)));for(const x of pool.slice(0,s.n))out.push({t:'choose',q:x.q,o:x.o,c:x.c,e:x.e,r:x.r||('L'+s.l)})}
