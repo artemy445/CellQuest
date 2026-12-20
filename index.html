@@ -1215,12 +1215,12 @@ let LAB=null,LABP=null,TGT=null;
 function escape(){stopTick();const w=wst();SC.walk(null);$('#scene').style.display='none';document.body.classList.add('fp');nightTasks();
  const coarse=matchMedia('(pointer:coarse)').matches;
  V().innerHTML=`<div id="lab3"></div><div class="hud panel fpH" id="hud"></div><div class="xh" aria-hidden="true"></div><div class="tgt" id="tgt" hidden></div><div class="bag" id="bag" aria-label="Carried items"></div>
- <div class="clickin" id="ci"><div class="panel"><p class="px nt">${coarse?'Tap to start':'Click to enter'}</p><p class="mute">${coarse?'Drag to look · arrows to walk · tap what glows':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> use · <b>N</b> notebook · <b>I</b> bag · <b>Esc</b> free the mouse'}</p><p class="mute sm">Tonight's tasks are on the green terminal, on the desk by the west windows.</p><label class="sens" id="sensl">Look sensitivity <input type="range" id="sens" min="0.4" max="2.5" step="0.1" value="${S.sens||1}"></label></div></div>
+ <div class="clickin" id="ci"><div class="panel"><p class="px nt">${coarse?'Tap to start':'Click to enter'}</p><p class="mute">${coarse?'Drag to look · arrows to walk · tap what glows':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> use · <b>N</b> notebook · <b>I</b> bag · <b>Esc</b> free the mouse'}</p><p class="mute sm">Tonight's tasks are on the green terminal, on the desk by the west windows.</p><label class="sens" id="sensl">Look sensitivity <input type="range" id="sens" min="0.4" max="2.5" step="0.1" value="${S.sens||1}"></label><label class="sens" id="bl"><input type="checkbox" id="bloom" ${S.bloom!==false?'checked':''}> Light glow (turn off if it lags)</label></div></div>
  ${coarse?`<div class="dpad"><button data-k="f" aria-label="Forward">▲</button><button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button></div>`:''}`;
  hud();bagUI();
- const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};$('#sensl').onclick=ev=>ev.stopPropagation();$('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};
+ const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};$('#sensl').onclick=ev=>ev.stopPropagation();$('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bl').onclick=ev=>ev.stopPropagation();$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js?v=4'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=5'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
@@ -1228,7 +1228,7 @@ function escape(){stopTick();const w=wst();SC.walk(null);$('#scene').style.displ
    {id:'terminal',kind:'terminal',spot:'terminal'},
    ...['st_extract','st_pcr','st_gel','st_clone','st_nano'].map(id=>({id,kind:'station',spot:id})),{id:'st_freezer',kind:'station',spot:'f_freezer'}];
   const st=w.pos||{x:-6.2,z:2.7,y:0,yaw:Math.PI/2};
-  LAB=mod.start({container:$('#lab3'),sens:()=>S.sens||1,noRender:/norender/.test(location.search),objects:objs,power:w.power,doors:w.doors,start:st,snd:()=>({amb:S.snd?S.snd.amb!==false:true,fx:S.snd?S.snd.fx!==false:true}),
+  LAB=mod.start({container:$('#lab3'),sens:()=>S.sens||1,gfx:()=>({bloom:S.bloom!==false}),noRender:/norender/.test(location.search),objects:objs,power:w.power,doors:w.doors,start:st,snd:()=>({amb:S.snd?S.snd.amb!==false:true,fx:S.snd?S.snd.fx!==false:true}),
    onTarget:t=>{TGT=t;const el=$('#tgt');if(!el)return;el.hidden=!t;if(t)el.innerHTML=`${coarse?'Tap':'<b>E</b>'} · ${esc(label(t))}`},
    onUse:(id,kind)=>useObj(id,kind),onNotebook:()=>notebookW(),onBag:()=>bagPanel(),
    onLockChange:l=>{if(!l&&!document.querySelector('.pz'))ci.hidden=false;else if(l)ci.hidden=true},
