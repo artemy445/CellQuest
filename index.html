@@ -215,7 +215,7 @@ body.fp .top{position:relative;z-index:3}
 .sens{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:var(--ink)}.sens input{width:140px}
 .lbl{font-weight:800;margin:4px 0 0!important}
 .held{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;align-items:flex-end;pointer-events:none;background:linear-gradient(to top,rgba(3,5,14,.55),rgba(3,5,14,0) 60%)}
-.held .sheet{pointer-events:auto;width:min(620px,84vw);max-height:84vh;overflow:auto;background:#f7f2e6;color:#1d1a14;border-radius:4px;padding:18px 22px 24px;margin-bottom:120px;display:grid;gap:10px;box-shadow:0 30px 60px rgba(0,0,0,.55);transform:rotate(-1.2deg);animation:lift .35s cubic-bezier(.2,.8,.3,1)}
+.held .sheet{pointer-events:auto;width:min(620px,88vw);max-height:84vh;overflow:auto;background:#f4efe2;color:#1d1a14;border-radius:2px;padding:18px 22px 24px;margin-bottom:6vh;display:grid;gap:10px;box-shadow:0 30px 60px rgba(0,0,0,.55);transform:rotate(-1.2deg);animation:lift .35s cubic-bezier(.2,.8,.3,1)}
 .held .sheet .note{border:none;background:transparent;padding:0;border-left:none}.held .sheet p{margin:0}
 .held .g{justify-self:start;background:#1f8f76;color:#fff;border:2px solid #136b58;box-shadow:none}
 .held .hand{position:fixed;bottom:0;width:min(110px,16vw);pointer-events:none;animation:lift .35s cubic-bezier(.2,.8,.3,1)}
@@ -1220,7 +1220,7 @@ function escape(){stopTick();const w=wst();SC.walk(null);$('#scene').style.displ
  hud();bagUI();
  const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};$('#sensl').onclick=ev=>ev.stopPropagation();$('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=4'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
@@ -1276,7 +1276,7 @@ function useObj(id,kind){const w=wst();
  runLock(q)}
 const HANDS=`<svg class="hand l" viewBox="0 0 120 150" aria-hidden="true"><path d="M10 150 L18 70 Q22 50 40 48 L92 40 Q104 39 104 50 Q104 58 94 60 L70 64 L100 62 Q112 62 112 73 Q112 82 100 83 L72 86 L98 86 Q108 87 107 97 Q106 106 96 106 L70 107 L88 109 Q97 111 95 119 Q93 127 84 126 L52 124 Q46 140 44 150 Z" fill="#e7b48f" stroke="#9a6a4a" stroke-width="2"/><path d="M0 150 L6 96 Q30 88 52 100 L48 150 Z" fill="#f4f2ec" stroke="#c9c3b5" stroke-width="2"/></svg><svg class="hand r" viewBox="0 0 120 150" aria-hidden="true"><g transform="translate(120 0) scale(-1 1)"><path d="M10 150 L18 70 Q22 50 40 48 L92 40 Q104 39 104 50 Q104 58 94 60 L70 64 L100 62 Q112 62 112 73 Q112 82 100 83 L72 86 L98 86 Q108 87 107 97 Q106 106 96 106 L70 107 L88 109 Q97 111 95 119 Q93 127 84 126 L52 124 Q46 140 44 150 Z" fill="#e7b48f" stroke="#9a6a4a" stroke-width="2"/><path d="M0 150 L6 96 Q30 88 52 100 L48 150 Z" fill="#f4f2ec" stroke="#c9c3b5" stroke-width="2"/></g></svg>`;
 function readW(id){const w=wst(),x=W.notes.find(q=>q.id===id),first=!w.notes[id];w.notes[id]=1;if(first)learnNote(x.l,x.card);save();LAB.setObj(id,{read:true});hud();LAB.pause(1);document.body.classList.add('reading');
- const ov=document.createElement('div');ov.className='held';ov.innerHTML=`<div class="sheet">${first?'<p class="mute sm">Note found</p>':''}${noteFull(x)}<p class="mute sm">Read it now: at the locks, your notebook stays shut.</p><button class="g" id="nok">Put it in the notebook</button></div>${HANDS}`;document.body.appendChild(ov);
+ const ov=document.createElement('div');ov.className='held';ov.innerHTML=`<div class="sheet">${first?'<p class="mute sm">Note found</p>':''}${noteFull(x)}<p class="mute sm">Read it now: at the locks, your notebook stays shut.</p><button class="g" id="nok">Put it in the notebook</button></div>`;document.body.appendChild(ov);
  const close=()=>{document.body.classList.remove('reading');ov.classList.add('out');setTimeout(()=>ov.remove(),260);LAB.pause(0);LAB.resume()};const k=ov.querySelector('#nok');k.focus();k.onclick=close;ov.addEventListener('keydown',ev=>{if(ev.key==='Escape'||ev.key==='e'||ev.key==='E'){ev.preventDefault();close()}})}
 function terminal(){const w=wst(),l=nightTasks(),nd=nightDoneNow();
  const {ov,close}=overlay(`<div class="term"><p>BUILDING SYSTEM v2.3 · NIGHT ${w.nights}</p><p>&gt; tonight's tasks</p>${l.map(id=>{const q=qOf(id);return `<p class="${w.done[id]?'tdone':''}">[${w.done[id]?'x':' '}] ${esc(q.title.toUpperCase())}<br><span>${esc(q.term)}</span><br><span class="tw">→ ${esc(q.where)}</span></p>`}).join('')}${nd?`<p>&gt; all tasks done for tonight. Come back tomorrow night.</p>`:''}${!l.length?'<p>&gt; no task available. More of the building opens soon.</p>':''}</div><div class="row">${nd&&avail().length?'<button class="b" id="more">One more task tonight</button>':''}<button class="g" id="tk">Close</button></div>`);
