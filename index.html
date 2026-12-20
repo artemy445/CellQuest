@@ -202,6 +202,15 @@ body.fp .top{position:relative;z-index:3}
 .warn{background:#fff4dc;border:2px solid #e0a53a;border-radius:6px;padding:8px 10px}
 .pz{z-index:20}
 </style>
+<style>
+.tasks{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:2px;font-size:14px}.tasks li.ok{color:#8af5a0}.tasks .mute{font-size:12px}
+.bag{position:fixed;right:12px;bottom:14px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60vw;pointer-events:none}
+.bi{background:rgba(8,13,32,.82);color:#fff;border:1px solid #4a5480;border-radius:14px;padding:4px 10px;font-size:13px;display:flex;align-items:center;gap:6px}.bi i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.term{background:#071510;color:#7dffb0;font-family:ui-monospace,monospace;font-size:14px;padding:12px;border-radius:6px;display:grid;gap:10px;border:2px solid #1f8f76}.term span{color:#b8f5d0}.term .tw{color:#ffd98a}.term .tdone{opacity:.55;text-decoration:line-through}
+.secret{background:#eef5e4;border:2px solid #8fbf6a;border-radius:6px;padding:10px 12px;display:grid;gap:4px;font-style:italic}.secret .px{font-style:normal;color:#3d6b22}.secret.locked{opacity:.6;background:#f0ede4;border-color:#d8cfbb}
+.pzin .chipb.on{border-color:#1f8f76;background:#e6f5ef}
+@media (max-width:560px){.tasks .mute{display:none}.bag{max-width:70vw;bottom:150px}}
+</style>
 <main id="view"><div class="panel hero"><p class="px" style="font-size:22px">Powering up the lab…</p><p class="mute" id="ld">Loading 137 notes and ~600 questions.</p></div></main>
 </div>
 
@@ -621,7 +630,7 @@ const need=l=>Math.round(120*l*l+80*l);
 const level=()=>{let lv=0;while(S.xp>=need(lv+1))lv++;return lv};
 function addXP(n){S.xp+=Math.max(0,Math.round(n));pills()}
 function rec(id,ok){const s=S.st[id]||[0,0,0,0];if(ok){s[0]++;if(s[1]>0)s[2]=Math.min(5,s[2]+1)}else{s[1]++;s[2]=0}s[3]=dayNum()+[1,1,2,4,8,16][s[2]];S.st[id]=s}
-function pills(){$('#pills').innerHTML=`<span class="pill">Streak <b style="color:var(--gold)">${S.streak}</b> · <b style="color:var(--glow)">${S.xp}</b> XP</span>`}
+function pills(){$('#pills').innerHTML=`<span class="pill">Streak <b style="color:var(--gold)">${S.streak}</b> night${S.streak===1?'':'s'}</span>`}
 function sndPanel(){const p=$('#sndp');p.innerHTML=`<p class="px" style="margin:0 0 6px">Sound</p>${[['mus','Music'],['amb','Lab ambience'],['fx','Effects and robot']].map(([k,t])=>`<label class="tog"><input type="checkbox" data-k="${k}" ${S.snd[k]?'checked':''}> ${t}</label>`).join('')}`;p.querySelectorAll('input').forEach(i=>i.onchange=()=>{S.snd[i.dataset.k]=i.checked;save();AU.start();AU.apply()})}
 $('#snd').onclick=e=>{e.stopPropagation();AU.start();const p=$('#sndp');p.hidden=!p.hidden;$('#snd').setAttribute('aria-expanded',!p.hidden);if(!p.hidden)sndPanel()};
 document.addEventListener('click',e=>{const p=$('#sndp');if(p&&!p.hidden&&!p.contains(e.target)&&e.target!==$('#snd')){p.hidden=true}});
@@ -1084,81 +1093,219 @@ const LOCKMAP={extract:['k_extract',['n_extract']],chargaff:['k_gel',['n_nucleo'
 CH[1].st.forEach(s=>{s.spot=LOCKMAP[s.id][0];s.needs=LOCKMAP[s.id][1]});
 CH[1].intro='23:04. The doors locked with the lights still off. You are alone in the lab. Notes are scattered around: read them, they are all you will have. The locks are elsewhere, and once you stand at a lock **your notebook stays shut**. Solve a lock and its zone lights up. Light all eight zones and the exit to the forest will open.';
 
-let LAB=null,LABP=null;
-function haveNote(n,id){return !!(est(n).notes||{})[id]}
-function escape(){stopTick();const n=curNight(),ch=CH[n],e=est(n),memo=!!(EZ&&EZ.memo&&EZ.n===n);EZ={n,memo};e.notes=e.notes||{};
- SC.walk(null);$('#scene').style.display='none';document.body.classList.add('fp');
- const lit=litOf(n,memo),found=ch.notes.filter(x=>haveNote(n,x.id)).length,left=Math.max(1,daysLeft()),todo=NIGHTS-nightsDone(),pace=todo?left/todo:0,coarse=matchMedia('(pointer:coarse)').matches;
- V().innerHTML=`<div id="lab3"></div>
- <div class="hud panel fpH">
-  <div class="hrow"><div class="grow"><p class="px nt">Night ${n}${memo?' · memory run':''}</p><p class="mute sm hsub">${esc(lname(ch.lec))} · ${esc(ch.title)}</p></div><button class="b sm2" id="hb">Notes ${memo?'—':found+'/'+ch.notes.length}</button><button class="b sm2" data-go="cards">Cards${S.packs?` <span class="badge">${S.packs}</span>`:''}</button><button class="b sm2" data-go="hub">More</button></div>
-  <div class="bulbs" aria-label="${lit} of 8 zones lit">${zonesOf(n,memo).map(z=>`<i class="${z?'on':''}"></i>`).join('')}<span class="mute sm" id="litn">${lit}/8 zones lit</span>${e.fin&&!memo?'<button class="p sm2" id="mr">Memory run</button>':''}${memo?'<button class="b sm2" id="mx">Leave run</button>':''}</div>
-  <p class="mute sm pace">${daysLeft()>0?`Exam in ${daysLeft()} days · ${nightsDone()}/${NIGHTS} nights escaped · pace: ${pace>=1?`1 night every ${pace<1.5?'day':Math.floor(pace)+' days'}`:`${Math.ceil(1/pace)} nights a day`}`:''}</p>
- </div>
- <div class="xh" aria-hidden="true"></div><div class="tgt" id="tgt" hidden></div>
- <div class="clickin" id="ci"><div class="panel"><p class="px nt">${coarse?'Tap to start':'Click to enter the lab'}</p><p class="mute">${coarse?'Drag to look around · arrows to walk · tap a glowing note or a red keypad':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run · <b>E</b> read / open · <b>N</b> notebook · <b>Esc</b> free the mouse'}</p></div></div>
- ${coarse?`<div class="dpad"><button data-k="f" aria-label="Forward">▲</button><button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button></div>`:''}`;
- V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();location.hash=b.dataset.go});
- $('#hb').onclick=()=>notebook3(n);
- if($('#mr'))$('#mr').onclick=()=>{EZ={n,memo:true};escape();setTimeout(()=>storyBox3('Memory run','Same night, same locks, all lights off. The notes are gone from the lab and the notebook stays shut: solve every lock from memory.','Go'),50)};
- if($('#mx'))$('#mx').onclick=()=>{EZ={n,memo:false};escape()};
- const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};
- if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/lab3d.js'))).then(mod=>{if(location.hash.replace('#','')!=='home'&&location.hash!==''&&location.hash!=='#')return;if(LAB){LAB.dispose();LAB=null}
-  const tgt=$('#tgt');
-  LAB=mod.start({container:$('#lab3'),
-   notes:memo?[]:ch.notes.map(x=>({id:x.id,spot:x.spot,label:x.title,read:haveNote(n,x.id)})),
-   locks:ch.st.map(s=>({id:s.id,spot:s.spot,label:s.name,done:bagOf(n,memo)[s.id]!=null})),
-   onTarget:t=>{tgt.hidden=!t;if(t)tgt.innerHTML=`${coarse?'Tap':'<b>E</b>'} · ${t.type==='note'?(t.read?'Reread':'Read')+': '+esc(t.label):esc(t.label)+(t.done?' (solved)':'')}`},
-   onRead:id=>readNote(n,id),onLock:id=>openLock(n,id),onNotebook:()=>notebook3(n),
-   onLockChange:l=>{if(!l&&!document.querySelector('.pz'))ci.hidden=false;else if(l)ci.hidden=true},
-   onExit:()=>nightDone(n,memo)});
-  LAB.setZones(e.fin&&!memo?Array(8).fill(1):zonesOf(n,memo),true);if(e.fin&&!memo)LAB.openDoor();
-  if(litOf(n,memo)>=8&&bagOf(n,memo).door!=null)LAB.openDoor();
-  document.querySelectorAll('.dpad button').forEach(b=>{const k=b.dataset.k,on=v=>ev=>{ev.preventDefault();LAB.setKey(k,v)};b.addEventListener('pointerdown',on(1));b.addEventListener('pointerup',on(0));b.addEventListener('pointerleave',on(0));b.addEventListener('pointercancel',on(0))});
-  if(!e.seen){e.seen=1;save();storyBox3(`Night ${n}`,ch.intro,'Enter the lab',()=>{ci.hidden=true;LAB.resume()})}
- }).catch(err=>{V().insertAdjacentHTML('beforeend',`<div class="panel" style="margin-top:12px"><p>The 3D lab could not start on this device (${esc(String(err.message||err))}).</p></div>`)});
- pills()}
-
-function storyBox3(t,body,btn,after){LAB&&LAB.pause(1);const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin"><p class="px nt">${esc(t)}</p><div class="nbody">${mdp(body)}</div><button class="g" id="sbok">${esc(btn)}</button></div>`;document.body.appendChild(ov);const k=ov.querySelector('#sbok');k.focus();k.onclick=()=>{ov.remove();if(after)after();else if(LAB){LAB.pause(0);LAB.resume()}}}
 const mdp=s=>s.split(/\n/).map(l=>/^\d+\.\s/.test(l)?`<p class="li">${md(l)}</p>`:`<p>${md(l)}</p>`).join('');
 function noteFull(x){return `<div class="note"><p class="px">${esc(x.title)} <span class="src">${esc(x.r)}</span></p>${x.svg?SCH[x.svg]:''}<div class="nbody">${mdp(x.body)}</div></div>`}
-function readNote(n,id){const ch=CH[n],x=ch.notes.find(q=>q.id===id),e=est(n),first=!haveNote(n,id);e.notes=e.notes||{};e.notes[id]=1;if(first){learnNote(ch.lec,x.card);addXP(10);sfx.ok()}else sfx.click();save();LAB.markRead(id);
- const f=ch.notes.filter(q=>haveNote(n,q.id)).length;$('#hb').textContent=`Notes ${f}/${ch.notes.length}`;
- LAB.pause(1);const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin">${first?`<p class="mute sm">Note found · ${f}/${ch.notes.length}</p>`:''}${noteFull(x)}<p class="mute sm">Read it now: at the locks, your notebook stays shut.</p><button class="g" id="nok">Keep it in the notebook</button></div>`;document.body.appendChild(ov);const k=ov.querySelector('#nok');k.focus();k.onclick=()=>{ov.remove();LAB.pause(0);LAB.resume()}}
-function notebook3(n){if(document.querySelector('.pz'))return;const ch=CH[n],memo=EZ&&EZ.memo,got=ch.notes.filter(x=>haveNote(n,x.id));LAB&&LAB.pause(1);
- const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin"><div class="hrow"><p class="px nt grow">Notebook · ${esc(lname(ch.lec))}</p><button class="b sm2" id="nx" aria-label="Close">✕</button></div>${memo?'<p>Memory run: the notebook stays shut tonight.</p>':got.length?got.map(noteFull).join(''):'<p>Empty for now. Look for the glowing sheets around the lab.</p>'}${!memo&&got.length<ch.notes.length?`<p class="mute sm">${ch.notes.length-got.length} note${ch.notes.length-got.length>1?'s':''} still hidden in the lab.</p>`:''}</div>`;document.body.appendChild(ov);
- const close=()=>{ov.remove();LAB&&(LAB.pause(0),LAB.resume())};ov.querySelector('#nx').onclick=close;ov.querySelector('#nx').focus();ov.addEventListener('keydown',ev=>{if(ev.key==='Escape'||ev.key==='n'||ev.key==='N'||ev.key==='Tab'){ev.preventDefault();close()}})}
+/* ===== the building: free night exploration. Notes are found in the rooms, tasks come from the building terminal, locks never show the notebook. ===== */
+Object.assign(SCH,{
+ nucleo2:SCH.nucleo,
+ nucleosome:SVGW(170,`${AR}<path d="M20 120 C60 120 70 120 90 110" fill="none" stroke="#2f6fd0" stroke-width="5"/><ellipse cx="150" cy="95" rx="56" ry="40" fill="#ffd9a0" stroke="#1d1a14"/><text x="150" y="90" text-anchor="middle" font-weight="700">histone octamer</text><text x="150" y="106" text-anchor="middle" font-size="11">2 × H2A, H2B, H3, H4</text><path d="M90 110 C 100 40, 210 40, 210 95 C 210 140, 100 145, 98 90 C 96 55, 200 50, 212 112" fill="none" stroke="#2f6fd0" stroke-width="5"/><path d="M212 112 C 240 125 260 120 300 120" fill="none" stroke="#2f6fd0" stroke-width="5"/><ellipse cx="330" cy="118" rx="18" ry="14" fill="#ffd9a0" stroke="#1d1a14"/><text x="150" y="160" text-anchor="middle" font-weight="700">147 bp wrapped (1.7 turns)</text><text x="260" y="108" text-anchor="middle" font-size="11">linker DNA</text><text x="45" y="108" font-size="11">linker</text><text x="180" y="22" text-anchor="middle">repeat every ~200 bp · compacts DNA ~3×</text>`),
+ pcr:SVGW(190,`${AR}${[['1. Heat','strands separate','#ffd9a0'],['2. Cool','2 primers anneal','#cfe6d6'],['3. Synthesis','polymerase + 4 dNTPs','#9fc3e8']].map(([a,b,c],i)=>`<rect x="${14+i*116}" y="20" width="100" height="58" rx="8" fill="${c}" stroke="#1d1a14"/><text x="${64+i*116}" y="44" text-anchor="middle" font-weight="700">${a}</text><text x="${64+i*116}" y="62" text-anchor="middle" font-size="10.5">${b}</text>${i<2?`<line x1="${114+i*116}" y1="49" x2="${128+i*116}" y2="49" stroke="#1d1a14" marker-end="url(#ah)"/>`:''}`).join('')}<path d="M300 82 Q 180 120 64 82" fill="none" stroke="#1d1a14" marker-end="url(#ah)"/><text x="180" y="118" text-anchor="middle">repeat: each cycle doubles the amount</text>${[1,2,4,8].map((n,i)=>`<text x="${60+i*80}" y="150" text-anchor="middle" font-weight="700">${n}</text><text x="${60+i*80}" y="166" text-anchor="middle" font-size="10">${i?'after '+i+' cycle'+(i>1?'s':''):'start'}</text>`).join('')}<text x="180" y="184" text-anchor="middle" font-size="11">20–30 cycles → billions of copies</text>`),
+ gel:SVGW(210,`<rect x="60" y="20" width="240" height="160" fill="#2b3a5a" rx="6"/><text x="40" y="34" font-weight="700" fill="#1d1a14">−</text><text x="40" y="178" font-weight="700" fill="#1d1a14">+</text>${[90,150,210,270].map(x=>`<rect x="${x-16}" y="26" width="32" height="6" fill="#0d1424"/>`).join('')}${[[40,'1000'],[62,'750'],[92,'500'],[130,'250'],[160,'100']].map(([y,l])=>`<rect x="76" y="${y+10}" width="28" height="4" fill="#ffcf5a"/><text x="${312}" y="${y+16}" font-size="10" fill="#1d1a14">${l} bp</text>`).join('')}<text x="90" y="198" text-anchor="middle" font-size="10" fill="#1d1a14">ladder</text><text x="180" y="12" text-anchor="middle" font-size="11" fill="#1d1a14">DNA (−, phosphates) migrates toward + · small fragments run faster</text>`),
+ ends:SVGW(150,`<text x="20" y="22" font-weight="700">HaeIII: blunt ends</text><rect x="20" y="32" width="120" height="12" fill="#9fc3e8"/><rect x="20" y="46" width="120" height="12" fill="#9fc3e8"/><rect x="170" y="32" width="120" height="12" fill="#9fc3e8"/><rect x="170" y="46" width="120" height="12" fill="#9fc3e8"/><text x="20" y="90" font-weight="700">EcoRI: sticky ends</text><rect x="20" y="100" width="150" height="12" fill="#ffd9a0"/><rect x="20" y="114" width="120" height="12" fill="#ffd9a0"/><rect x="200" y="100" width="90" height="12" fill="#ffd9a0"/><rect x="170" y="114" width="120" height="12" fill="#ffd9a0"/><text x="300" y="120" font-size="11">overhangs pair</text><text x="300" y="134" font-size="11">→ ligase seals</text>`)
+});
+const W={
+ notes:[
+  {id:'n_nucleo',spot:'whiteboard',l:1,card:0,title:'Nucleotides and the backbone',r:'L1 s.9-10',body:'A nucleotide = **deoxyribose** (sugar) + **phosphate** + one **base** (A, C, G or T). Nucleotides are linked by **phosphodiester bonds**, which form the **sugar-phosphate backbone** of each strand.',svg:'nucleo'},
+  {id:'n_pair',spot:'westsill',l:1,card:0,title:'Two strands, paired bases',r:'L1 s.10-11',body:'DNA has two **antiparallel** strands (one 5′→3′, the other 3′→5′), held together by **hydrogen bonds** between bases: **A–T** and **G–C**. **Purines** have 2 rings (A, G); **pyrimidines** have 1 ring (C, T).',svg:'pair'},
+  {id:'n_helix',spot:'rowCR',l:1,card:0,title:'Geometry of the double helix',r:'L1 s.12-13',body:'One helical turn every **~10 bp**. **0.34 nm** between base pairs. Diameter **2 nm**. The helix has a **major groove** and a **minor groove**.',svg:'helix'},
+  {id:'n_nucleus',spot:'bookshelf',l:1,card:1,title:'The nucleus',r:'L1 s.15-16',body:'The nucleus takes ~**10%** of the cell volume and is ~**10 µm** wide. It is enclosed by **two lipid bilayers** pierced by **nuclear pores**. Yet human DNA is ~**2 m** long: it must be packed.'},
+  {id:'n_pack',spot:'rowBR',l:1,card:1,title:'Packing levels',r:'L1 s.16-18',body:'Double helix (**2 nm**) → **beads-on-a-string** (**11 nm**) → **30 nm fiber** → **loops** (**700 nm**) → **mitotic chromosome** (**1400 nm**). The mitotic chromosome is **10,000-fold shorter** than the extended DNA: compaction is maximal in mitosis.',svg:'pack'},
+  {id:'n_3d',spot:'islandL',l:1,card:2,title:'3D organisation of chromosomes',r:'L1 s.18-21',body:'Chromosomes are not folded at random: they form a **fractal globule** (dense, but able to unfold). Each of the 46 interphase chromosomes occupies its own **chromosome territory**. **Heterochromatin** sits at the **nuclear lamina** (periphery); gene-rich regions are more central. A highly transcribed gene can **loop out** of its territory.'},
+  {id:'n_nucleosome',spot:'freezer',l:4,card:0,title:'Chromatin and the nucleosome',r:'L4 s.4-6',body:'**Chromatin** = DNA + histones + non-histone proteins (a chromosome is ~1/3 DNA, 2/3 protein). **Nucleosome**: a histone octamer (**2 × H2A, H2B, H3, H4**) wrapped by **147 bp** of DNA (1.7 turns). It repeats every **~200 bp**, with **linker DNA** in between, and compacts DNA **~3×**. A nuclease digests the linker but not the wrapped DNA.',svg:'nucleosome'},
+  {id:'n_h1',spot:'rowCL',l:4,card:1,title:'Histone H1 and histone properties',r:'L4 s.7-8',body:'The **30 nm fiber** is the normal state; it involves histone tails and **H1**, which binds the **linker** (not the core). Histones are **positive** (rich in lysine and arginine), so they neutralise the negative DNA. Core histones are highly **conserved**; nucleosomes are dynamic; the **N-terminal tails** stick out and carry the modifications.'},
+  {id:'n_prok',spot:'sink',l:1,card:3,title:'Prokaryotes vs eukaryotes',r:'L1 s.22',body:'**Prokaryotes**: circular DNA, few proteins, no nucleus. **Eukaryotes**: linear DNA, many proteins, inside the nucleus.'},
+  {id:'n_chrom',spot:'rowBL',l:1,card:3,title:'Human chromosomes',r:'L1 s.23-25',body:'Humans: **46** chromosomes = **22 pairs of autosomes** + **2 sex chromosomes**. **Homologous chromosomes** = the maternal and paternal copies (X and Y are non-homologous). After replication there are **still 46 chromosomes**, each made of **2 sister chromatids** joined at the **centromere**.',svg:'chrom'},
+  {id:'n_genes',spot:'islandR',l:1,card:4,title:'Genes and genomes',r:'L1 s.27-30',body:'**Gene** = DNA segment with the instructions for a protein (or an RNA). **Genome** = all the information of an organism. **Gene number** correlates with complexity (~3,000 in bacteria vs ~30,000 in humans, ~21,000 protein-coding), but **genome size does not** (non-coding DNA). Humans: only **1.5%** coding, ~**50%** mobile DNA, mean gene **27 kbp** (introns between exons).'},
+  {id:'n_cloneidea',spot:'pinboard',l:2,card:0,title:'DNA cloning: the idea',r:'L2 s.6-9',body:'A **plasmid** = a small circular bacterial DNA that replicates independently of the chromosome, thanks to its **origin of replication**. Insert a gene → **recombinant DNA**; put it into bacteria to copy the plasmid or to express a protein. The fragment comes from an existing genome or is synthesised.'},
+  {id:'n_extract',spot:'bioreactor',l:1,card:5,title:'DNA extraction',r:'L1 s.32-33',body:'Goal: isolate DNA **without its proteins**.\n1. **SDS** (a detergent) destroys the membranes.\n2. **Proteinase K** digests the proteins.\n3. **Phenol-chloroform**, less polar than water, makes the proteins **aggregate**.\n4. **Ethanol** precipitates the DNA.\nAlternative: a **silica column** binds DNA at high salt while the impurities are washed away.',svg:'extract'},
+  {id:'n_pcr',spot:'c_bench1',l:2,card:1,title:'PCR',r:'L2 s.10-12',body:'PCR amplifies **one specific region**. Each cycle:\n1. **Heat** to separate the strands.\n2. **Cool** so the two **primers** that bracket the region anneal.\n3. **Synthesis** by a DNA polymerase, with the **4 dNTPs**.\nThe polymerase comes from a **thermophilic bacterium**: stable at high temperature, so no need to add more. Each cycle **doubles** the amount; 20–30 cycles → billions of copies.',svg:'pcr'},
+  {id:'n_gel',spot:'c_wall',l:2,card:3,title:'Gel electrophoresis',r:'L2 s.16-17',body:'Separates DNA **by size**. The **agarose** gel acts as a molecular filter. DNA is **negatively** charged (phosphates), so it migrates toward the **positive** electrode. **Small fragments migrate faster.** An **intercalating agent** (e.g. ethidium bromide) fluoresces under UV; a **DNA ladder** gives size references.',svg:'gel'},
+  {id:'n_nano',spot:'c_shelf',l:2,card:4,title:'Quantifying DNA: NanoDrop',r:'L2 s.18',body:'A microvolume spectrophotometer (**1–2 µL**). DNA absorbs maximally at **260 nm**; the concentration is calculated with the **Beer–Lambert law**. Purity: **A260/A280** = protein contamination; **A260/A230** = salt or organic contamination.'},
+  {id:'n_restrict',spot:'c_sink',l:2,card:5,title:'Restriction and ligation',r:'L2 s.19-23',body:'**Restriction nucleases** (from bacteria, a defence against foreign DNA) cut at specific, often symmetrical sequences. **HaeIII** → **blunt ends**; **EcoRI**, **HindIII** → **sticky ends**. **DNA ligase** (with ATP) seals the backbone. Alternative: **Gibson assembly**.',svg:'ends'},
+  {id:'n_transform',spot:'c_door',l:2,card:6,title:'Transforming and expressing',r:'L2 s.24-29',body:'The plasmid enters bacteria by **electroporation** or **heat shock**. Grow the culture, then purify the plasmid or (over)express the protein. Problems for a eukaryotic protein in bacteria: different **promoters** (use strong-promoter expression vectors), **introns** (use **cDNA**, made by **reverse transcriptase** from mature mRNA), **glycosylation**.'},
+  {id:'n_rna',spot:'s_landing',l:6,card:0,title:'RNA vs DNA',r:'L6 s.4-9',body:'Central dogma: DNA → RNA (**transcription**) → protein (**translation**). RNA is a linear polymer of 4 nucleotides linked by phosphodiester bonds, but with **ribose** (one extra –OH) instead of deoxyribose, and **uracil** (no –CH₃) instead of thymine. U pairs with A (and sometimes G–U). RNA is **single-stranded**, so it folds into 3D structures, some catalytic. Many RNA copies can be made per gene.'},
+  {id:'n_rnacat',spot:'s_bottom',l:6,card:3,title:'Categories of RNA',r:'L6 s.15-17',body:'**mRNA**: code for proteins. **rRNA**: ribosome structure and catalysis. **tRNA**: adaptors between mRNA and amino acids. **snRNA**: splicing. **snoRNA**: modify rRNAs. **miRNA**: block translation and degrade mRNAs. **siRNA**: mRNA degradation + compact chromatin. **piRNA**: protect the germ line from transposons (with Piwi). **lncRNA**: scaffolds, X inactivation. >10,000 non-coding RNAs in humans.'},
+  {id:'n_ncrna',spot:'f_door',l:7,card:2,title:'Roles of non-coding RNAs',r:'L7 s.9-10',body:'**rRNA**: structural and **catalytic** core of the ribosome (forms the peptide bond). **tRNA**: brings the amino acid, carries the anticodon. **snRNA**: spliceosome. **snoRNA**: modifications of rRNA. **miRNA** (~22 nt): blocks translation or degrades mRNA. **siRNA** (~21–23 nt): RNAi, knock-down, antiviral defence. **piRNA**: germ line, transposons. **lncRNA** (>200 nt): scaffolds, chromatin, X inactivation (**Xist**). **circRNA**: miRNA sponge.'},
+  {id:'n_rnai',spot:'f_shelf',l:9,card:9,title:'RNA interference',r:'L9 s.37-43',body:'Short RNAs (20–30 nt) guide **Argonaute** proteins to complementary RNAs → translation blocked, mRNA cleaved, or repressive chromatin.\n**miRNA**: >1000 genome-encoded, made by **Pol II**, cut by **Dicer**, loaded in **RISC**; **imperfect** pairing in the **3′ UTR**; one miRNA tunes **many** mRNAs.\n**siRNA**: from long **dsRNA** cut by **Dicer**; **perfect** pairing → cleavage; antiviral, knock-down tool.\n**piRNA** (~24–31 nt): from piRNA clusters, **no Dicer**, bound to **Piwi**, protect the **germ line** from transposons.'}
+ ],
+ secrets:[
+  {id:'sec_bio',title:'Bioreactor log',text:'14 Oct. Culture B7 contaminated again. Not bacteria this time: plant cells. Thin roots in the tubing. Nobody put them there. — M.'},
+  {id:'sec_stairs',spot:'s_under',title:'Note under the stairs',text:'Someone left the stairwell window open all summer. The ivy came in through it. Maintenance says it is “just ivy”. It grew forty centimetres in a week, and it grows toward the freezers.'},
+  {id:'sec_cold',spot:'f_corner',title:'Torn label, cold room floor',text:'The freezers are full of tubes I don\'t remember labelling. Tube 23: “FOREST — DO NOT SEQUENCE”. It is my handwriting.'},
+  {id:'sec_clone',title:'Message on the cloning PC',text:'If you are reading this, the building locked you in too. It only opens when the work is done. Finish what I started. The forest is waiting for an answer. — M.'}
+ ],
+ items:{
+  dna:{name:'Purified DNA',look:'tube',color:'#9fc3e8',d:'Genomic DNA from the extraction, without its proteins.'},
+  primers:{name:'Primers',look:'tube',color:'#ffd36a',d:'Two short oligos that bracket the region.'},
+  taq:{name:'Thermostable DNA polymerase',look:'tube',color:'#ff9a7a',d:'From a thermophilic bacterium.'},
+  dntp:{name:'dNTPs',look:'tube',color:'#7dd69a',d:'The 4 deoxynucleotides.'},
+  rt:{name:'Reverse transcriptase',look:'tube',color:'#c8a2ff',d:'Makes DNA from RNA.'},
+  ligase:{name:'DNA ligase',look:'tube',color:'#8fd0ff',d:'Seals the backbone, needs ATP.'},
+  ecori:{name:'EcoRI',look:'tube',color:'#ffb0d0',d:'A restriction nuclease.'},
+  etbr:{name:'Ethidium bromide',look:'bottle',color:'#ff7a5a',d:'Intercalating agent, fluoresces under UV.'},
+  product:{name:'PCR product',look:'tube',color:'#ffe27a',d:'Billions of copies of the region, if it worked.'}
+ },
+ freezerStock:['primers','taq','dntp','rt','ligase','ecori','etbr'],
+ quests:[
+  {id:'q_power',title:'Restore power in the main lab',where:'Main lab · keypad by the gel box',obj:'k_gel',lock:'chargaff',needs:['n_nucleo','n_pair','n_helix'],pre:[],term:'MAIN LAB: power off. The breaker keypad by the gel box asks for a structural check of the DNA standard.',fx:{power:'main'}},
+  {id:'q_karyo',title:'Karyotype check of the bioreactor',where:'Main lab · bioreactor',obj:'k_bio',lock:'culture',needs:['n_prok','n_chrom'],pre:[],term:'BIOREACTOR B7: controller frozen. Karyotype check required before restart.',fx:{secret:'sec_bio'}},
+  {id:'q_scope',title:'Find the cloning-room code',where:'Main lab · microscopes',obj:'k_scope',lock:'scope2',needs:['n_nucleus','n_pack','n_3d','n_nucleosome'],pre:['q_power'],term:'CLONING ROOM: sealed. Last code entered from the microscope workstation.',fx:{code:'clone'}},
+  {id:'q_door',title:'Open the cloning room',where:'Main lab · east door',obj:'pad_clone',pre:['q_scope'],term:'CLONING ROOM: door code required at the east door.',fx:{door:'d_clone'}},
+  {id:'q_book',title:'The open notebook',where:'Main lab · back bench',obj:'k_book',lock:'notebook',needs:['n_genes'],pre:['q_power'],term:'A notebook was left open on the back bench. Its owner made mistakes. Check it.',fx:{}},
+  {id:'q_breaker',title:'Power the cold room',where:'Stairwell · bottom breaker',obj:'k_breaker',lock:'breaker',needs:['n_rna','n_rnacat'],pre:['q_power'],term:'COLD ROOM: power off. Breaker at the bottom of the stairwell. Samples at risk.',fx:{power:'cold',door:'d_cold'}},
+  {id:'q_freezer',title:'Freezer inventory',where:'Cold room · freezers',obj:'st_freezer',lock:'freezer',needs:['n_ncrna','n_rnai','n_rnacat'],pre:['q_breaker'],term:'FREEZER −80: inventory incomplete. Check the RNA stocks, then take what the next experiment needs.',fx:{}},
+  {id:'q_extract',title:'Extract the DNA',where:'Cloning room · extraction bench',obj:'st_extract',lock:'extract',needs:['n_extract'],pre:['q_door'],term:'CLONING ROOM: a sample is waiting. Extract its DNA, without the proteins.',fx:{give:['dna']}},
+  {id:'q_pcr',title:'Run the PCR',where:'Cloning room · thermocycler',obj:'st_pcr',lock:'pcr',needs:['n_pcr'],pre:['q_freezer','q_extract'],term:'THERMOCYCLER: ready. Bring everything a PCR needs.',fx:{power:'clone',take:['dna','primers','taq','dntp'],give:['product']}},
+  {id:'q_gel',title:'Check the product on a gel',where:'Cloning room · gel box',obj:'st_gel',lock:'gel',needs:['n_gel','n_nano'],pre:['q_pcr'],term:'GEL BOX: load the PCR product and read it against the ladder.',fx:{take:['product']}},
+  {id:'q_clone',title:'Put the fragment in a plasmid',where:'Cloning room · cloning bench',obj:'st_clone',lock:'clone',needs:['n_cloneidea','n_restrict','n_transform'],pre:['q_gel'],term:'CLONING BENCH: the plasmid is open on the bench. Finish the construct and get it into bacteria.',fx:{secret:'sec_clone'}}
+ ]
+};
+// extra locks built on the earlier puzzle set
+const LK={};CH[1].st.forEach(s=>LK[s.id]={name:s.name,story:s.story,steps:s.steps});
+LK.chargaff.name='Main-lab breaker';LK.chargaff.story='The breaker keypad beside the gel box blinks red. Its screen says: "Structural check of the DNA standard before restart".';
+LK.scope2={name:'Microscope workstation',story:'Two microscopes are set up on a dividing cell. The workstation asks three checks before it shows the last code typed on it.',steps:[LK.scope.steps[0],{t:'code',p:'Zoom into the 11 nm level. Set each dial.',dials:[{q:'bp of DNA wrapped around one nucleosome',a:147},{q:'Histone proteins in the octamer',a:8},{q:'Nucleosome repeat, about (bp)',a:200}],r:'L4 s.4-6',e:'Octamer = 2 × (H2A, H2B, H3, H4) = 8 histones, wrapped by 147 bp (1.7 turns). With the linker, the unit repeats every ~200 bp.'},LK.scope.steps[1]],
+ after:'The screen wakes up: “CLONING ROOM — last code: number of bp wrapped around one nucleosome.”'};
+LK.breaker={name:'Cold-room breaker',story:'A grey breaker box at the bottom of the stairs. Someone taped a quiz over the switch: "Only if you know what we keep down here."',steps:[
+ {t:'trap',p:'Flag every false statement on the tape.',items:[['RNA contains ribose, which has one more –OH than deoxyribose.',true,'Ribose: one extra –OH.'],['RNA uses thymine, like DNA.',false,'RNA uses uracil (no –CH₃) instead of thymine.'],['RNA is single-stranded and can fold into 3D structures, some catalytic.',true,'Single strand → 3D folds.'],['Transcription makes a protein from an RNA.',false,'Transcription: DNA → RNA. Translation: RNA → protein.'],['Many RNA copies can be made from one gene.',true,'Many copies per gene.']],r:'L6 s.4-9'},
+ {t:'choose',q:'In RNA, uracil pairs with…',o:['A (and sometimes G)','C','T'],c:0,r:'L6 s.4-9',e:'U pairs with A; G–U pairs also occur.'}]};
+LK.freezer={name:'Freezer −80 °C',story:'The −80 freezers hum again. The inventory screen lists racks without labels, and the experiment upstairs will need some of what is inside.',steps:[
+ {t:'match',p:'Label each rack with the RNA it holds.',rows:[['Codes for proteins','mRNA'],['Ribosome structure and catalysis','rRNA'],['Adaptor between mRNA and amino acids','tRNA'],['Splicing','snRNA'],['Blocks translation, degrades mRNAs','miRNA'],['Protects the germ line from transposons','piRNA'],['Scaffolds, X inactivation','lncRNA']],extra:['snoRNA'],r:'L6 s.15-17 ; L7 s.9-10',e:'snoRNAs modify rRNAs; siRNAs degrade mRNAs and compact chromatin.'},
+ {t:'choose',q:'Which small RNA pairs imperfectly in the 3′ UTR and tunes many mRNAs?',o:['miRNA','siRNA','piRNA'],c:0,r:'L9 s.37-43',e:'miRNA: imperfect pairing, 3′ UTR, many targets. siRNA: perfect pairing → cleavage.'},
+ {t:'choose',q:'Which small RNA is made without Dicer and bound to Piwi?',o:['piRNA','miRNA','siRNA'],c:0,r:'L9 s.37-43',e:'piRNAs come from piRNA clusters, no Dicer, single-stranded, bound to Piwi.'},
+ {t:'take',p:'The thermocycler upstairs will run a PCR. Take from the freezer what the reaction needs (you can carry 4 tubes from here).',max:4}]};
+LK.pcr={name:'Thermocycler',story:'The thermocycler blinks “READY”. Put the tubes in, then program it.',steps:[
+ {t:'kit',p:'Load the reaction.',need:['dna','primers','taq','dntp'],r:'L2 s.10-12',e:'A PCR needs the template DNA, two primers that bracket the region, a thermostable DNA polymerase and the 4 dNTPs.'},
+ {t:'order',p:'Program one cycle: tap the steps in order.',items:['Heat: the strands separate','Cool: the two primers anneal','Synthesis by the polymerase with the 4 dNTPs'],r:'L2 s.10-12',e:'Heat → anneal → synthesise, then repeat.'},
+ {t:'choose',q:'Why don\'t you add fresh polymerase at every cycle?',o:['It comes from a thermophilic bacterium and stays stable at high temperature','The primers regenerate it at each cycle','The heat step makes new polymerase'],c:0,r:'L2 s.10-12',e:'Thermostable enzyme: survives the heating steps.'},
+ {t:'code',p:'Each cycle doubles the amount. Starting from one copy:',dials:[{q:'Copies after 3 cycles',a:8},{q:'Copies after 10 cycles',a:1024}],r:'L2 s.10-12',e:'2³ = 8 ; 2¹⁰ = 1024. After 20–30 cycles: billions.'}]};
+LK.gel={name:'Gel box',story:'The gel is poured and the ladder is already loaded. Your PCR product goes in lane 2.',steps:[
+ {t:'choose',q:'You connect the power supply. Toward which electrode does the DNA migrate?',o:['The positive electrode, because the phosphates make DNA negative','The negative electrode, because DNA is positive','Neither: only the gel pores move it'],c:0,r:'L2 s.16-17',e:'Negatively charged phosphates → migration toward +.'},
+ {t:'gelread',p:'Under UV, your band sits level with one of the ladder bands. Its size?',ladder:[1000,750,500,250,100],band:500,r:'L2 s.16-17',e:'The ladder gives the size references; your product runs level with the 500 bp band.'},
+ {t:'trap',p:'Before cloning you measure it on the NanoDrop. Flag the false statements on the printout.',items:[['DNA absorbs maximally at 280 nm.',false,'At 260 nm.'],['A260/A280 tells you about protein contamination.',true,'A260/A280 = proteins.'],['A260/A230 tells you about salt or organic contamination.',true,'A260/A230 = salt/organics.'],['The concentration comes from the Beer–Lambert law.',true,'Beer–Lambert.'],['The NanoDrop needs about 1 mL of sample.',false,'Microvolume: 1–2 µL.']],r:'L2 s.18'}]};
+LK.clone={name:'Cloning bench',story:'An open plasmid lies on the bench next to the purified fragment. A sticky note: "Insert it. Then into the bacteria."',steps:[
+ {t:'choose',q:'What lets the plasmid replicate on its own in the bacterium?',o:['Its origin of replication','Its sticky ends','The ligase bound to it'],c:0,r:'L2 s.6-9',e:'Plasmid = small circular DNA with its own origin of replication.'},
+ {t:'match',p:'Match each tool to what it does.',rows:[['Cuts and leaves blunt ends','HaeIII'],['Cuts and leaves sticky ends','EcoRI'],['Seals the backbone (needs ATP)','DNA ligase'],['Joins fragments without a restriction-ligation','Gibson assembly']],extra:['Reverse transcriptase','Proteinase K'],r:'L2 s.19-23',e:'Restriction nucleases come from bacteria, where they defend against foreign DNA.'},
+ {t:'choose',q:'How do you get the plasmid into the bacteria?',o:['Electroporation or heat shock','Phenol-chloroform','Proteinase K digestion'],c:0,r:'L2 s.24-29',e:'Electroporation or heat shock.'},
+ {t:'choose',q:'The insert is a human gene. Why clone its cDNA rather than the gene itself?',o:['Bacteria cannot remove introns; cDNA, made by reverse transcriptase from mature mRNA, has none','cDNA carries a bacterial promoter','cDNA is twice as stable at high temperature'],c:0,r:'L2 s.24-29',e:'Introns are a problem in bacteria: use cDNA (reverse transcriptase on mature mRNA). Also watch the promoter (use an expression vector) and glycosylation.'}]};
 
-function openLock(n,id){const ch=CH[n],s=ch.st.find(x=>x.id===id),e=est(n),memo=EZ&&EZ.memo,lit=litOf(n,memo);
- if(s.door&&lit<8){SC.bad();sfx.ko();storyBox3(s.name,`The exit is sealed. Light all eight zones first (${lit}/8).`,'Back to the lab');return}
- LAB.pause(1);sfx.click();
- const ov=document.createElement('div');ov.className='ov pz';document.body.appendChild(ov);
- const close=()=>{ov.remove();LAB.pause(0);LAB.resume()};
- let mist=0,k=0;
- const shell=inner=>{ov.innerHTML=`<div class="pzin"><div class="hrow"><p class="px nt grow">${esc(s.name)}</p><span class="shut" title="No notebook at the locks">notebook shut</span><button class="b sm2" id="px" aria-label="Close">✕</button></div>${s.steps.length>1&&k<s.steps.length?`<div class="prog">${s.steps.map((_,j)=>`<i class="${j<k?'on':j===k?'cur':''}"></i>`).join('')}</div>`:''}<div id="pzb">${inner}</div></div>`;ov.querySelector('#px').onclick=close;ov.scrollTop=0};
- const need=s.needs.map(i=>ch.notes.find(x=>x.id===i)),miss=memo?[]:need.filter(x=>!haveNote(n,x.id));
- const intro=()=>{shell(`<p class="story">${esc(s.story)}</p>${s.door?'':`<p class="mute sm">This lock draws on: ${need.map(x=>`<span class="needc ${memo||haveNote(n,x.id)?'ok':''}">${esc(x.title)}${memo||haveNote(n,x.id)?'':' · not found yet'}</span>`).join(' ')}</p>`}${miss.length&&!s.door?`<p class="warn">You haven't found ${miss.length>1?miss.length+' of these notes':'this note'} yet. You can try anyway, or explore first.</p>`:''}${s.door&&miss.length?`<p class="warn">${miss.length} note${miss.length>1?'s':''} of the night still unread. You can try anyway.</p>`:''}<div class="row"><button class="g" id="go">${s.door?'Plan the experiment':'Work on the lock'}</button>${miss.length?'<button class="b" id="ex">Explore first</button>':''}</div>`);
-  ov.querySelector('#go').onclick=()=>{sfx.click();step()};ov.querySelector('#go').focus();const ex=ov.querySelector('#ex');if(ex)ex.onclick=close};
- const step=()=>{if(k>=s.steps.length)return finish();const q=s.steps[k];shell('');const body=ov.querySelector('#pzb');
-  const next=m=>{mist+=m;k++;const b=document.createElement('button');b.className='g';b.textContent=k<s.steps.length?'Next':'Finish';b.onclick=step;body.appendChild(b);b.scrollIntoView({block:'nearest'});b.focus()};
-  ({match:pMatch,code:pCode,order:pOrder,trap:pTrap,choose:pChoose,sanger:pSanger})[q.t](body,q,next)};
- const finish=()=>{const sc=starsOf(mist),bag=bagOf(n,memo),first=bag[s.id]==null;bag[s.id]=Math.max(bag[s.id]||0,sc);
-  if(first)addXP(memo?80:60);save();sfx.win();LAB.markDone(s.id);if(s.zone>=0)LAB.setZones(zonesOf(n,memo));if(s.door)LAB.openDoor();
-  const lit=litOf(n,memo);const bl=document.querySelectorAll('.bulbs i');zonesOf(n,memo).forEach((z,i)=>bl[i]&&bl[i].classList.toggle('on',!!z));const ln=$('#litn');if(ln)ln.textContent=`${lit}/8 zones lit`;
-  shell(`<div class="solved"><p class="px big2">${s.door?'The exit slides open':'Lock open'}</p><p class="stars">${starStr(sc)}</p><p>${mist===0?'No mistakes.':`${mist} mistake${mist>1?'s':''}.`} ${s.door?'Walk out into the forest to end the night.':`A zone of the lab lights up. ${lit}/8 lit.`}</p>${lit===8&&!s.door&&first?'<p class="px" style="color:#8a4b12">All eight zones are on. The exit keypad at the back is live.</p>':''}<button class="g" id="bk">Back to the lab</button></div>`);
-  const bk=ov.querySelector('#bk');bk.focus();bk.onclick=close};
+// ---------- state ----------
+const wst=()=>{S.w=S.w||{notes:{},done:{},bag:[],power:{},doors:{},secrets:{},codes:{},nights:0,night:null};return S.w};
+const qOf=id=>W.quests.find(q=>q.id===id);
+const avail=()=>{const w=wst();return W.quests.filter(q=>!w.done[q.id]&&q.pre.every(p=>w.done[p]))};
+function nightTasks(){const w=wst(),d=today();if(!w.night||w.night.d!==d){w.night={d,list:[],extra:0};w.nights=(w.nights||0)+1}
+ const cap=3+w.night.extra;for(const q of avail()){if(w.night.list.length>=cap)break;if(!w.night.list.includes(q.id))w.night.list.push(q.id)}save();return w.night.list}
+const nightDoneNow=()=>{const w=wst(),l=nightTasks();return l.length>0&&l.every(id=>w.done[id])};
+let LAB=null,LABP=null,TGT=null;
+
+function escape(){stopTick();const w=wst();SC.walk(null);$('#scene').style.display='none';document.body.classList.add('fp');nightTasks();
+ const coarse=matchMedia('(pointer:coarse)').matches;
+ V().innerHTML=`<div id="lab3"></div><div class="hud panel fpH" id="hud"></div><div class="xh" aria-hidden="true"></div><div class="tgt" id="tgt" hidden></div><div class="bag" id="bag" aria-label="Carried items"></div>
+ <div class="clickin" id="ci"><div class="panel"><p class="px nt">${coarse?'Tap to start':'Click to enter'}</p><p class="mute">${coarse?'Drag to look · arrows to walk · tap what glows':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run · <b>E</b> use · <b>N</b> notebook · <b>I</b> bag · <b>Esc</b> free the mouse'}</p><p class="mute sm">Tonight's tasks are on the green terminal, on the desk by the west windows.</p></div></div>
+ ${coarse?`<div class="dpad"><button data-k="f" aria-label="Forward">▲</button><button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button></div>`:''}`;
+ hud();bagUI();
+ const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};
+ if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+  const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
+   ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
+   ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
+   {id:'pad_clone',kind:'pad',spot:'pad_clone',done:!!w.doors.d_clone},{id:'pad_cold',kind:'pad',spot:'pad_cold',done:!!w.doors.d_cold},{id:'pad_exit',kind:'pad',spot:'pad_exit'},
+   {id:'terminal',kind:'terminal',spot:'terminal'},
+   ...['st_extract','st_pcr','st_gel','st_clone','st_nano'].map(id=>({id,kind:'station',spot:id})),{id:'st_freezer',kind:'station',spot:'f_freezer'}];
+  const st=w.pos||{x:-6.2,z:2.7,y:0,yaw:Math.PI/2};
+  LAB=mod.start({container:$('#lab3'),noRender:/norender/.test(location.search),objects:objs,power:w.power,doors:w.doors,start:st,snd:()=>({amb:S.snd?S.snd.amb!==false:true,fx:S.snd?S.snd.fx!==false:true}),
+   onTarget:t=>{TGT=t;const el=$('#tgt');if(!el)return;el.hidden=!t;if(t)el.innerHTML=`${coarse?'Tap':'<b>E</b>'} · ${esc(label(t))}`},
+   onUse:(id,kind)=>useObj(id,kind),onNotebook:()=>notebookW(),onBag:()=>bagPanel(),
+   onLockChange:l=>{if(!l&&!document.querySelector('.pz'))ci.hidden=false;else if(l)ci.hidden=true},
+   onExit:()=>{}});
+  stations();
+  document.querySelectorAll('.dpad button').forEach(b=>{const k=b.dataset.k,on=v=>ev=>{ev.preventDefault();LAB.setKey(k,v)};b.addEventListener('pointerdown',on(1));b.addEventListener('pointerup',on(0));b.addEventListener('pointerleave',on(0));b.addEventListener('pointercancel',on(0))});
+  if(!w.intro){w.intro=1;save();storyW('Locked in','23:04. The doors locked with the lights still off. The building system still runs on the old terminal by the west windows: it knows what needs doing tonight.\n\nNotes are scattered through the rooms. Read them when you find them: **at a lock, your notebook stays shut**.','Look around',()=>{ci.hidden=true;LAB.resume()})}
+ }).catch(err=>{V().insertAdjacentHTML('beforeend',`<div class="panel" style="margin-top:80px"><p>The 3D lab could not start on this device (${esc(String(err.message||err))}).</p></div>`)});
+ pills()}
+function savePos(){if(LAB){const p=LAB.pos();if(p.y>-5){wst().pos={x:+p.x.toFixed(2),z:+p.z.toFixed(2),y:+p.y.toFixed(2),yaw:+p.yaw.toFixed(2)};save()}}}
+setInterval(()=>{if(LAB&&document.body.classList.contains('fp'))savePos()},5000);
+function label(t){const w=wst();if(t.kind==='note'){const n=W.notes.find(x=>x.id===t.id);return (w.notes[t.id]?'Reread: ':'Read: ')+n.title}
+ if(t.kind==='secret')return 'Something on the floor';if(t.kind==='terminal')return 'Building terminal';
+ if(t.kind==='lock'){const q=W.quests.find(q=>q.obj===t.id);return LK[q.lock].name+(w.done[q.id]?' (done)':'')}
+ if(t.kind==='pad')return {pad_clone:'Cloning room door',pad_cold:'Cold room door',pad_exit:'Emergency exit'}[t.id];
+ if(t.kind==='station'){const q=W.quests.find(q=>q.obj===t.id);return q?LK[q.lock].name+(w.done[q.id]?' (done)':''):'NanoDrop'}return ''}
+function hud(){const w=wst(),l=nightTasks(),done=l.filter(id=>w.done[id]).length,nNotes=Object.keys(w.notes).length,nSec=Object.keys(w.secrets).length;
+ $('#hud').innerHTML=`<div class="hrow"><div class="grow"><p class="px nt">Night ${w.nights}</p><p class="mute sm">${done}/${l.length} tonight's tasks${nightDoneNow()?' · night complete':''}</p></div><button class="b sm2" id="hb">Notes ${nNotes}</button><button class="b sm2" id="hs">Secrets ${nSec}/${W.secrets.length}</button><button class="b sm2" data-go="hub">More</button></div>
+  <ul class="tasks">${l.map(id=>{const q=qOf(id);return `<li class="${w.done[id]?'ok':''}">${w.done[id]?'✓':'○'} ${esc(q.title)} <span class="mute">· ${esc(q.where)}</span></li>`}).join('')}</ul>`;
+ $('#hb').onclick=()=>notebookW();$('#hs').onclick=()=>secretsPanel();V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{savePos();sfx.click();location.hash=b.dataset.go})}
+function bagUI(){const w=wst(),el=$('#bag');if(!el)return;el.innerHTML=w.bag.map(i=>`<span class="bi" title="${esc(W.items[i].d)}"><i style="background:${W.items[i].color}"></i>${esc(W.items[i].name)}</span>`).join('')}
+function stations(){const w=wst();if(!LAB)return;for(const q of W.quests)if(q.obj.startsWith('st_')){const ok=q.pre.every(p=>w.done[p])&&!w.done[q.id];LAB.setObj(q.obj,{active:ok})}}
+
+function overlay(html,onClose){LAB&&LAB.pause(1);const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin">${html}</div>`;document.body.appendChild(ov);
+ const close=()=>{ov.remove();if(onClose)onClose();else if(LAB){LAB.pause(0);LAB.resume()}};ov.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();close()}});return {ov,close}}
+function storyW(t,body,btn,after){const {ov,close}=overlay(`<p class="px nt">${esc(t)}</p><div class="nbody">${mdp(body)}</div><button class="g" id="sbok">${esc(btn)}</button>`,after?()=>{after()}:null);const k=ov.querySelector('#sbok');k.focus();k.onclick=close}
+function notebookW(){if(document.querySelector('.pz'))return;const w=wst(),got=W.notes.filter(n=>w.notes[n.id]);
+ const {ov,close}=overlay(`<div class="hrow"><p class="px nt grow">Notebook</p><button class="b sm2" id="nx" aria-label="Close">✕</button></div>${got.length?got.map(noteFull).join(''):'<p>Empty for now. Look for the glowing sheets.</p>'}<p class="mute sm">${W.notes.length-got.length} notes still hidden in the open rooms.</p>`);
+ ov.querySelector('#nx').onclick=close;ov.querySelector('#nx').focus();ov.addEventListener('keydown',ev=>{if(ev.key==='n'||ev.key==='N'||ev.key==='Tab'){ev.preventDefault();close()}})}
+function secretsPanel(){if(document.querySelector('.pz'))return;const w=wst();const {ov,close}=overlay(`<div class="hrow"><p class="px nt grow">What happened here</p><button class="b sm2" id="nx" aria-label="Close">✕</button></div>${W.secrets.map(s=>w.secrets[s.id]?`<div class="secret"><p class="px">${esc(s.title)}</p><p>${esc(s.text)}</p></div>`:`<div class="secret locked"><p>??? · not found yet</p></div>`).join('')}`);ov.querySelector('#nx').onclick=close;ov.querySelector('#nx').focus()}
+function bagPanel(){if(document.querySelector('.pz'))return;const w=wst();const {ov,close}=overlay(`<div class="hrow"><p class="px nt grow">Bag</p><button class="b sm2" id="nx" aria-label="Close">✕</button></div>${w.bag.length?w.bag.map(i=>`<p><b>${esc(W.items[i].name)}</b> · ${esc(W.items[i].d)}</p>`).join(''):'<p>Empty.</p>'}`);ov.querySelector('#nx').onclick=close;ov.querySelector('#nx').focus()}
+
+function useObj(id,kind){const w=wst();
+ if(kind==='note')return readW(id);
+ if(kind==='secret'){const s=W.secrets.find(x=>x.id===id);w.secrets[id]=1;save();LAB.setObj(id,{hidden:true});hud();return storyW('Found: '+s.title,s.text,'Keep it')}
+ if(kind==='terminal')return terminal();
+ if(id==='pad_exit')return storyW('Emergency exit','The keypad shows: “SEALED. Opens when all work in the building is done.”','Back');
+ if(id==='pad_cold')return w.doors.d_cold?storyW('Cold room door','Open.','OK'):storyW('Cold room door','No power. The display reads: “COLD ROOM — breaker OFF”.','Back');
+ if(id==='pad_clone')return padClone();
+ if(id==='st_nano')return storyW('NanoDrop','A microvolume spectrophotometer. Its screen still shows a spectrum peaking at 260 nm. Nothing to do here for now.','Back');
+ const q=W.quests.find(q=>q.obj===id);if(!q)return;
+ if(!q.pre.every(p=>w.done[p])){return storyW(LK[q.lock].name,{st_pcr:'The thermocycler is ready, but you have nothing to put in it yet.',st_gel:'Nothing to load yet.',st_clone:'The plasmid is here, but there is no fragment to insert yet.',st_freezer:'The freezers are dark.'}[id]||'Not yet: the building has not asked for this.','Back')}
+ if(id==='st_freezer'&&w.done.q_freezer&&!w.done.q_pcr){const {ov,close}=overlay('<p class="px nt">Freezer −80 °C</p><div id="pzb"></div>');pTake(ov.querySelector('#pzb'),{p:'Take what the PCR needs (up to 4 tubes).',max:4},()=>{const b=document.createElement('button');b.className='g';b.textContent='Close';b.onclick=close;ov.querySelector('#pzb').appendChild(b);b.focus()});return}
+ if(w.done[q.id])return storyW(LK[q.lock].name,'Done. '+(q.fx.secret?'':'')+'This one is part of your past nights: it may come back later as a review, without notes.','Back');
+ runLock(q)}
+function readW(id){const w=wst(),x=W.notes.find(q=>q.id===id),first=!w.notes[id];w.notes[id]=1;if(first)learnNote(x.l,x.card);save();LAB.setObj(id,{read:true});hud();
+ const {ov,close}=overlay(`${first?'<p class="mute sm">Note found</p>':''}${noteFull(x)}<p class="mute sm">Read it now: at the locks, your notebook stays shut.</p><button class="g" id="nok">Keep it</button>`);const k=ov.querySelector('#nok');k.focus();k.onclick=close}
+function terminal(){const w=wst(),l=nightTasks(),nd=nightDoneNow();
+ const {ov,close}=overlay(`<div class="term"><p>BUILDING SYSTEM v2.3 · NIGHT ${w.nights}</p><p>&gt; tonight's tasks</p>${l.map(id=>{const q=qOf(id);return `<p class="${w.done[id]?'tdone':''}">[${w.done[id]?'x':' '}] ${esc(q.title.toUpperCase())}<br><span>${esc(q.term)}</span><br><span class="tw">→ ${esc(q.where)}</span></p>`}).join('')}${nd?`<p>&gt; all tasks done for tonight. Come back tomorrow night.</p>`:''}${!l.length?'<p>&gt; no task available. More of the building opens soon.</p>':''}</div><div class="row">${nd&&avail().length?'<button class="b" id="more">One more task tonight</button>':''}<button class="g" id="tk">Close</button></div>`);
+ ov.querySelector('#tk').onclick=close;ov.querySelector('#tk').focus();const m=ov.querySelector('#more');if(m)m.onclick=()=>{w.night.extra++;nightTasks();save();hud();ov.remove();terminal()}}
+function padClone(){const w=wst();if(w.doors.d_clone)return storyW('Cloning room door','Open.','OK');
+ if(!w.codes.clone)return storyW('Cloning room door','A keypad asks for a code. You don\'t know it yet.','Back');
+ const {ov,close}=overlay(`<p class="px nt">Cloning room door</p><p>The microscope screen said: “last code: number of bp wrapped around one nucleosome.” From memory:</p><div class="answer"><input id="pc" inputmode="numeric" autocomplete="off" aria-label="Door code"><button class="p" id="pgo">Enter</button></div><p class="mute sm" id="pm"></p>`);
+ const inp=ov.querySelector('#pc');inp.focus();const go=()=>{if(inp.value.trim()==='147'){LAB.sfx.blip(1200,.12,'sine',.1);ov.remove();completeQ(qOf('q_door'),0,true)}else{LAB.sfx.blip(180,.2,'square',.08);ov.querySelector('#pm').textContent='Wrong code. Think of the nucleosome.'}};
+ ov.querySelector('#pgo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}}}
+
+function runLock(q){const w=wst(),L=LK[q.lock],need=(q.needs||[]).map(i=>W.notes.find(n=>n.id===i)),miss=need.filter(n=>!w.notes[n.id]);
+ const {ov,close}=overlay('');let mist=0,k=0;
+ const shell=inner=>{ov.querySelector('.pzin').innerHTML=`<div class="hrow"><p class="px nt grow">${esc(L.name)}</p><span class="shut">notebook shut</span><button class="b sm2" id="px" aria-label="Close">✕</button></div>${L.steps.length>1&&k<L.steps.length?`<div class="prog">${L.steps.map((_,j)=>`<i class="${j<k?'on':j===k?'cur':''}"></i>`).join('')}</div>`:''}<div id="pzb">${inner}</div>`;ov.querySelector('#px').onclick=close;ov.scrollTop=0};
+ const intro=()=>{shell(`<p class="story">${esc(L.story)}</p>${need.length?`<p class="mute sm">This draws on: ${need.map(x=>`<span class="needc ${w.notes[x.id]?'ok':''}">${esc(x.title)}${w.notes[x.id]?'':' · not found yet'}</span>`).join(' ')}</p>`:''}${miss.length?`<p class="warn">${miss.length>1?miss.length+' of these notes are':'This note is'} still somewhere in the building. Try anyway, or explore first.</p>`:''}<div class="row"><button class="g" id="go">Start</button>${miss.length?'<button class="b" id="ex">Explore first</button>':''}</div>`);
+  ov.querySelector('#go').onclick=()=>step();ov.querySelector('#go').focus();const ex=ov.querySelector('#ex');if(ex)ex.onclick=close};
+ const step=()=>{if(k>=L.steps.length)return finish();const s=L.steps[k];shell('');const body=ov.querySelector('#pzb');
+  const next=m=>{mist+=m;k++;const b=document.createElement('button');b.className='g';b.textContent=k<L.steps.length?'Next':'Finish';b.onclick=step;body.appendChild(b);b.scrollIntoView({block:'nearest'});b.focus()};
+  ({match:pMatch,code:pCode,order:pOrder,trap:pTrap,choose:pChoose,sanger:pSanger,take:pTake,kit:pKit,gelread:pGelRead})[s.t](body,s,next,close)};
+ const finish=()=>{const sc=starsOf(mist);ov.remove();completeQ(q,mist,false,L.after)};
  intro()}
+function completeQ(q,mist,quiet,after){const w=wst(),sc=starsOf(mist);w.done[q.id]=sc;const fx=q.fx;let msg=[];
+ if(fx.take)w.bag=w.bag.filter(i=>!fx.take.includes(i));if(fx.give){for(const i of fx.give)if(!w.bag.includes(i))w.bag.push(i);msg.push('Added to your bag: '+fx.give.map(i=>W.items[i].name).join(', ')+'.')}
+ if(fx.power){w.power[fx.power]=true;LAB.setPower(fx.power,true);msg.push({main:'The main lab lights come back on.',cold:'Down in the basement, the cold room powers up.',clone:'The cloning room lights come on.'}[fx.power])}
+ if(fx.door){w.doors[fx.door]=true;LAB.setDoor(fx.door,true);msg.push({d_clone:'The cloning room door slides open.',d_cold:'The cold room door unlocks.'}[fx.door])}
+ if(fx.code){w.codes[fx.code]=1;msg.push(after||'')}
+ if(fx.secret){w.secrets[fx.secret]=1;const s=W.secrets.find(x=>x.id===fx.secret);msg.push(`You found something: **${s.title}**. “${s.text}”`)}
+ if(q.obj.startsWith('k_'))LAB.setObj(q.obj,{done:true});if(q.obj==='pad_clone')LAB.setObj('pad_clone',{done:true});if(fx.door==='d_cold')LAB.setObj('pad_cold',{done:true});
+ const wasDone=nightDoneNow();save();nightTasks();hud();bagUI();stations();sfx.win();
+ let nightMsg='';if(nightDoneNow()&&!w.night.closed){w.night.closed=1;if(S.last!==today()){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ymd(y)?S.streak+1:1;S.last=today()}save();pills();nightMsg=`\n\n**Night ${w.nights} complete.** Streak: ${S.streak} night${S.streak>1?'s':''}. The terminal will have new tasks tomorrow night.`}
+ storyW(quiet?q.title:'Done: '+q.title,(quiet?'':`${starStr(sc)} · ${mist===0?'no mistakes':mist+' mistake'+(mist>1?'s':'')}\n\n`)+msg.filter(Boolean).join('\n\n')+nightMsg,'Back to the building')}
 
-function nightDone(n,memo){const e=est(n),ch=CH[n];const tot=ch.st.reduce((a,s)=>a+(bagOf(n,memo)[s.id]||0),0),max=ch.st.length*3;
- const first=memo?!e.mfin:!e.fin;
- if(first){if(!memo){e.fin=1;S.packs=(S.packs||0)+1+(tot>=max-3?1:0)}else{e.mfin=1;S.packs=(S.packs||0)+1}addXP(memo?200:150)}
- if(S.last!==today()){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ymd(y)?S.streak+1:1;S.last=today()}save();sfx.win();
- const nx=CH[n+1];LAB.pause(1);const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin solved"><p class="px big2">${memo?'Memory run complete':`Night ${n} escaped`}</p><p class="stars">${tot} / ${max} ★</p><p>${memo?'Every lock solved without the notes.':'Cool air, fireflies, the path into the forest.'} ${first?(tot>=max-3&&!memo?'Near-perfect night: <b>2 boosters</b>.':'<b>+1 booster</b>.'):''}</p><p class="mute">${nx?`Next: Night ${n+1}.`:memo?'':`Night ${n+1} (${esc(lname(D.order[n]))}) is still being built: this is the prototype. In a day or two, try the <b>memory run</b>: same locks, no notes.`}</p><div class="row" style="justify-content:center">${S.packs?`<button class="g" id="op">Open my booster${S.packs>1?'s':''}</button>`:''}<button class="b" id="cl">Back to the lab</button></div></div>`;
- document.body.appendChild(ov);
- ov.querySelector('#cl').onclick=()=>{ov.remove();EZ={n,memo:false};escape()};const op=ov.querySelector('#op');if(op)op.onclick=()=>{ov.remove();if(LAB){LAB.dispose();LAB=null}const more=()=>S.packs>0?openPack(more,{n:5,min:2}):(location.hash='cards');openPack(more,{n:5,min:2})}}
+// ---------- new puzzle types ----------
+function pTake(body,q,next){const w=wst(),stock=shuf(W.freezerStock.filter(i=>!w.bag.includes(i)));const sel=new Set();
+ body.innerHTML=`<p class="qp">${esc(q.p)}</p><div class="pool">${stock.map(i=>`<button class="b chipb" data-i="${i}" aria-pressed="false"><i class="dot" style="background:${W.items[i].color}"></i> ${esc(W.items[i].name)}</button>`).join('')}</div><button class="p" id="tk">Take <span id="tn">0</span>/${q.max}</button>`;
+ body.querySelectorAll('.chipb').forEach(b=>b.onclick=()=>{const i=b.dataset.i;if(sel.has(i))sel.delete(i);else if(sel.size<q.max)sel.add(i);body.querySelectorAll('.chipb').forEach(x=>{x.setAttribute('aria-pressed',sel.has(x.dataset.i));x.classList.toggle('on',sel.has(x.dataset.i))});body.querySelector('#tn').textContent=sel.size;sfx.click()});
+ body.querySelector('#tk').onclick=()=>{if(!sel.size)return;for(const i of sel)w.bag.push(i);save();bagUI();body.querySelector('#tk').remove();body.querySelectorAll('.chipb').forEach(x=>x.disabled=true);const d=document.createElement('div');d.className='expl ok';d.innerHTML=`<p>In your bag: ${[...sel].map(i=>W.items[i].name).join(', ')}. You will find out at the thermocycler if it was the right choice. You can come back here for more.</p>`;body.appendChild(d);next(0)}}
+function pKit(body,q,next,close){const w=wst(),have=q.need.filter(i=>w.bag.includes(i)),missing=q.need.filter(i=>!w.bag.includes(i)),extra=w.bag.filter(i=>!q.need.includes(i)&&W.freezerStock.includes(i));
+ if(missing.length){body.innerHTML=`<p class="qp">${esc(q.p)}</p><div class="expl ko"><p>The reaction is not complete. ${missing.includes('dna')?'There is no template DNA in your bag. ':''}Still missing: <b>${missing.length} component${missing.length>1?'s':''}</b>${missing.some(i=>i!=='dna')?' (the freezers in the cold room keep the rest)':''}.</p>${extra.length?`<p>And this would not help a PCR: ${extra.map(i=>W.items[i].name).join(', ')}.</p>`:''}<p class="src">Source: ${esc(q.r)}</p></div><button class="b" id="bk">Go and get it</button>`;
+  body.querySelector('#bk').onclick=close;sfx.ko();return}
+ body.innerHTML=`<p class="qp">${esc(q.p)}</p><div class="pool">${have.map(i=>`<span class="needc ok">${esc(W.items[i].name)}</span>`).join('')}</div>`;if(extra.length){w.bag=w.bag.filter(i=>!extra.includes(i));save();bagUI()}explain(body,{e:q.e+(extra.length?` You put back what a PCR does not use (${extra.map(i=>W.items[i].name).join(', ')}).`:''),r:q.r},!extra.length);next(extra.length?1:0)}
+function pGelRead(body,q,next){const ys={1000:40,750:62,500:92,250:130,100:160};let m=0;
+ body.innerHTML=`<p class="qp">${esc(q.p)}</p><svg viewBox="0 0 260 190" class="schema" role="img" aria-label="Gel under UV"><rect width="260" height="190" fill="#14182a"/><rect x="40" y="10" width="180" height="170" fill="#232c48" rx="6"/>${[80,150].map(x=>`<rect x="${x-18}" y="16" width="36" height="6" fill="#0d1424"/>`).join('')}${q.ladder.map(s=>`<rect x="64" y="${ys[s]+14}" width="32" height="4" fill="#ffcf5a"/>`).join('')}<rect x="132" y="${ys[q.band]+13}" width="36" height="6" fill="#ffe27a"/><text x="80" y="186" text-anchor="middle" fill="#cfd6e6" font-size="11">1 · ladder</text><text x="150" y="186" text-anchor="middle" fill="#cfd6e6" font-size="11">2 · PCR</text></svg><p class="mute sm">Ladder bands, top to bottom: ${q.ladder.join(', ')} bp.</p><div class="answer"><input id="gs" inputmode="numeric" autocomplete="off" aria-label="Size in bp" placeholder="bp"><button class="p" id="ggo">Check</button></div><p class="mute sm" id="gh"></p>`;
+ const inp=body.querySelector('#gs');inp.focus();const go=()=>{const v=parseInt(inp.value);if(isNaN(v))return;if(v===q.band){sfx.ok();inp.disabled=true;body.querySelector('#ggo').remove();explain(body,q,m===0);next(m)}else{m++;sfx.ko();body.querySelector('#gh').textContent=m>=2?`It runs level with the ${q.band} bp band.`:'Compare its height with the ladder bands.'}};
+ body.querySelector('#ggo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}}}
+if(/debug/.test(location.search))window.__cq={W,LK,use:(id,k)=>useObj(id,k),lab:()=>LAB,S:()=>S,complete:id=>completeQ(qOf(id),0,true)};
 
-if(/debug/.test(location.search))window.__cq={CH,open:id=>openLock(curNight(),id),read:id=>readNote(curNight(),id),S:()=>S,lab:()=>LAB};
 function srcLine(q){return `<p class="src">Source: ${esc(q.r)}</p>`}
 function explain(body,q,ok){const d=document.createElement('div');d.className='expl '+(ok?'ok':'ko');d.innerHTML=`<p>${md(q.e||'')}</p>${srcLine(q)}`;body.appendChild(d)}
 
@@ -1194,6 +1341,7 @@ function pSanger(body,q,next){const col={A:'#5fd38a',C:'#6aa8ff',G:'#ffd36a',T:'
  body.innerHTML=`<p class="qp">${esc(q.p)}</p><div class="gelp">${fr.map(([l,b])=>`<div class="frag"><span class="fl">${l} nt</span><i style="width:${10+l*9}%;background:${col[b]}"></i><b style="color:${col[b]}">dd${b}TP</b></div>`).join('')}</div><div class="answer"><input id="sq" autocomplete="off" autocapitalize="characters" placeholder="e.g. ACGT…" aria-label="Sequence 5′ to 3′"><button class="p" id="sgo">Read</button></div><p class="mute sm" id="sh"></p>`;
  const inp=body.querySelector('#sq'),go=()=>{const v=inp.value.toUpperCase().replace(/[^ACGT]/g,'');if(!v)return;if(v===ans){sfx.ok();inp.disabled=true;body.querySelector('#sgo').remove();explain(body,q,m===0);next(m)}else{m++;sfx.ko();SC.bad();body.querySelector('#sh').textContent=m>=3?`Answer: ${ans}. Shortest fragment = first base after the primer.`:v.length!==ans.length?`You need ${ans.length} bases, one per fragment.`:'Not yet. Start with the 1 nt fragment, then 2 nt, and so on.'}};
  body.querySelector('#sgo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.preventDefault())go()};inp.focus()}
+
 
 /* ===== router ===== */
 function route(){if(!D)return;stopTick();{const pw=new URLSearchParams(location.search).get('power');SC.power(pw!=null?+pw:S.last===today()?8:0)}const sp=$('#sndp');if(sp)sp.hidden=true;const h=location.hash.slice(1)||'home';scrollTo(0,0);
