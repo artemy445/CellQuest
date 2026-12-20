@@ -448,16 +448,16 @@ function escape(){stopTick();initFloor1();initFloor2();initFloor3();const w=wst(
   <button class="g" id="cres">${w.entered?'Resume':'Start'}</button>
   <div class="row pm2"><button class="b" id="cnb">Notebook</button><button class="b" id="cjo">Journal</button><button class="b" id="cbag">Bag</button><button class="b" id="chub">More</button></div>
   <p class="mute sm">${coarse?'Drag to look · arrows to walk · tap what glows':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run (stamina) · <b>Space</b> jump · <b>E</b> use · <b>N</b> notebook · <b>I</b> bag · <b>F</b> torch · <b>P</b> or <b>Esc</b> this menu'}</p>
-  <label class="sens" id="sensl">Look sensitivity <input type="range" id="sens" min="0.4" max="2.5" step="0.1" value="${S.sens||1}"></label><label class="sens" id="bl"><input type="checkbox" id="bloom" ${S.bloom!==false?'checked':''}> Light glow and motion blur (turn off if it lags)</label>${coarse?'':`<label class="sens"><input type="checkbox" id="fsc" ${S.fs!==false?'checked':''}> Full screen</label>`}</div></div>
+  <label class="sens" id="sensl">Look sensitivity <input type="range" id="sens" min="0.4" max="2.5" step="0.1" value="${S.sens||1}"></label><label class="sens" id="bl"><input type="checkbox" id="bloom" ${S.bloom!==false?'checked':''}> Light glow and motion blur (turn off if it lags)</label><label class="sens"><input type="checkbox" id="musc" ${!S.snd||S.snd.mus!==false?'checked':''}> Unsettling music (rare)</label>${coarse?'':`<label class="sens"><input type="checkbox" id="fsc" ${S.fs!==false?'checked':''}> Full screen</label>`}</div></div>
  <div class="stam" id="stam" aria-hidden="true"><i></i></div>
  ${coarse?`<div class="dpad"><button data-k="f" aria-label="Forward">▲</button><button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button></div>`:''}`;
  hud();bagUI();
  const goFS=()=>{if(coarse||S.fs===false||document.fullscreenElement)return;const el=document.documentElement;try{const p=el.requestFullscreen&&el.requestFullscreen({navigationUI:'hide'});p&&p.then&&p.then(()=>{try{navigator.keyboard&&navigator.keyboard.lock&&navigator.keyboard.lock(['Escape']).catch(()=>{})}catch(err){}}).catch(()=>{})}catch(err){}};
- const ci=$('#ci');const resume=()=>{goFS();ci.hidden=true;if(!w.entered){w.entered=1;save()}$('#cit').textContent='Paused';$('#cres').textContent='Resume';LAB&&LAB.resume()};ci.onclick=ev=>{if(ev.target===ci)resume()};$('#cres').onclick=resume;
+ const ci=$('#ci');const resume=()=>{goFS();ci.hidden=true;if(!w.entered){w.entered=1;save()}$('#cit').textContent='Paused';$('#cres').textContent='Resume';LAB&&LAB.resume()};ci.onclick=ev=>{if(ev.target===ci)resume()};$('#cres').onclick=resume;{const mc=$('#musc');if(mc)mc.onchange=()=>{S.snd=S.snd||{mus:true,amb:true,fx:true};S.snd.mus=mc.checked;save()}}
  const fromMenu=f=>()=>{ci.hidden=true;f()};$('#cnb').onclick=fromMenu(()=>notebookW());$('#cjo').onclick=fromMenu(()=>secretsPanel());$('#cbag').onclick=fromMenu(()=>bagPanel());$('#chub').onclick=()=>{savePos();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});location.hash='hub'};{const f=$('#fsc');if(f)f.onchange=()=>{S.fs=f.checked;save();if(!f.checked&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}}
  $('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js?v=36'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=37'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
@@ -467,7 +467,7 @@ function escape(){stopTick();initFloor1();initFloor2();initFloor3();const w=wst(
    ...(W.clues||[]).map(c=>({id:c.id,kind:'clue',spot:c.spot})),
    ...['st_nano',...W.quests.filter(q=>q.obj.startsWith('st_')&&q.obj!=='st_freezer').map(q=>q.obj)].map(id=>({id,kind:'station',spot:id})),{id:'st_freezer',kind:'station',spot:'f_freezer'}];
   const st=w.pos||{x:-6.2,z:2.7,y:0,yaw:Math.PI/2};
-  LAB=mod.start({container:$('#lab3'),onStamina:(v,t)=>{const el=$('#stam');if(!el)return;el.style.opacity=v<.99?1:0;el.firstChild.style.width=(v*100)+'%';el.classList.toggle('tired',t)},sens:()=>S.sens||1,gfx:()=>({bloom:S.bloom!==false}),noRender:/norender/.test(location.search),objects:objs,power:w.power,doors:w.doors,start:st,snd:()=>({amb:S.snd?S.snd.amb!==false:true,fx:S.snd?S.snd.fx!==false:true}),
+  LAB=mod.start({container:$('#lab3'),onStamina:(v,t)=>{const el=$('#stam');if(!el)return;el.style.opacity=v<.99?1:0;el.firstChild.style.width=(v*100)+'%';el.classList.toggle('tired',t)},sens:()=>S.sens||1,gfx:()=>({bloom:S.bloom!==false}),noRender:/norender/.test(location.search),objects:objs,power:w.power,doors:w.doors,start:st,snd:()=>({amb:S.snd?S.snd.amb!==false:true,fx:S.snd?S.snd.fx!==false:true,mus:S.snd?S.snd.mus!==false:true}),
    onTarget:t=>{TGT=t;const el=$('#tgt');if(!el)return;el.hidden=!t;if(t)el.innerHTML=`${coarse?'Tap':'<b>E</b>'} · ${esc(label(t))}`},
    onUse:(id,kind)=>useObj(id,kind),onNotebook:()=>notebookW(),onBag:()=>bagPanel(),
    onMenu:()=>{if(document.pointerLockElement)document.exitPointerLock();else{ci.hidden=false}},
