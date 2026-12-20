@@ -1220,7 +1220,7 @@ function escape(){stopTick();const w=wst();SC.walk(null);$('#scene').style.displ
  hud();bagUI();
  const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};$('#sensl').onclick=ev=>ev.stopPropagation();$('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bl').onclick=ev=>ev.stopPropagation();$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js?v=7'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=8'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
