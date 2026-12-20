@@ -301,7 +301,7 @@ function escape(){stopTick();initFloor1();const w=wst();SC.walk(null);$('#scene'
  <div class="clickin" id="ci"><div class="panel pmenu"><p class="px nt" id="cit">${w.entered?'Paused':(coarse?'Tap to start':'Enter the lab')}</p>
   <button class="g" id="cres">${w.entered?'Resume':'Start'}</button>
   <div class="row pm2"><button class="b" id="cnb">Notebook</button><button class="b" id="cjo">Journal</button><button class="b" id="cbag">Bag</button><button class="b" id="chub">More</button></div>
-  <p class="mute sm">${coarse?'Drag to look · arrows to walk · tap what glows':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run (stamina) · <b>Space</b> jump · <b>E</b> use · <b>N</b> notebook · <b>I</b> bag · <b>Esc</b> this menu'}</p>
+  <p class="mute sm">${coarse?'Drag to look · arrows to walk · tap what glows':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run (stamina) · <b>Space</b> jump · <b>E</b> use · <b>N</b> notebook · <b>I</b> bag · <b>F</b> torch · <b>Esc</b> this menu'}</p>
   <label class="sens" id="sensl">Look sensitivity <input type="range" id="sens" min="0.4" max="2.5" step="0.1" value="${S.sens||1}"></label><label class="sens" id="bl"><input type="checkbox" id="bloom" ${S.bloom!==false?'checked':''}> Light glow (turn off if it lags)</label></div></div>
  <div class="stam" id="stam" aria-hidden="true"><i></i></div>
  ${coarse?`<div class="dpad"><button data-k="f" aria-label="Forward">▲</button><button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button></div>`:''}`;
@@ -310,7 +310,7 @@ function escape(){stopTick();initFloor1();const w=wst();SC.walk(null);$('#scene'
  const fromMenu=f=>()=>{ci.hidden=true;f()};$('#cnb').onclick=fromMenu(()=>notebookW());$('#cjo').onclick=fromMenu(()=>secretsPanel());$('#cbag').onclick=fromMenu(()=>bagPanel());$('#chub').onclick=()=>{savePos();location.hash='hub'};
  $('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js?v=16'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=17'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
