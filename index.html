@@ -237,6 +237,11 @@ body.reading .fpH,body.reading .bag,body.reading .tgt,body.reading .xh{visibilit
 .pzin .sw[aria-pressed=true]{background:#1f8f76;color:#fff;border-color:#136b58}.out{font-family:ui-monospace,monospace;font-weight:800}
 .clues{margin:0;padding-left:18px;display:grid;gap:4px}
 </style>
+<style>
+.pmenu{display:grid;gap:10px;min-width:min(420px,90vw)}.pmenu .g{font-size:20px;min-height:52px}.pm2{justify-content:center;flex-wrap:wrap}
+.stam{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:200px;height:6px;border-radius:3px;background:rgba(8,13,32,.6);z-index:3;opacity:0;transition:opacity .4s;pointer-events:none;overflow:hidden}.stam i{display:block;height:100%;width:100%;background:#8af5a0;border-radius:3px}.stam.tired i{background:#ff8a7a}
+body.reading .stam{visibility:hidden}
+</style>
 <main id="view"><div class="panel hero"><p class="px" style="font-size:22px">Powering up the lab…</p><p class="mute" id="ld">Loading 137 notes and ~600 questions.</p></div></main>
 </div>
 
@@ -1276,7 +1281,7 @@ let F1INIT=false;function initFloor1(){if(F1INIT)return;F1INIT=true;
   {id:'q_office',title:'Log into the office',where:'Floor 1 · bioinformatics office',obj:'k_office',lock:'office',needs:N([3,4],[3,0],[3,3]),pre:['q_up'],term:'OFFICE: workstations locked. Password hint: evolution.',fx:{power:'office',secret:'sec_align'}},
   {id:'q_var',title:'Variants in the forest',where:'Office · variant browser',obj:'st_var',lock:'var',needs:N([3,5],[3,2],[3,1]),pre:['q_office'],term:'VARIANT BROWSER: forest samples loaded, analysis pending.',fx:{}},
   {id:'q_fold',title:'Predict the protein',where:'Office · structure server',obj:'st_fold',lock:'fold',needs:N([11,0],[10,5]),pre:['q_office'],term:'STRUCTURE SERVER: one sequence in the queue.',fx:{}},
-  {id:'q_darkdoor',title:'Get into the darkroom',where:'Upper corridor · far west button',obj:'pad_dark',pre:['q_up'],term:'DARKROOM: door held shut. The release button is at the far end of the corridor. It stays open four seconds: run.',fx:{door:'d_dark'}},
+  {id:'q_darkdoor',title:'Get into the darkroom',where:'Upper corridor · far west button',obj:'pad_dark',pre:['q_up'],term:'DARKROOM: door held shut. The release button is at the far end of the corridor. It stays open five seconds: run.',fx:{door:'d_dark'}},
   {id:'q_dark',title:'Darkroom safelights',where:'Microscopy · west bench',obj:'k_dark',lock:'dark',needs:N([2,10],[2,11]),pre:['q_darkdoor'],term:'MICROSCOPY: lights off to protect the samples. Safelight check.',fx:{power:'micro'}},
   {id:'q_fret',title:'The confocal microscope',where:'Microscopy · centre',obj:'st_fret',lock:'fret',needs:N([11,6],[10,2],[10,0],[10,1]),pre:['q_dark'],term:'CONFOCAL: an ivy sample is on the stage.',fx:{secret:'sec_glow'}},
   {id:'q_eve',title:'Stripes on the screen',where:'Microscopy · east bench',obj:'k_eve',lock:'eve',needs:N([8,9],[8,10]),pre:['q_dark'],term:'IMAGING: a fly embryo image is waiting for annotation.',fx:{}},
@@ -1322,12 +1327,19 @@ let LAB=null,LABP=null,TGT=null;
 function escape(){stopTick();initFloor1();const w=wst();SC.walk(null);$('#scene').style.display='none';document.body.classList.add('fp');nightTasks();
  const coarse=matchMedia('(pointer:coarse)').matches;
  V().innerHTML=`<div id="lab3"></div><div class="hud panel fpH" id="hud"></div><div class="xh" aria-hidden="true"></div><div class="tgt" id="tgt" hidden></div><div class="bag" id="bag" aria-label="Carried items"></div>
- <div class="clickin" id="ci"><div class="panel"><p class="px nt">${coarse?'Tap to start':'Click to enter'}</p><p class="mute">${coarse?'Drag to look · arrows to walk · tap what glows':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> use · <b>N</b> notebook · <b>I</b> bag · <b>Esc</b> free the mouse'}</p><p class="mute sm">Tonight's tasks are on the green terminal, on the desk by the west windows.</p><label class="sens" id="sensl">Look sensitivity <input type="range" id="sens" min="0.4" max="2.5" step="0.1" value="${S.sens||1}"></label><label class="sens" id="bl"><input type="checkbox" id="bloom" ${S.bloom!==false?'checked':''}> Light glow (turn off if it lags)</label></div></div>
+ <div class="clickin" id="ci"><div class="panel pmenu"><p class="px nt" id="cit">${w.entered?'Paused':(coarse?'Tap to start':'Enter the lab')}</p>
+  <button class="g" id="cres">${w.entered?'Resume':'Start'}</button>
+  <div class="row pm2"><button class="b" id="cnb">Notebook</button><button class="b" id="cjo">Journal</button><button class="b" id="cbag">Bag</button><button class="b" id="chub">More</button></div>
+  <p class="mute sm">${coarse?'Drag to look · arrows to walk · tap what glows':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run (stamina) · <b>Space</b> jump · <b>E</b> use · <b>N</b> notebook · <b>I</b> bag · <b>Esc</b> this menu'}</p>
+  <label class="sens" id="sensl">Look sensitivity <input type="range" id="sens" min="0.4" max="2.5" step="0.1" value="${S.sens||1}"></label><label class="sens" id="bl"><input type="checkbox" id="bloom" ${S.bloom!==false?'checked':''}> Light glow (turn off if it lags)</label></div></div>
+ <div class="stam" id="stam" aria-hidden="true"><i></i></div>
  ${coarse?`<div class="dpad"><button data-k="f" aria-label="Forward">▲</button><button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button></div>`:''}`;
  hud();bagUI();
- const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};$('#sensl').onclick=ev=>ev.stopPropagation();$('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bl').onclick=ev=>ev.stopPropagation();$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
+ const ci=$('#ci');const resume=()=>{ci.hidden=true;if(!w.entered){w.entered=1;save()}$('#cit').textContent='Paused';$('#cres').textContent='Resume';LAB&&LAB.resume()};ci.onclick=ev=>{if(ev.target===ci)resume()};$('#cres').onclick=resume;
+ const fromMenu=f=>()=>{ci.hidden=true;f()};$('#cnb').onclick=fromMenu(()=>notebookW());$('#cjo').onclick=fromMenu(()=>secretsPanel());$('#cbag').onclick=fromMenu(()=>bagPanel());$('#chub').onclick=()=>{savePos();location.hash='hub'};
+ $('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js?v=14'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=15'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
@@ -1337,7 +1349,7 @@ function escape(){stopTick();initFloor1();const w=wst();SC.walk(null);$('#scene'
    ...(W.clues||[]).map(c=>({id:c.id,kind:'clue',spot:c.spot})),
    ...['st_nano',...W.quests.filter(q=>q.obj.startsWith('st_')&&q.obj!=='st_freezer').map(q=>q.obj)].map(id=>({id,kind:'station',spot:id})),{id:'st_freezer',kind:'station',spot:'f_freezer'}];
   const st=w.pos||{x:-6.2,z:2.7,y:0,yaw:Math.PI/2};
-  LAB=mod.start({container:$('#lab3'),sens:()=>S.sens||1,gfx:()=>({bloom:S.bloom!==false}),noRender:/norender/.test(location.search),objects:objs,power:w.power,doors:w.doors,start:st,snd:()=>({amb:S.snd?S.snd.amb!==false:true,fx:S.snd?S.snd.fx!==false:true}),
+  LAB=mod.start({container:$('#lab3'),onStamina:(v,t)=>{const el=$('#stam');if(!el)return;el.style.opacity=v<.99?1:0;el.firstChild.style.width=(v*100)+'%';el.classList.toggle('tired',t)},sens:()=>S.sens||1,gfx:()=>({bloom:S.bloom!==false}),noRender:/norender/.test(location.search),objects:objs,power:w.power,doors:w.doors,start:st,snd:()=>({amb:S.snd?S.snd.amb!==false:true,fx:S.snd?S.snd.fx!==false:true}),
    onTarget:t=>{TGT=t;const el=$('#tgt');if(!el)return;el.hidden=!t;if(t)el.innerHTML=`${coarse?'Tap':'<b>E</b>'} · ${esc(label(t))}`},
    onUse:(id,kind)=>useObj(id,kind),onNotebook:()=>notebookW(),onBag:()=>bagPanel(),
    onLockChange:l=>{if(!l&&!document.querySelector('.pz'))ci.hidden=false;else if(l)ci.hidden=true},
@@ -1413,7 +1425,7 @@ function padCode(q){const w=wst();if(w.done[q.id])return storyW(q.title,'Open.',
  ov.querySelector('#pgo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}}}
 let darkT=null;
 function padDark(){const w=wst(),q=qOf('q_darkdoor');if(w.done[q.id])return storyW('Darkroom door release','The darkroom door stays open now.','OK');if(!q.pre.every(p=>w.done[p]))return storyW('Darkroom door release','No power.','Back');
- if(darkT)return;LAB.setDoor('d_dark',true);LAB.sfx.blip(900,.1,'square',.08);const t0=performance.now(),lim=4500;const tick=()=>{const p=LAB.pos(),inside=p.x>18.9&&p.z>1.15&&p.y>3&&p.y<4.5;
+ if(darkT)return;LAB.setDoor('d_dark',true);LAB.sfx.blip(900,.1,'square',.08);const t0=performance.now(),lim=5200;const tick=()=>{const p=LAB.pos(),inside=p.x>18.9&&p.z>1.15&&p.y>3&&p.y<4.5;
   if(inside){darkT=null;LAB.sfx.blip(1200,.12,'sine',.1);completeQ(q,0,true);return}if(performance.now()-t0>lim){darkT=null;LAB.setDoor('d_dark',false);LAB.sfx.blip(160,.25,'square',.08);storyW('Too slow','The darkroom door slams shut. Press the button and run (Shift).','Try again');return}darkT=requestAnimationFrame(tick)};darkT=requestAnimationFrame(tick)}
 function padClone(){const w=wst();if(w.doors.d_clone)return storyW('Cloning room door','Open.','OK');
  if(!w.codes.clone)return storyW('Cloning room door','A keypad asks for a code. You don\'t know it yet.','Back');
