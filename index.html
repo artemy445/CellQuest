@@ -185,6 +185,23 @@ main{max-width:820px;margin:0 auto;padding:0 16px 60px}
 .solved{text-align:center;justify-items:center;display:grid;gap:10px}.big2{font-size:26px;color:#8a4b12}.stars{font-size:34px;color:#e0a53a;letter-spacing:4px}
 .pzin.solved{text-align:center}
 </style>
+<style>
+body.fp .wrap{max-width:none}body.fp main#view{position:static}
+#lab3{position:fixed;inset:0;z-index:0}#lab3 canvas{display:block;width:100vw!important;height:100vh!important}
+body.fp .top{position:relative;z-index:3}
+.fpH{position:fixed;left:12px;top:64px;z-index:3;max-width:min(560px,calc(100vw - 24px))}
+.xh{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.55);z-index:3;pointer-events:none}
+.tgt{position:fixed;left:50%;top:calc(50% + 22px);transform:translateX(-50%);z-index:3;background:rgba(8,13,32,.82);color:#fff;padding:6px 12px;border-radius:6px;font-size:16px;white-space:nowrap;pointer-events:none}
+.clickin{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:rgba(5,8,20,.35);cursor:pointer}.clickin[hidden]{display:none}.clickin .panel{padding:16px 20px;text-align:center;max-width:480px;display:grid;gap:6px}
+.dpad{position:fixed;left:14px;bottom:18px;z-index:3;display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px}.dpad button{font-size:22px;border-radius:10px;background:rgba(20,28,56,.8);color:#fff;border:2px solid #4a5480;touch-action:none}
+.dpad [data-k=f]{grid-column:2;grid-row:1}.dpad [data-k=l]{grid-column:1;grid-row:2}.dpad [data-k=b]{grid-column:2;grid-row:2}.dpad [data-k=r]{grid-column:3;grid-row:2}
+.schema{width:100%;height:auto;border:1px solid #e2d6b8;border-radius:6px}
+.nbody{display:grid;gap:6px}.nbody .li{padding-left:6px}
+.shut{font-size:12px;color:#8a2f5a;border:1px solid #c9a0b5;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.needc{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;background:#fff4dc;border:1px solid #e0a53a;color:#5e4510;font-weight:700}.needc.ok{background:#e6f5ef;border-color:#1f8f76;color:#135a49}
+.warn{background:#fff4dc;border:2px solid #e0a53a;border-radius:6px;padding:8px 10px}
+.pz{z-index:20}
+</style>
 <main id="view"><div class="panel hero"><p class="px" style="font-size:22px">Powering up the lab…</p><p class="mute" id="ld">Loading 137 notes and ~600 questions.</p></div></main>
 </div>
 
@@ -1034,53 +1051,114 @@ const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const bagOf=(n,memo)=>memo?est(n).memo:est(n).done;
 function zonesOf(n,memo){const b=bagOf(n,memo),z=Array(8).fill(0);for(const s of CH[n].st)if(s.zone>=0&&b[s.id]!=null)z[s.zone]=1;return z}
 const litOf=(n,memo)=>CH[n].st.filter(s=>!s.door&&bagOf(n,memo)[s.id]!=null).length;
+// Night 1 in first person: notes hidden around the lab, locks elsewhere. Lock = no notebook.
+const SVGW=(h,body)=>`<svg viewBox="0 0 360 ${h}" role="img" class="schema" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="${h}" fill="#fffaf0"/><g font-family="Nunito,Arial,sans-serif" font-size="12" fill="#1d1a14">${body}</g></svg>`;
+const AR=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d1a14"/></marker></defs>`;
+const BC={A:'#2e9e5b',T:'#d0453a',G:'#c98a12',C:'#2f6fd0'};
+const SCH={
+ nucleo:SVGW(150,`${AR}${[0,1].map(k=>{const x=40+k*150;return `<circle cx="${x}" cy="40" r="14" fill="#ffd9a0" stroke="#1d1a14"/><text x="${x}" y="44" text-anchor="middle" font-weight="700">P</text><path d="M${x+28} 60l20-10 20 10-8 22h-24z" fill="#cfe6d6" stroke="#1d1a14"/><line x1="${x+12}" y1="50" x2="${x+30}" y2="62" stroke="#1d1a14" stroke-width="2"/><rect x="${x+78}" y="58" width="40" height="24" fill="${k?BC.G:BC.A}" stroke="#1d1a14"/><text x="${x+98}" y="75" text-anchor="middle" fill="#fff" font-weight="700">${k?'G':'A'}</text><line x1="${x+68}" y1="70" x2="${x+78}" y2="70" stroke="#1d1a14" stroke-width="2"/>`}).join('')}<path d="M118 82 Q150 110 178 52" fill="none" stroke="#b8457a" stroke-width="3" marker-end="url(#ah)"/><text x="150" y="128" text-anchor="middle" fill="#8a2f5a" font-weight="700">phosphodiester bond → backbone</text><text x="40" y="18" text-anchor="middle">phosphate</text><text x="88" y="100" text-anchor="middle">deoxyribose</text><text x="138" y="52" text-anchor="middle">base</text>`),
+ pair:SVGW(170,`${AR}<text x="20" y="22" font-weight="700">5′</text><text x="320" y="22" font-weight="700">3′</text><text x="20" y="160" font-weight="700">3′</text><text x="320" y="160" font-weight="700">5′</text><line x1="40" y1="30" x2="320" y2="30" stroke="#1d1a14" stroke-width="4" marker-end="url(#ah)"/><line x1="320" y1="140" x2="40" y2="140" stroke="#1d1a14" stroke-width="4" marker-end="url(#ah)"/>${[['A','T'],['G','C'],['T','A'],['C','G'],['A','T']].map(([a,b],i)=>{const x=60+i*55,pu=s=>'AG'.includes(s);const ha=pu(a)?60:35,hb=pu(b)?60:35;return `<rect x="${x}" y="32" width="30" height="${ha}" fill="${BC[a]}"/><text x="${x+15}" y="52" text-anchor="middle" fill="#fff" font-weight="700">${a}</text><rect x="${x}" y="${138-hb}" width="30" height="${hb}" fill="${BC[b]}"/><text x="${x+15}" y="130" text-anchor="middle" fill="#fff" font-weight="700">${b}</text><line x1="${x+15}" y1="${32+ha}" x2="${x+15}" y2="${138-hb}" stroke="#1d1a14" stroke-dasharray="3 3"/>`}).join('')}<text x="180" y="166" text-anchor="middle" font-size="11">long blocks = purines (2 rings) · short = pyrimidines (1 ring) · dashes = H-bonds</text>`),
+ helix:SVGW(170,(()=>{let a='',b='',r='';for(let x=0;x<=280;x+=4){const y1=85+Math.sin(x/140*2*Math.PI)*45,y2=85-Math.sin(x/140*2*Math.PI)*45;a+=(x?'L':'M')+(40+x)+' '+y1.toFixed(1);b+=(x?'L':'M')+(40+x)+' '+y2.toFixed(1);if(x%14===0&&x)r+=`<line x1="${40+x}" y1="${y1.toFixed(1)}" x2="${40+x}" y2="${y2.toFixed(1)}" stroke="#9a8f78"/>`}return `${AR}${r}<path d="${a}" fill="none" stroke="#2f6fd0" stroke-width="4"/><path d="${b}" fill="none" stroke="#d0453a" stroke-width="4"/><line x1="330" y1="40" x2="330" y2="130" stroke="#1d1a14" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="336" y="90" font-weight="700">2 nm</text><line x1="40" y1="150" x2="180" y2="150" stroke="#1d1a14" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="110" y="166" text-anchor="middle" font-weight="700">1 turn ≈ 10 bp</text><text x="250" y="166" text-anchor="middle">0.34 nm between base pairs</text><text x="76" y="24">major groove</text><text x="160" y="24">minor groove</text>`})()),
+ pack:SVGW(180,`${AR}${[['Double helix','2 nm',4],['Beads-on-a-string','11 nm',8],['30 nm fiber','30 nm',14],['Loops','700 nm',22],['Mitotic chromosome','1400 nm',32]].map(([n,w,h],i)=>`<rect x="${20+i*66}" y="${150-h*3}" width="54" height="${h*3}" fill="${['#cfe6d6','#b9dbc6','#9fceb0','#7fbf97','#5fae7d'][i]}" stroke="#1d1a14"/><text x="${47+i*66}" y="166" text-anchor="middle" font-size="10" font-weight="700">${w}</text><text x="${47+i*66}" y="${144-h*3}" text-anchor="middle" font-size="9.5">${n}</text>`).join('')}<text x="180" y="20" text-anchor="middle" font-weight="700">each level folds the previous one → 10,000× shorter</text>`),
+ chrom:SVGW(170,`<g transform="translate(90 20)"><path d="M10 0q18 0 22 50q4 30-2 60q-4 20-18 20q-12 0-10-20q4-30 4-60q0-50 4-50z" fill="#9fc3e8" stroke="#1d1a14"/><path d="M58 0q-18 0-22 50q-4 30 2 60q4 20 18 20q12 0 10-20q-4-30-4-60q0-50-4-50z" fill="#9fc3e8" stroke="#1d1a14"/><circle cx="34" cy="58" r="7" fill="#b8457a"/></g><text x="190" y="82" fill="#8a2f5a" font-weight="700">centromere</text><line x1="186" y1="78" x2="132" y2="78" stroke="#8a2f5a"/><text x="20" y="40" font-weight="700">sister</text><text x="20" y="55" font-weight="700">chromatids</text><text x="190" y="130">1 replicated chromosome</text><text x="190" y="146">= 2 sister chromatids</text>`),
+ extract:SVGW(130,`${AR}${[['Cells','#cfe6d6'],['SDS','#ffd9a0'],['Proteinase K','#ffd9a0'],['Phenol-chloroform','#ffd9a0'],['Ethanol','#ffd9a0'],['Pure DNA','#9fc3e8']].map(([n,c],i)=>`<rect x="${8+i*58}" y="30" width="50" height="44" rx="6" fill="${c}" stroke="#1d1a14"/><text x="${33+i*58}" y="56" text-anchor="middle" font-size="9.5" font-weight="700">${n.split('-').join('-​')}</text>${i<5?`<line x1="${58+i*58}" y1="52" x2="${66+i*58}" y2="52" stroke="#1d1a14" marker-end="url(#ah)"/>`:''}`).join('')}${['','membranes','proteins','proteins','DNA',''].map((t,i)=>t?`<text x="${33+i*58}" y="94" text-anchor="middle" font-size="10">${['','breaks','digests','aggregates','precipitates',''][i]}</text><text x="${33+i*58}" y="108" text-anchor="middle" font-size="10">${t}</text>`:'').join('')}`),
+ sanger:SVGW(190,`<text x="20" y="22" font-weight="700">copy the template: dNTPs + labeled ddNTPs</text>${[['T',1],['A',2],['C',3],['G',4],['G',5]].map(([b,l],i)=>`<rect x="40" y="${36+i*24}" width="${l*36}" height="12" fill="#c9bfa8"/><rect x="${40+l*36}" y="${36+i*24}" width="14" height="12" fill="${BC[b]}"/><text x="${60+l*36}" y="${46+i*24}" font-weight="700" fill="${BC[b]}">dd${b}</text>`).join('')}<text x="250" y="70">every length,</text><text x="250" y="86">each fragment ends</text><text x="250" y="102">on one ddNTP</text><text x="20" y="178" font-weight="700">short → long = 5′ → 3′ of the new strand: T A C G G …</text>`),
+ pipe:SVGW(110,`${AR}${['Quality check','Assembly','Annotation','Databases (NCBI)','Interpretation'].map((n,i)=>`<rect x="${6+i*71}" y="30" width="62" height="46" rx="6" fill="${['#cfe6d6','#b9dbc6','#ffd9a0','#9fc3e8','#e8c3d6'][i]}" stroke="#1d1a14"/><text x="${37+i*71}" y="${n.length>12?50:57}" text-anchor="middle" font-size="9.5" font-weight="700">${n.length>12?n.split(' ')[0]:n}</text>${n.length>12?`<text x="${37+i*71}" y="64" text-anchor="middle" font-size="9.5" font-weight="700">${n.split(' ').slice(1).join(' ')}</text>`:''}${i<4?`<line x1="${68+i*71}" y1="53" x2="${77+i*71}" y2="53" stroke="#1d1a14" marker-end="url(#ah)"/>`:''}`).join('')}<text x="180" y="98" text-anchor="middle" font-size="11">no reference → de novo (contigs, scaffolds) · ORF = long stretch without stop codons</text>`)
+};
+CH[1].notes=[
+ {id:'n_nucleo',spot:'whiteboard',card:0,title:'Nucleotides and the backbone',r:'L1 s.9-10',body:'A nucleotide = **deoxyribose** (sugar) + **phosphate** + one **base** (A, C, G or T). Nucleotides are linked by **phosphodiester bonds**, which form the **sugar-phosphate backbone** of each strand.',svg:'nucleo'},
+ {id:'n_pair',spot:'westsill',card:0,title:'Two strands, paired bases',r:'L1 s.10-11',body:'DNA has two **antiparallel** strands (one 5′→3′, the other 3′→5′), held together by **hydrogen bonds** between bases: **A–T** and **G–C**. **Purines** have 2 rings (A, G); **pyrimidines** have 1 ring (C, T).',svg:'pair'},
+ {id:'n_helix',spot:'rowCR',card:0,title:'Geometry of the double helix',r:'L1 s.12-13',body:'One helical turn every **~10 bp**. **0.34 nm** between base pairs. Diameter **2 nm**. The helix has a **major groove** and a **minor groove**.',svg:'helix'},
+ {id:'n_nucleus',spot:'bookshelf',card:1,title:'The nucleus',r:'L1 s.15-16',body:'The nucleus takes ~**10%** of the cell volume and is ~**10 µm** wide. It is enclosed by **two lipid bilayers** pierced by **nuclear pores**. Yet human DNA is ~**2 m** long: it must be packed.'},
+ {id:'n_pack',spot:'eastshelf',card:1,title:'Packing levels',r:'L1 s.16-18',body:'Double helix (**2 nm**) → **beads-on-a-string** (**11 nm**) → **30 nm fiber** → **loops** (**700 nm**) → **mitotic chromosome** (**1400 nm**). The mitotic chromosome is **10,000-fold shorter** than the extended DNA: compaction is maximal in mitosis.',svg:'pack'},
+ {id:'n_3d',spot:'islandL',card:2,title:'3D organisation of chromosomes',r:'L1 s.18-21',body:'Chromosomes are not folded at random: they form a **fractal globule** (dense, but able to unfold). Each of the 46 interphase chromosomes occupies its own **chromosome territory**. **Heterochromatin** sits at the **nuclear lamina** (periphery); gene-rich regions are more central. A highly transcribed gene can **loop out** of its territory.'},
+ {id:'n_prok',spot:'sink',card:3,title:'Prokaryotes vs eukaryotes',r:'L1 s.22',body:'**Prokaryotes**: circular DNA, few proteins, no nucleus. **Eukaryotes**: linear DNA, many proteins, inside the nucleus.'},
+ {id:'n_chrom',spot:'desk',card:3,title:'Human chromosomes',r:'L1 s.23-25',body:'Humans: **46** chromosomes = **22 pairs of autosomes** + **2 sex chromosomes**. **Homologous chromosomes** = the maternal and paternal copies (X and Y are non-homologous). After replication there are **still 46 chromosomes**, each made of **2 sister chromatids** joined at the **centromere**.',svg:'chrom'},
+ {id:'n_genes',spot:'islandR',card:4,title:'Genes and genomes',r:'L1 s.27-30',body:'**Gene** = DNA segment with the instructions for a protein (or an RNA). **Genome** = all the information of an organism. **Gene number** correlates with complexity (~3,000 in bacteria vs ~30,000 in humans, ~21,000 protein-coding), but **genome size does not** (non-coding DNA). Humans: only **1.5%** coding, ~**50%** mobile DNA, mean gene **27 kbp** (introns between exons).'},
+ {id:'n_extract',spot:'freezer',card:5,title:'DNA extraction',r:'L1 s.32-33',body:'Goal: isolate DNA **without its proteins**.\n1. **SDS** (a detergent) destroys the membranes.\n2. **Proteinase K** digests the proteins.\n3. **Phenol-chloroform**, less polar than water, makes the proteins **aggregate**.\n4. **Ethanol** precipitates the DNA.\nAlternative: a **silica column** binds DNA at high salt while the impurities are washed away.',svg:'extract'},
+ {id:'n_sanger',spot:'rowCL',card:6,title:'Sanger sequencing',r:'L1 s.36-38 ; L2 s.3',body:'1970s (Nobel 1980). Key trick: **ddNTPs lack the 3′-OH**, so the chain **stops** where one is added.\n1. Copy the template with dNTPs + **labeled ddNTPs**.\n2. You get fragments of **every length**, each ending with a ddNTP.\n3. Separate them **by size** (capillary electrophoresis).\n4. A detector reads the colours.\nCheap but small scale: ~**500–1000 bp**, ~**99.99%** accuracy.',svg:'sanger'},
+ {id:'n_ngs',spot:'pinboard',card:7,title:'NGS',r:'L1 s.39-42 ; L2 s.3',body:'**Next-generation sequencing** (since 2005, e.g. **Illumina**): **millions** of short fragments (~**50–300 bp**) sequenced **in parallel**, after **PCR amplification**. One nucleotide is added at a time and detected in real time. Needs heavy **bioinformatics**.'},
+ {id:'n_3rd',spot:'rowBL',card:7,title:'Third-generation sequencing',r:'L1 s.43-44',body:'**PacBio SMRT** and **Oxford Nanopore**: a **single molecule**, **no PCR**, **very long reads** (kb to >1 Mb), detects **methylation**. Drawback: a **higher raw error rate**. Nanopore reads nucleotides from **changes in ionic current**.'},
+ {id:'n_pipe',spot:'bioreactor',card:8,title:'Analysing a sequenced genome',r:'L1 s.47-51',body:'1. **Quality check** of the reads.\n2. **Assembly**: **de novo** into contigs and scaffolds when there is no reference, or **alignment** to a reference.\n3. **Annotation**: genes, regulatory elements, repeats/transposons, RNA genes. **ORF** (open reading frame) = a long stretch without stop codons.\n4. **Comparison** with databases (NCBI).\n5. **Biological interpretation** (species, toxin, antibiotic resistance…).',svg:'pipe'}];
+const LOCKMAP={extract:['k_extract',['n_extract']],chargaff:['k_gel',['n_nucleo','n_pair','n_helix']],pipeline:['k_pc',['n_pipe']],culture:['k_bio',['n_prok','n_chrom']],scope:['k_scope',['n_nucleus','n_pack','n_3d']],sanger:['k_seq',['n_sanger']],notebook:['k_book',['n_genes']],seqdesk:['k_order',['n_sanger','n_ngs','n_3rd']],door:['k_door',CH[1].notes.map(n=>n.id)]};
+CH[1].st.forEach(s=>{s.spot=LOCKMAP[s.id][0];s.needs=LOCKMAP[s.id][1]});
+CH[1].intro='23:04. The doors locked with the lights still off. You are alone in the lab. Notes are scattered around: read them, they are all you will have. The locks are elsewhere, and once you stand at a lock **your notebook stays shut**. Solve a lock and its zone lights up. Light all eight zones and the exit to the forest will open.';
 
-function escape(){stopTick();const n=curNight(),ch=CH[n],e=est(n),memo=!!(EZ&&EZ.memo&&EZ.n===n);
- EZ={n,memo};SC.level(.3);SC.zones(e.fin&&!memo?Array(8).fill(1):zonesOf(n,memo));
- const lit=litOf(n,memo),left=Math.max(1,daysLeft()),todo=NIGHTS-nightsDone(),pace=todo?left/todo:0;
- const sts=ch.st.map(s=>({...s,done:bagOf(n,memo)[s.id]!=null,locked:s.door&&lit<8}));
- V().innerHTML=`<div class="hud panel">
-  <div class="hrow"><div class="grow"><p class="px nt">Night ${n}${memo?' · memory run':''}</p><p class="mute sm hsub">${esc(lname(ch.lec))} · ${esc(ch.title)}</p></div><button class="b sm2" id="hb" aria-label="Notebook">Notes</button><button class="b sm2" data-go="cards">Cards${S.packs?` <span class="badge">${S.packs}</span>`:''}</button><button class="b sm2" data-go="hub">More</button></div>
-  <div class="bulbs" aria-label="${lit} of 8 zones lit">${Array.from({length:8},(_,i)=>`<i class="${zonesOf(n,memo)[i]?'on':''}"></i>`).join('')}<span class="mute sm">${lit}/8 zones lit${memo?' · no notes':''}</span>${e.fin&&!memo?'<button class="p sm2" id="mr">Memory run</button>':''}${memo?'<button class="b sm2" id="mx">Leave run</button>':''}</div>
+let LAB=null,LABP=null;
+function haveNote(n,id){return !!(est(n).notes||{})[id]}
+function escape(){stopTick();const n=curNight(),ch=CH[n],e=est(n),memo=!!(EZ&&EZ.memo&&EZ.n===n);EZ={n,memo};e.notes=e.notes||{};
+ SC.walk(null);$('#scene').style.display='none';document.body.classList.add('fp');
+ const lit=litOf(n,memo),found=ch.notes.filter(x=>haveNote(n,x.id)).length,left=Math.max(1,daysLeft()),todo=NIGHTS-nightsDone(),pace=todo?left/todo:0,coarse=matchMedia('(pointer:coarse)').matches;
+ V().innerHTML=`<div id="lab3"></div>
+ <div class="hud panel fpH">
+  <div class="hrow"><div class="grow"><p class="px nt">Night ${n}${memo?' · memory run':''}</p><p class="mute sm hsub">${esc(lname(ch.lec))} · ${esc(ch.title)}</p></div><button class="b sm2" id="hb">Notes ${memo?'—':found+'/'+ch.notes.length}</button><button class="b sm2" data-go="cards">Cards${S.packs?` <span class="badge">${S.packs}</span>`:''}</button><button class="b sm2" data-go="hub">More</button></div>
+  <div class="bulbs" aria-label="${lit} of 8 zones lit">${zonesOf(n,memo).map(z=>`<i class="${z?'on':''}"></i>`).join('')}<span class="mute sm" id="litn">${lit}/8 zones lit</span>${e.fin&&!memo?'<button class="p sm2" id="mr">Memory run</button>':''}${memo?'<button class="b sm2" id="mx">Leave run</button>':''}</div>
   <p class="mute sm pace">${daysLeft()>0?`Exam in ${daysLeft()} days · ${nightsDone()}/${NIGHTS} nights escaped · pace: ${pace>=1?`1 night every ${pace<1.5?'day':Math.floor(pace)+' days'}`:`${Math.ceil(1/pace)} nights a day`}`:''}</p>
  </div>
- <div class="usebar"><button class="g" id="use" hidden></button><p class="walkhint" id="wh">${matchMedia('(pointer:coarse)').matches?'Tap the floor to walk · tap a glowing marker to go and inspect it':'Arrows / WASD or click the floor to walk · E to inspect · click a marker to go there'}</p></div>`;
+ <div class="xh" aria-hidden="true"></div><div class="tgt" id="tgt" hidden></div>
+ <div class="clickin" id="ci"><div class="panel"><p class="px nt">${coarse?'Tap to start':'Click to enter the lab'}</p><p class="mute">${coarse?'Drag to look around · arrows to walk · tap a glowing note or a red keypad':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run · <b>E</b> read / open · <b>N</b> notebook · <b>Esc</b> free the mouse'}</p></div></div>
+ ${coarse?`<div class="dpad"><button data-k="f" aria-label="Forward">▲</button><button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button></div>`:''}`;
  V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();location.hash=b.dataset.go});
- $('#hb').onclick=()=>notebook(n);if($('#mr'))$('#mr').onclick=()=>{EZ={n,memo:true};escape();storyBox('Memory run','Same night, same locks, but the notebook stays closed. Every lock you solve from memory relights its zone.','Go')};if($('#mx'))$('#mx').onclick=()=>{EZ={n,memo:false};escape()};
- const use=$('#use');
- SC.walk({st:sts,keep:true,x:0,z:3.6,onNear:s=>{use.hidden=!s;if(s){use.textContent=(matchMedia('(pointer:coarse)').matches?'':'E · ')+(s.locked?'Exit sealed':s.done?'Revisit: ':'Inspect: ')+(s.locked?'':s.name);$('#wh').hidden=true}},onUse:s=>openStation(n,s.id)});
- use.onclick=()=>{const s=SC.near();if(s)openStation(n,s.id)};
- if(!e.seen){e.seen=1;save();storyBox(`Night ${n}`,ch.intro,'Start exploring')}
+ $('#hb').onclick=()=>notebook3(n);
+ if($('#mr'))$('#mr').onclick=()=>{EZ={n,memo:true};escape();setTimeout(()=>storyBox3('Memory run','Same night, same locks, all lights off. The notes are gone from the lab and the notebook stays shut: solve every lock from memory.','Go'),50)};
+ if($('#mx'))$('#mx').onclick=()=>{EZ={n,memo:false};escape()};
+ const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};
+ if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/lab3d.js'))).then(mod=>{if(location.hash.replace('#','')!=='home'&&location.hash!==''&&location.hash!=='#')return;if(LAB){LAB.dispose();LAB=null}
+  const tgt=$('#tgt');
+  LAB=mod.start({container:$('#lab3'),
+   notes:memo?[]:ch.notes.map(x=>({id:x.id,spot:x.spot,label:x.title,read:haveNote(n,x.id)})),
+   locks:ch.st.map(s=>({id:s.id,spot:s.spot,label:s.name,done:bagOf(n,memo)[s.id]!=null})),
+   onTarget:t=>{tgt.hidden=!t;if(t)tgt.innerHTML=`${coarse?'Tap':'<b>E</b>'} · ${t.type==='note'?(t.read?'Reread':'Read')+': '+esc(t.label):esc(t.label)+(t.done?' (solved)':'')}`},
+   onRead:id=>readNote(n,id),onLock:id=>openLock(n,id),onNotebook:()=>notebook3(n),
+   onLockChange:l=>{if(!l&&!document.querySelector('.pz'))ci.hidden=false;else if(l)ci.hidden=true},
+   onExit:()=>nightDone(n,memo)});
+  LAB.setZones(e.fin&&!memo?Array(8).fill(1):zonesOf(n,memo),true);if(e.fin&&!memo)LAB.openDoor();
+  if(litOf(n,memo)>=8&&bagOf(n,memo).door!=null)LAB.openDoor();
+  document.querySelectorAll('.dpad button').forEach(b=>{const k=b.dataset.k,on=v=>ev=>{ev.preventDefault();LAB.setKey(k,v)};b.addEventListener('pointerdown',on(1));b.addEventListener('pointerup',on(0));b.addEventListener('pointerleave',on(0));b.addEventListener('pointercancel',on(0))});
+  if(!e.seen){e.seen=1;save();storyBox3(`Night ${n}`,ch.intro,'Enter the lab',()=>{ci.hidden=true;LAB.resume()})}
+ }).catch(err=>{V().insertAdjacentHTML('beforeend',`<div class="panel" style="margin-top:12px"><p>The 3D lab could not start on this device (${esc(String(err.message||err))}).</p></div>`)});
  pills()}
 
-function storyBox(t,body,btn,after){SC.pause(1);const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin"><p class="px nt">${esc(t)}</p><p>${md(body)}</p><button class="g" id="sbok">${esc(btn)}</button></div>`;document.body.appendChild(ov);const k=ov.querySelector('#sbok');k.focus();k.onclick=()=>{ov.remove();SC.pause(0);after&&after()}}
-function notebook(n){const ch=CH[n],e=est(n),ids=[...new Set(ch.st.flatMap(s=>s.notes))],got=ids.filter(i=>ch.st.some(s=>s.notes.includes(i)&&(e.done[s.id]!=null||e.open?.[s.id])));
- storyBox('Notebook · '+lname(ch.lec),EZ&&EZ.memo?'Memory run: the notebook stays closed tonight.':got.length?got.map(i=>{const k=L(ch.lec).cards[i];return `**${k.t}** · *${k.r}*\n${k.b}`}).join('\n\n'):'Empty for now. Notes are found at the benches.','Close');
- const p=document.querySelector('.pz p:nth-of-type(2)');if(p)p.innerHTML=p.innerHTML.replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')}
+function storyBox3(t,body,btn,after){LAB&&LAB.pause(1);const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin"><p class="px nt">${esc(t)}</p><div class="nbody">${mdp(body)}</div><button class="g" id="sbok">${esc(btn)}</button></div>`;document.body.appendChild(ov);const k=ov.querySelector('#sbok');k.focus();k.onclick=()=>{ov.remove();if(after)after();else if(LAB){LAB.pause(0);LAB.resume()}}}
+const mdp=s=>s.split(/\n/).map(l=>/^\d+\.\s/.test(l)?`<p class="li">${md(l)}</p>`:`<p>${md(l)}</p>`).join('');
+function noteFull(x){return `<div class="note"><p class="px">${esc(x.title)} <span class="src">${esc(x.r)}</span></p>${x.svg?SCH[x.svg]:''}<div class="nbody">${mdp(x.body)}</div></div>`}
+function readNote(n,id){const ch=CH[n],x=ch.notes.find(q=>q.id===id),e=est(n),first=!haveNote(n,id);e.notes=e.notes||{};e.notes[id]=1;if(first){learnNote(ch.lec,x.card);addXP(10);sfx.ok()}else sfx.click();save();LAB.markRead(id);
+ const f=ch.notes.filter(q=>haveNote(n,q.id)).length;$('#hb').textContent=`Notes ${f}/${ch.notes.length}`;
+ LAB.pause(1);const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin">${first?`<p class="mute sm">Note found · ${f}/${ch.notes.length}</p>`:''}${noteFull(x)}<p class="mute sm">Read it now: at the locks, your notebook stays shut.</p><button class="g" id="nok">Keep it in the notebook</button></div>`;document.body.appendChild(ov);const k=ov.querySelector('#nok');k.focus();k.onclick=()=>{ov.remove();LAB.pause(0);LAB.resume()}}
+function notebook3(n){if(document.querySelector('.pz'))return;const ch=CH[n],memo=EZ&&EZ.memo,got=ch.notes.filter(x=>haveNote(n,x.id));LAB&&LAB.pause(1);
+ const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin"><div class="hrow"><p class="px nt grow">Notebook · ${esc(lname(ch.lec))}</p><button class="b sm2" id="nx" aria-label="Close">✕</button></div>${memo?'<p>Memory run: the notebook stays shut tonight.</p>':got.length?got.map(noteFull).join(''):'<p>Empty for now. Look for the glowing sheets around the lab.</p>'}${!memo&&got.length<ch.notes.length?`<p class="mute sm">${ch.notes.length-got.length} note${ch.notes.length-got.length>1?'s':''} still hidden in the lab.</p>`:''}</div>`;document.body.appendChild(ov);
+ const close=()=>{ov.remove();LAB&&(LAB.pause(0),LAB.resume())};ov.querySelector('#nx').onclick=close;ov.querySelector('#nx').focus();ov.addEventListener('keydown',ev=>{if(ev.key==='Escape'||ev.key==='n'||ev.key==='N'||ev.key==='Tab'){ev.preventDefault();close()}})}
 
-function noteHTML(l,i){const k=L(l).cards[i];return `<div class="note"><p class="px">${esc(k.t)} <span class="src">${esc(k.r)}</span></p><p>${md(k.b)}</p></div>`}
-
-function openStation(n,id){const ch=CH[n],s=ch.st.find(x=>x.id===id),e=est(n),memo=EZ&&EZ.memo;
- const lit=litOf(n,memo);
- if(s.door&&lit<8){SC.bad();sfx.ko();storyBox(s.name,`The exit is sealed. Light all eight zones first (${lit}/8).`,'Back to the lab');return}
- SC.pause(1);sfx.click();e.open=e.open||{};e.open[s.id]=1;save();
+function openLock(n,id){const ch=CH[n],s=ch.st.find(x=>x.id===id),e=est(n),memo=EZ&&EZ.memo,lit=litOf(n,memo);
+ if(s.door&&lit<8){SC.bad();sfx.ko();storyBox3(s.name,`The exit is sealed. Light all eight zones first (${lit}/8).`,'Back to the lab');return}
+ LAB.pause(1);sfx.click();
  const ov=document.createElement('div');ov.className='ov pz';document.body.appendChild(ov);
- const close=()=>{ov.remove();SC.pause(0);escape()};
+ const close=()=>{ov.remove();LAB.pause(0);LAB.resume()};
  let mist=0,k=0;
- const shell=(inner,showNotes=true)=>{ov.innerHTML=`<div class="pzin"><div class="hrow"><p class="px nt grow">${esc(s.name)}</p>${showNotes&&!memo&&s.notes.length?`<button class="b sm2" id="pn">Notes</button>`:''}<button class="b sm2" id="px" aria-label="Close">✕</button></div>${s.steps.length>1&&k<s.steps.length?`<div class="prog">${s.steps.map((_,j)=>`<i class="${j<k?'on':j===k?'cur':''}"></i>`).join('')}</div>`:''}<div id="pnb" hidden>${s.notes.map(i=>noteHTML(ch.lec,i)).join('')}</div><div id="pzb">${inner}</div></div>`;
-  ov.querySelector('#px').onclick=close;const pn=ov.querySelector('#pn');if(pn)pn.onclick=()=>{const b=ov.querySelector('#pnb');b.hidden=!b.hidden;pn.textContent=b.hidden?'Notes':'Hide notes'};ov.scrollTop=0};
- const intro=()=>{shell(`<p class="story">${esc(s.story)}</p>${memo?'<p class="mute">Memory run: no notes tonight. Solve it from memory.</p>':s.notes.length?`<p class="mute sm">You found ${s.notes.length>1?'notes':'a note'} on the bench. Read, then solve. You can reopen it during the lock with “Notes”.</p>${s.notes.map(i=>noteHTML(ch.lec,i)).join('')}`:''}<button class="g" id="go">${s.door?'Plan the experiment':'Work on the lock'}</button>`,false);ov.querySelector('#go').onclick=()=>{sfx.click();step()};ov.querySelector('#go').focus()};
+ const shell=inner=>{ov.innerHTML=`<div class="pzin"><div class="hrow"><p class="px nt grow">${esc(s.name)}</p><span class="shut" title="No notebook at the locks">notebook shut</span><button class="b sm2" id="px" aria-label="Close">✕</button></div>${s.steps.length>1&&k<s.steps.length?`<div class="prog">${s.steps.map((_,j)=>`<i class="${j<k?'on':j===k?'cur':''}"></i>`).join('')}</div>`:''}<div id="pzb">${inner}</div></div>`;ov.querySelector('#px').onclick=close;ov.scrollTop=0};
+ const need=s.needs.map(i=>ch.notes.find(x=>x.id===i)),miss=memo?[]:need.filter(x=>!haveNote(n,x.id));
+ const intro=()=>{shell(`<p class="story">${esc(s.story)}</p>${s.door?'':`<p class="mute sm">This lock draws on: ${need.map(x=>`<span class="needc ${memo||haveNote(n,x.id)?'ok':''}">${esc(x.title)}${memo||haveNote(n,x.id)?'':' · not found yet'}</span>`).join(' ')}</p>`}${miss.length&&!s.door?`<p class="warn">You haven't found ${miss.length>1?miss.length+' of these notes':'this note'} yet. You can try anyway, or explore first.</p>`:''}${s.door&&miss.length?`<p class="warn">${miss.length} note${miss.length>1?'s':''} of the night still unread. You can try anyway.</p>`:''}<div class="row"><button class="g" id="go">${s.door?'Plan the experiment':'Work on the lock'}</button>${miss.length?'<button class="b" id="ex">Explore first</button>':''}</div>`);
+  ov.querySelector('#go').onclick=()=>{sfx.click();step()};ov.querySelector('#go').focus();const ex=ov.querySelector('#ex');if(ex)ex.onclick=close};
  const step=()=>{if(k>=s.steps.length)return finish();const q=s.steps[k];shell('');const body=ov.querySelector('#pzb');
   const next=m=>{mist+=m;k++;const b=document.createElement('button');b.className='g';b.textContent=k<s.steps.length?'Next':'Finish';b.onclick=step;body.appendChild(b);b.scrollIntoView({block:'nearest'});b.focus()};
   ({match:pMatch,code:pCode,order:pOrder,trap:pTrap,choose:pChoose,sanger:pSanger})[q.t](body,q,next)};
- const finish=()=>{const sc=starsOf(mist),first=memo?e.memo[s.id]==null:e.done[s.id]==null,bag=memo?e.memo:e.done;bag[s.id]=Math.max(bag[s.id]||0,sc);
-  if(first){addXP(memo?80:60);for(const i of s.notes)learnNote(ch.lec,i)}save();sfx.win();SC.good();if(s.zone>=0)SC.zones(zonesOf(n,memo));
-  const lit=litOf(n,memo);
-  shell(`<div class="solved"><p class="px big2">${s.door?'The bio-lock clicks open':'Lock open'}</p><p class="stars">${starStr(sc)}</p><p>${mist===0?'No mistakes.':`${mist} mistake${mist>1?'s':''}.`} ${!s.door?`A zone of the lab powers up. ${lit}/8 lit.`:''}</p>${lit===8&&!s.door&&first?'<p class="px" style="color:var(--gold)">All eight zones are on. The exit at the back is unsealed.</p>':''}<button class="g" id="bk">Back to the lab</button></div>`,false);
-  const bk=ov.querySelector('#bk');bk.focus();bk.onclick=()=>{ov.remove();SC.pause(0);if(s.door&&first)nightDone(n,memo);else escape()}};
+ const finish=()=>{const sc=starsOf(mist),bag=bagOf(n,memo),first=bag[s.id]==null;bag[s.id]=Math.max(bag[s.id]||0,sc);
+  if(first)addXP(memo?80:60);save();sfx.win();LAB.markDone(s.id);if(s.zone>=0)LAB.setZones(zonesOf(n,memo));if(s.door)LAB.openDoor();
+  const lit=litOf(n,memo);const bl=document.querySelectorAll('.bulbs i');zonesOf(n,memo).forEach((z,i)=>bl[i]&&bl[i].classList.toggle('on',!!z));const ln=$('#litn');if(ln)ln.textContent=`${lit}/8 zones lit`;
+  shell(`<div class="solved"><p class="px big2">${s.door?'The exit slides open':'Lock open'}</p><p class="stars">${starStr(sc)}</p><p>${mist===0?'No mistakes.':`${mist} mistake${mist>1?'s':''}.`} ${s.door?'Walk out into the forest to end the night.':`A zone of the lab lights up. ${lit}/8 lit.`}</p>${lit===8&&!s.door&&first?'<p class="px" style="color:#8a4b12">All eight zones are on. The exit keypad at the back is live.</p>':''}<button class="g" id="bk">Back to the lab</button></div>`);
+  const bk=ov.querySelector('#bk');bk.focus();bk.onclick=close};
  intro()}
 
-if(/debug/.test(location.search))window.__cq={CH,open:id=>openStation(curNight(),id),S:()=>S};
+function nightDone(n,memo){const e=est(n),ch=CH[n];const tot=ch.st.reduce((a,s)=>a+(bagOf(n,memo)[s.id]||0),0),max=ch.st.length*3;
+ const first=memo?!e.mfin:!e.fin;
+ if(first){if(!memo){e.fin=1;S.packs=(S.packs||0)+1+(tot>=max-3?1:0)}else{e.mfin=1;S.packs=(S.packs||0)+1}addXP(memo?200:150)}
+ if(S.last!==today()){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ymd(y)?S.streak+1:1;S.last=today()}save();sfx.win();
+ const nx=CH[n+1];LAB.pause(1);const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin solved"><p class="px big2">${memo?'Memory run complete':`Night ${n} escaped`}</p><p class="stars">${tot} / ${max} ★</p><p>${memo?'Every lock solved without the notes.':'Cool air, fireflies, the path into the forest.'} ${first?(tot>=max-3&&!memo?'Near-perfect night: <b>2 boosters</b>.':'<b>+1 booster</b>.'):''}</p><p class="mute">${nx?`Next: Night ${n+1}.`:memo?'':`Night ${n+1} (${esc(lname(D.order[n]))}) is still being built: this is the prototype. In a day or two, try the <b>memory run</b>: same locks, no notes.`}</p><div class="row" style="justify-content:center">${S.packs?`<button class="g" id="op">Open my booster${S.packs>1?'s':''}</button>`:''}<button class="b" id="cl">Back to the lab</button></div></div>`;
+ document.body.appendChild(ov);
+ ov.querySelector('#cl').onclick=()=>{ov.remove();EZ={n,memo:false};escape()};const op=ov.querySelector('#op');if(op)op.onclick=()=>{ov.remove();if(LAB){LAB.dispose();LAB=null}const more=()=>S.packs>0?openPack(more,{n:5,min:2}):(location.hash='cards');openPack(more,{n:5,min:2})}}
+
+if(/debug/.test(location.search))window.__cq={CH,open:id=>openLock(curNight(),id),read:id=>readNote(curNight(),id),S:()=>S,lab:()=>LAB};
 function srcLine(q){return `<p class="src">Source: ${esc(q.r)}</p>`}
 function explain(body,q,ok){const d=document.createElement('div');d.className='expl '+(ok?'ok':'ko');d.innerHTML=`<p>${md(q.e||'')}</p>${srcLine(q)}`;body.appendChild(d)}
 
@@ -1117,17 +1195,9 @@ function pSanger(body,q,next){const col={A:'#5fd38a',C:'#6aa8ff',G:'#ffd36a',T:'
  const inp=body.querySelector('#sq'),go=()=>{const v=inp.value.toUpperCase().replace(/[^ACGT]/g,'');if(!v)return;if(v===ans){sfx.ok();inp.disabled=true;body.querySelector('#sgo').remove();explain(body,q,m===0);next(m)}else{m++;sfx.ko();SC.bad();body.querySelector('#sh').textContent=m>=3?`Answer: ${ans}. Shortest fragment = first base after the primer.`:v.length!==ans.length?`You need ${ans.length} bases, one per fragment.`:'Not yet. Start with the 1 nt fragment, then 2 nt, and so on.'}};
  body.querySelector('#sgo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.preventDefault())go()};inp.focus()}
 
-function nightDone(n,memo){const e=est(n),ch=CH[n];const tot=ch.st.reduce((a,s)=>a+((memo?e.memo:e.done)[s.id]||0),0),max=ch.st.length*3;
- if(!memo){e.fin=1;S.packs=(S.packs||0)+1+(tot>=max-3?1:0)}else{e.mfin=1;S.packs=(S.packs||0)+1}addXP(memo?200:150);
- if(S.last!==today()){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ymd(y)?S.streak+1:1;S.last=today()}save();
- SC.zones(Array(8).fill(1));SC.rare();sfx.win();
- const nx=CH[n+1];const ov=document.createElement('div');ov.className='ov pz';ov.innerHTML=`<div class="pzin solved"><p class="px big2">${memo?'Memory run complete':`Night ${n} escaped`}</p><p class="stars">${tot} / ${max} ★</p><p>${memo?'You solved every lock without the notes.':'The door slides open on the forest. Fireflies drift in.'} ${tot>=max-3&&!memo?'Near-perfect night: <b>2 boosters</b>.':'<b>+1 booster</b>.'}</p><p class="mute">${nx?`Next: Night ${n+1}.`:memo?'':`Night ${n+1} (${lname(D.order[n])}) is still being built: this is the prototype. Tomorrow, try the <b>memory run</b>: the same locks with the notebook closed.`}</p><div class="row" style="justify-content:center"><button class="g" id="op">Open my booster${S.packs>1?'s':''}</button><button class="b" id="cl">Back to the lab</button></div></div>`;
- document.body.appendChild(ov);SC.pause(1);const done=()=>{ov.remove();SC.pause(0);escape()};
- ov.querySelector('#cl').onclick=done;ov.querySelector('#op').onclick=()=>{ov.remove();SC.pause(0);const more=()=>S.packs>0?openPack(more,{n:5,min:2}):location.hash==='#cards'?null:(location.hash='cards');openPack(more,{n:5,min:2})}}
-
 /* ===== router ===== */
 function route(){if(!D)return;stopTick();{const pw=new URLSearchParams(location.search).get('power');SC.power(pw!=null?+pw:S.last===today()?8:0)}const sp=$('#sndp');if(sp)sp.hidden=true;const h=location.hash.slice(1)||'home';scrollTo(0,0);
- if(h!=='home')SC.walk(null);
+ if(h!=='home'){SC.walk(null);if(typeof LAB!=='undefined'&&LAB){LAB.dispose();LAB=null}$('#scene').style.display='';document.body.classList.remove('fp')}
  ({home:escape,hub:home,arcade,progress,daily:playDaily,grid:()=>playGrid({lecs:filt(),title:'Grid of 8',onEnd:gridEnd('Grid of 8',()=>route())}),pop:()=>playPN('pop'),niche:()=>playPN('niche'),order:()=>playDuel('order'),size:()=>playDuel('size'),seq:playSeq,tf:playBlitz,mcq:playMCQ,open:()=>playOpen(),review:playReview,exam:playExam,prof:playProf,battle:playBattle,cards:album}[h]||home)();pills()}
 addEventListener('hashchange',route);
 load();pills();
