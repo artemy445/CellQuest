@@ -231,6 +231,12 @@ body.reading .fpH,body.reading .bag,body.reading .tgt,body.reading .xh{visibilit
 .tasks li.rev{color:#ffd98a}.term .say{color:#ffd98a;font-style:italic}
 .pzin .hintc,.tline.hintc{border-color:#7a5ad8!important;box-shadow:0 0 0 3px rgba(122,90,216,.35)}
 </style>
+<style>
+.pzin .mono,.contig{font-family:ui-monospace,monospace;letter-spacing:1px}.contig{background:#10141f;color:#9fe8b0;border-radius:6px;padding:10px;min-height:20px;white-space:pre;overflow:auto;margin:0}
+.swb{display:grid;gap:8px}.swp{background:#fff;border:2px solid #d8cfbb;border-radius:6px;padding:8px;display:grid;gap:6px}.swp .px{margin:0;color:#8a4b12}.swp.good{border-color:#1f8f76;background:#e6f5ef}.swp.bad{border-color:#c0392b;background:#fbe9e7}
+.pzin .sw[aria-pressed=true]{background:#1f8f76;color:#fff;border-color:#136b58}.out{font-family:ui-monospace,monospace;font-weight:800}
+.clues{margin:0;padding-left:18px;display:grid;gap:4px}
+</style>
 <main id="view"><div class="panel hero"><p class="px" style="font-size:22px">Powering up the lab…</p><p class="mute" id="ld">Loading 137 notes and ~600 questions.</p></div></main>
 </div>
 
@@ -1212,6 +1218,7 @@ LK.clone={name:'Cloning bench',story:'An open plasmid lies on the bench next to 
  {t:'choose',q:'How do you get the plasmid into the bacteria?',o:['Electroporation or heat shock','Phenol-chloroform','Proteinase K digestion'],c:0,r:'L2 s.24-29',e:'Electroporation or heat shock.'},
  {t:'choose',q:'The insert is a human gene. Why clone its cDNA rather than the gene itself?',o:['Bacteria cannot remove introns; cDNA, made by reverse transcriptase from mature mRNA, has none','cDNA carries a bacterial promoter','cDNA is twice as stable at high temperature'],c:0,r:'L2 s.24-29',e:'Introns are a problem in bacteria: use cDNA (reverse transcriptase on mature mRNA). Also watch the promoter (use an expression vector) and glycosylation.'}]};
 
+// floor-1 content is attached below, once SYSLINES/EVENTS exist
 // ---------- state ----------
 const wst=()=>{S.w=S.w||{notes:{},done:{},bag:[],power:{},doors:{},secrets:{},codes:{},nights:0,night:null};return S.w};
 const qOf=id=>W.quests.find(q=>q.id===id);
@@ -1231,7 +1238,7 @@ const EVENTS=[
  {id:'ev_freezer',when:w=>w.done.q_breaker,run:()=>{LAB.event('grow','F');LAB.event('creak')},say:''},
  {id:'ev_vinesB',when:w=>w.done.q_freezer,run:()=>{LAB.event('grow','B');LAB.event('flicker')},say:'The lights stutter. In the stairwell, roots now run down the wall toward the cold room.'}];
 function runEvents(){const w=wst();w.ev=w.ev||{};let said=[];for(const e of EVENTS)if(!w.ev[e.id]&&e.when(w)){w.ev[e.id]=1;e.run();if(e.say)said.push(e.say)}save();return said}
-function replayEvents(){const w=wst();w.ev=w.ev||{};for(const e of EVENTS)if(w.ev[e.id]&&e.id.startsWith('ev_vines'))LAB.event('grow',e.id==='ev_vinesA'?'A':'B',true);if(w.ev.ev_freezer)LAB.event('grow','F',true)}
+function replayEvents(){const w=wst();w.ev=w.ev||{};for(const e of EVENTS)if(w.ev[e.id]&&e.id.startsWith('ev_vines'))LAB.event('grow',{ev_vinesA:'A',ev_vinesB:'B',ev_vinesC:'C'}[e.id],true);if(w.ev.ev_freezer)LAB.event('grow','F',true)}
 // spaced reviews on the real calendar: a solved lock closes again after 1, 3, 7, 14, 30 days
 const RGAPS=[1,3,7,14,30];
 const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return ymd(x)};
@@ -1240,13 +1247,79 @@ function dueReviews(){const w=wst();w.rev=w.rev||{};const t=today();return W.que
 function schedule(q){const w=wst();w.rev=w.rev||{};const r=w.rev[q.id]||{n:-1};r.n=Math.min(r.n+1,RGAPS.length-1);r.due=addDays(today(),RGAPS[r.n]);w.rev[q.id]=r}
 // hint tokens: earned from hidden documents and terminal challenges
 const tok=()=>wst().tok||0;
+// ================= FLOOR 1 CONTENT (lot 1): sequencing, bioinformatics office, microscopy, control room =================
+let F1INIT=false;function initFloor1(){if(F1INIT)return;F1INIT=true;
+ const NOTE1=[['q_w1',1,6],['q_w2',1,7],['q_w3',1,8],['q_w4',13,0],['q_i1',13,1],['q_i2',13,2],['q_s1',13,3],['q_s2',13,4],['q_n1',4,6],['q_n2',10,3],['q_e1',10,4],
+  ['o_d1',3,0],['o_d2',3,1],['o_d3',3,2],['o_d4',3,3],['o_w1',3,4],['o_w2',3,5],['o_n1',10,5],['o_d5',11,0],
+  ['m_w1',2,10],['m_w2',2,11],['m_w3',10,0],['m_e1',10,1],['m_e2',10,2],['m_s1',11,6],['m_n1',8,9],['m_top',8,10],
+  ['r_c1',8,2],['r_c2',8,3],['r_c3',8,4],['r_c4',8,5],['r_t1',8,6],['r_t2',8,7],['r_w1',8,8],['r_w2',9,0],['r_s1',9,1],['r_s2',9,2],['r_t3',9,4],
+  ['h_w1',8,0],['h_w2',8,1],['h_w3',9,3],['h_w4',9,5],['b_t1',8,11]];
+ for(const [spot,l,c] of NOTE1){const k=L(l)&&L(l).cards[c];if(!k)continue;W.notes.push({id:`n${l}_${c}`,spot,l,card:c,title:k.t,r:k.r,body:k.b,floor:1})}
+ W.secrets.push(
+  {id:'sec_report',title:'Sequencing report, run 0412',text:'Samples: oak, fern, moss, all from the forest edge. Every one carries the RHIZA cassette. The number of copies per genome goes up with every run.'},
+  {id:'sec_align',title:'Alignment printout',text:'RHIZA insert, original vs oak sample: 2 differences. The element is not only spreading out there. It is changing.'},
+  {id:'sec_glow',title:'Confocal images, ivy sample',text:'Leaf cells from the corridor ivy glow green under blue light. The reporter we built into RHIZA is being expressed. The ivy in this building carries our construct.'},
+  {id:'sec_q3',title:'Building-system event log',text:'23:04  PROTOCOL Q3 triggered by user M. (override RHZ-1)\n23:06  personnel count edited: 2 → 1\n23:06  instruction stored: keep the student away from the greenhouse'},
+  {id:'sec_corr',spot:'s_corr',title:'Maintenance ticket #4471',text:'North corridor window cracked, apparently from the outside. Roots in the frame. Status: postponed.'},
+  {id:'sec_off2',spot:'s_off2',title:'Note stuck under a desk',text:'If the building ever locks down, it was me. I had no other way to stop it reaching the town. I\'m sorry. — M.'},
+  {id:'sec_top',spot:'m_top2',title:'Polaroid on top of the cabinet',text:'M. in the greenhouse, smiling, holding a seedling. Written on the back: “RHIZA-1, day 1”.'},
+  {id:'sec_ctrl',spot:'s_ctrl',title:'Page from the override manual',text:'PROTOCOL Q3 can be lifted only from the greenhouse console, by the user who triggered it, or by the system once the containment analysis is complete.'},
+  {id:'sec_core',title:'Archive recording, transcript',text:'M.: “The element copies itself into anything green that touches it. I sealed us in to keep it from spreading to the town. The answer is in the greenhouse: the original line, and what I made to stop it. Whoever hears this… finish the analysis. Then decide.”'});
+ W.clues=[{id:'c_seq',spot:'c_seq',d:1,text:'ARCHIVE CODE · digit 1 = number of lines per read in a FASTQ file.'},{id:'c_mic',spot:'c_mic',d:2,text:'ARCHIVE CODE · digit 2 = number of stripes of even-skipped in the early fly embryo.'},{id:'c_ctl',spot:'c_ctl',d:3,text:'ARCHIVE CODE · digit 3 = number of genes in the trp operon.'},{id:'c_off',spot:'c_off',d:4,text:'ARCHIVE CODE · digit 4 = minimum frequency (in %) of a variant in the population to call it a SNP.'}];
+ const N=(...a)=>a.map(([l,c])=>`n${l}_${c}`);
+ W.quests.push(
+  {id:'q_up',title:'Go upstairs',where:'Stairwell · top landing',obj:'pad_up',pre:['q_gel'],term:'FLOOR 1: closed. Door code = size of the last PCR product checked on a gel.',fx:{door:'d_up'},pad:{code:'500',ask:'The keypad by the door: “FLOOR 1 — code = size, in bp, of the last PCR product checked on a gel.”',miss:'Wrong. Think of the gel in the cloning room.'}},
+  {id:'q_seq',title:'Wake the sequencers',where:'Floor 1 · sequencing room',obj:'k_seq',lock:'seq',needs:N([1,6],[1,7],[13,2]),pre:['q_up'],term:'SEQUENCING: instruments in standby. Technology check required.',fx:{power:'seq'}},
+  {id:'q_reads',title:'Assemble the forest reads',where:'Sequencing room · sequencer',obj:'st_reads',lock:'reads',needs:N([1,8],[13,4]),pre:['q_seq'],term:'SEQUENCER: run 0412 finished. Reads not assembled.',fx:{secret:'sec_report'}},
+  {id:'q_lib',title:'Prepare an NGS library',where:'Sequencing room · south bench',obj:'st_lib',lock:'lib',needs:N([13,3],[13,0],[13,1]),pre:['q_seq'],term:'LIBRARY BENCH: a forest sample is waiting to be prepared.',fx:{}},
+  {id:'q_chip',title:'The ChIP bench',where:'Sequencing room · south bench',obj:'k_chip',lock:'chip',needs:N([4,6],[10,4],[10,3]),pre:['q_up'],term:'CHIP BENCH: protocol sheet lost. Rebuild it.',fx:{}},
+  {id:'q_office',title:'Log into the office',where:'Floor 1 · bioinformatics office',obj:'k_office',lock:'office',needs:N([3,4],[3,0],[3,3]),pre:['q_up'],term:'OFFICE: workstations locked. Password hint: evolution.',fx:{power:'office',secret:'sec_align'}},
+  {id:'q_var',title:'Variants in the forest',where:'Office · variant browser',obj:'st_var',lock:'var',needs:N([3,5],[3,2],[3,1]),pre:['q_office'],term:'VARIANT BROWSER: forest samples loaded, analysis pending.',fx:{}},
+  {id:'q_fold',title:'Predict the protein',where:'Office · structure server',obj:'st_fold',lock:'fold',needs:N([11,0],[10,5]),pre:['q_office'],term:'STRUCTURE SERVER: one sequence in the queue.',fx:{}},
+  {id:'q_darkdoor',title:'Get into the darkroom',where:'Upper corridor · far west button',obj:'pad_dark',pre:['q_up'],term:'DARKROOM: door held shut. The release button is at the far end of the corridor. It stays open four seconds: run.',fx:{door:'d_dark'}},
+  {id:'q_dark',title:'Darkroom safelights',where:'Microscopy · west bench',obj:'k_dark',lock:'dark',needs:N([2,10],[2,11]),pre:['q_darkdoor'],term:'MICROSCOPY: lights off to protect the samples. Safelight check.',fx:{power:'micro'}},
+  {id:'q_fret',title:'The confocal microscope',where:'Microscopy · centre',obj:'st_fret',lock:'fret',needs:N([11,6],[10,2],[10,0],[10,1]),pre:['q_dark'],term:'CONFOCAL: an ivy sample is on the stage.',fx:{secret:'sec_glow'}},
+  {id:'q_eve',title:'Stripes on the screen',where:'Microscopy · east bench',obj:'k_eve',lock:'eve',needs:N([8,9],[8,10]),pre:['q_dark'],term:'IMAGING: a fly embryo image is waiting for annotation.',fx:{}},
+  {id:'q_ctrl',title:'Power the control room',where:'Floor 1 · control room door',obj:'k_ctrl',lock:'ctrl',needs:N([8,0],[8,1],[8,2]),pre:['q_up'],term:'CONTROL ROOM: power off. Do not enter.',fx:{power:'ctrl'}},
+  {id:'q_switch',title:'The operon switchboard',where:'Control room · west wall',obj:'st_switch',lock:'switch',needs:N([8,5],[8,6],[8,7]),pre:['q_ctrl'],term:'SWITCHBOARD: three circuits out of sync.',fx:{}},
+  {id:'q_cis',title:'The regulator console',where:'Control room · console',obj:'st_cis',lock:'cis',needs:N([8,3],[8,4],[8,8]),pre:['q_ctrl'],term:'CONSOLE: regulator database corrupted.',fx:{}},
+  {id:'q_epi',title:'The cell-memory archive',where:'Control room · console',obj:'k_epi',lock:'epi',needs:N([9,0],[9,1],[9,2],[9,4],[9,5]),pre:['q_ctrl'],term:'ARCHIVE: the event log is locked behind a memory test.',fx:{secret:'sec_q3'}},
+  {id:'q_master',title:'The bridge terminal',where:'Glass bridge · table',obj:'k_master',lock:'master',needs:N([8,11],[9,3]),pre:['q_up'],term:'BRIDGE: a portable terminal was left on the table.',fx:{}},
+  {id:'q_arch',title:'Open the archive vault',where:'Control room · east wall',obj:'pad_arch',pre:['q_reads','q_var','q_eve','q_switch'],term:'VAULT: 4-digit code. Sticky notes were left in four rooms of this floor.',fx:{},pad:{code:'4751',clues:true,ask:'The vault keypad wants four digits. Each sticky note you found says what one digit is. From memory:',miss:'Wrong code. Check what each sticky note asked.'}},
+  {id:'q_meta',title:'Design the experiment',where:'Control room · archive console',obj:'st_meta',lock:'meta',needs:N([10,0],[10,1],[10,3],[10,4],[10,2]),pre:['q_arch'],term:'ARCHIVE CONSOLE: M. left an unfinished experiment plan. Complete it.',fx:{secret:'sec_core'}});
+ const R=(r)=>r;
+ Object.assign(LK,{
+  seq:{name:'Sequencer power-up',story:'Two big sequencers sleep against the east wall. The keypad asks the night user to prove they know what these machines do.',steps:[{t:'bankmcq',l:1,cards:[6,7],n:2},{t:'choose',q:'You combine long third-generation reads with accurate NGS reads. What does each one bring?',o:['Long reads give the scaffold; accurate short reads polish the errors','Short reads give the scaffold; long reads fix the errors','Both give the same thing, combining is only for speed'],c:0,r:'Paper 1 corr. 2.4-2.5',e:'Long reads span repeats (scaffold); short, accurate reads correct the errors.'},{t:'banktf',l:13,cards:[2],n:3}]},
+  reads:{name:'Read assembler',story:'Run 0412 is finished: forest samples. The assembler crashed. Four overlapping reads wait on the screen.',steps:[{t:'assemble',p:'Put the reads in order: each one overlaps the end of the previous one.',reads:['ATGGCTTACG','TTACGATCCG','ATCCGTAGGC','TAGGCTTAA'],r:'L1 s.47-48',e:'Overlapping reads are joined into a contig. Without a reference, this is de novo assembly.'},{t:'code',p:'The raw file is FASTQ.',dials:[{q:'The file has 4,000 lines. How many reads?',a:1000}],r:'Paper 1 corr. 3.2-3.3',e:'Each read takes 4 lines in a FASTQ file.'},{t:'bankmcq',l:1,cards:[8],n:1},{t:'banktf',l:13,cards:[4],n:3}]},
+  lib:{name:'Library bench',story:'A tube of forest DNA, a box of adaptors, and a protocol with its steps cut into strips.',steps:[{t:'order',p:'Rebuild the library protocol.',items:['Fragmentation (200–500 bp)','End repair (blunt, 5′-phosphorylated)','A-tailing','Adaptor ligation','Size selection','PCR amplification'],r:'Paper 1 corr. 3.1-3.3',e:'Then the library is ready for the flow cell. Read length = number of cycles.'},{t:'choose',q:'Why ligate the same adaptors to every fragment?',o:['So every fragment, whatever its insert, can attach to the flow cell, be amplified in clusters and be primed','To cut each fragment at a specific site','To label every base with a dye'],c:0,r:'Paper 1 corr. 3.1-3.3',e:'Adaptors = sequences common to every fragment.'},{t:'bankmcq',l:13,cards:[0,1],n:2}]},
+  chip:{name:'ChIP bench',story:'Formaldehyde, a sonicator and a box of antibodies. The protocol sheet is missing.',steps:[{t:'order',p:'Put the ChIP-seq protocol back in order.',items:['Crosslink proteins to DNA with formaldehyde','Fragment the chromatin (sonication or enzymes)','Immunoprecipitate with an antibody specific to the protein or mark','Reverse the crosslinks and purify the DNA','Sequence and map the reads to the genome','Look for read pile-ups (enriched regions)'],r:'L4 s.25-30 ; L10 s.20-22',e:'With an antibody against a regulator, the peaks are its binding sites.'},{t:'bankmcq',l:10,cards:[3,4],n:2},{t:'banktf',l:4,cards:[6],n:3}]},
+  office:{name:'Office workstation',story:'Low ceiling, dead tubes, a dusty login screen. The password hint says: “evolution”.',steps:[{t:'match',p:'The login asks you to sort four words.',rows:[['Homologues in the same genome, from a gene duplication','Paralogues'],['Homologues in different genomes, from a common ancestor','Orthologues'],['Similar sequences without a common ancestor','Analogues'],['General term: inherited from a common ancestor','Homologues']],r:'L3 s.24',e:'Paralogues: duplication within one genome; orthologues: across species.'},{t:'bankmcq',l:3,cards:[0,3],n:2}]},
+  var:{name:'Variant browser',story:'The forest samples are aligned against the reference. Hundreds of variants blink.',steps:[{t:'banktf',l:3,cards:[1,2,5],n:5},{t:'code',p:'Set the browser filters.',dials:[{q:'New mutations per gamete, about',a:30},{q:'Minimum population frequency of a SNP (%)',a:1}],r:'L3 s.16-20, 25-30',e:'~1 in 10⁸ per generation ≈ 30 mutations per gamete. A SNP is present in ≥ 1% of the population.'},{t:'bankmcq',l:3,cards:[5,2],n:1}]},
+  fold:{name:'Structure server',story:'One protein sequence waits in the queue: the RHIZA insert, translated.',steps:[{t:'choose',q:'First, what do you run to guess its domains and function?',o:['BLAST against UniProt / NCBI','X-ray crystallography','A Northern blot'],c:0,r:'L10 s.27-29',e:'Similar sequences suggest domains and functions.'},{t:'choose',q:'The AlphaFold model shows low pLDDT in one region. What does it suggest?',o:['Low confidence: the region may be disordered','The region was measured by cryo-EM','The region is highly conserved'],c:0,r:'L11 s.5-6',e:'AlphaFold predicts, it does not measure.'},{t:'bankmcq',l:11,cards:[0],n:2}]},
+  dark:{name:'Darkroom safelights',story:'Pitch black. The safelight box by the door glows red.',steps:[{t:'bankmcq',l:2,cards:[10,11],n:2},{t:'banktf',l:2,cards:[10],n:4}]},
+  fret:{name:'Confocal microscope',story:'A leaf from the corridor ivy is on the stage. Four reporter kits are on the shelf.',steps:[{t:'match',p:'Which reporter does what?',rows:[['Green under blue light, in live cells','GFP'],['Light with its substrate, very quantitative','Luciferase'],['Turns X-gal blue','LacZ (β-galactosidase)'],['Colour change, common in plants','GUS (β-glucuronidase)']],r:'L10 s.11-12',e:'The reporter replaces the coding sequence; its product is easy to see or measure.'},{t:'choose',q:'You excite CFP only and see YFP light. Conclusion?',o:['The two proteins are very close (< 10 nm): energy was transferred','CFP itself emits yellow light','The cells are dead'],c:0,r:'L11 s.24-25',e:'FRET needs spectral overlap and < 10 nm.'},{t:'code',p:'A qRT-PCR runs on the ivy RNA.',dials:[{q:'Sample A Ct = 20, sample B Ct = 22. How many times more template in A?',a:4}],r:'L10 s.9-10',e:'1 cycle earlier ≈ 2× more template, so 2 cycles ≈ 4×.'},{t:'banktf',l:10,cards:[0],n:3}]},
+  eve:{name:'Embryo imaging',story:'A fly embryo glows on the screen, seven faint stripes across it. The annotation tool is waiting.',steps:[{t:'match',p:'Annotate stripe 2.',rows:[['Bicoid','Activator of stripe 2'],['Hunchback','Activator of stripe 2'],['Giant','Repressor: sets the anterior border'],['Krüppel','Repressor: sets the posterior border']],r:'L8 s.31-33',e:'Each stripe has its own enhancer.'},{t:'bankmcq',l:8,cards:[9,10],n:3}]},
+  ctrl:{name:'Control-room breaker',story:'A breaker box by the control-room door. Its sticker: “Authorised staff only.”',steps:[{t:'bankmcq',l:8,cards:[0,1],n:2},{t:'banktf',l:8,cards:[2],n:4}]},
+  switch:{name:'Operon switchboard',story:'Three circuits on the wall, each wired like a bacterial operon. Set the inputs, then run.',steps:[{t:'switch',r:'L8 s.17-19, 23'},{t:'bankmcq',l:8,cards:[6],n:2}]},
+  cis:{name:'Regulator console',story:'The regulator database is corrupted. The console asks you to repair it entry by entry.',steps:[{t:'bankmcq',l:8,cards:[3,4,8],n:3},{t:'banktf',l:8,cards:[8,3],n:4}]},
+  epi:{name:'Cell-memory archive',story:'The event log is locked. The lock is, fittingly, a memory test.',steps:[{t:'order',p:'How is a methylation pattern copied?',items:['DNA replication','The new strand is unmethylated: the CG is hemimethylated','A maintenance methyltransferase recognises the hemimethylated CG','It methylates the new strand: the pattern is copied'],r:'L9 s.6-7',e:'De novo methyltransferases create new patterns; maintenance ones copy them.'},{t:'banktf',l:9,cards:[1,2,4,5],n:5},{t:'bankmcq',l:9,cards:[2,4],n:2}]},
+  master:{name:'Bridge terminal',story:'A laptop on the bridge table, still on battery. The ivy has grown over half the keyboard.',steps:[{t:'bankmcq',l:8,cards:[11],n:2},{t:'choose',q:'Parental-conflict theory: what do paternally expressed imprinted genes tend to do?',o:['Promote fetal growth and resource extraction','Limit fetal growth','Inactivate the X chromosome'],c:0,r:'L9 s.15',e:'Maternally expressed genes tend to limit growth.'}]},
+  meta:{name:'Archive console',story:'M.\'s unfinished plan: “The RHIZA gene is now in the forest. A forest transcription factor F might control it. Plan the experiments.”',steps:[{t:'match',p:'Choose the right method for each question (like the open question of the exam).',rows:[['Where in the leaf is the RHIZA mRNA made?','In situ hybridization'],['How much RHIZA mRNA, compared between two conditions?','qRT-PCR (reverse transcription, then real-time PCR)'],['Which other genes change at the same time, genome-wide?','RNA-seq'],['Where does F bind in the genome?','ChIP-seq with an antibody against F'],['Which cis sequence of the RHIZA control region matters?','Reporter gene (GFP or luciferase) driven by mutated pieces of the region']],extra:['Northern blot of proteins','Microarray of unknown sequences','Sanger sequencing of the whole genome'],r:'L10 s.5-22 ; L8 s.10-11',e:'Model answer: in situ (where, when; poor quantification) → qRT-PCR (how much; Ct) → RNA-seq (all genes, quantitative) → ChIP-seq of F (binding sites genome-wide) → reporter with mutated cis pieces (which sequence matters). In the exam, name each method, say why, and say what result you expect.'}]}});
+ SYSLINES.unshift(
+  [w=>w.secrets.sec_q3,'Yes. She triggered Q3. She asked me to keep you away from the greenhouse. I am sorry.'],
+  [w=>w.done.q_up&&!w.done.q_ctrl,'Floor 1 is closed to students. Please return downstairs.']);
+ EVENTS.push(
+  {id:'ev_vinesC',when:w=>w.done.q_up,run:()=>{LAB.event('grow','C');LAB.event('creak')},say:'Upstairs, the wind whistles through a cracked window.'},
+  {id:'ev_ctrlmap',when:w=>w.done.q_ctrl,run:()=>LAB.event('flicker'),say:'The control-room screens wake on a map of the forest. One dot blinks: the greenhouse.'});
+}
+
 const avail=()=>{const w=wst();return W.quests.filter(q=>!w.done[q.id]&&q.pre.every(p=>w.done[p]))};
 function nightTasks(){const w=wst(),d=today();if(!w.night){w.night={d,list:[],extra:0};w.nights=(w.nights||0)+1}
  const cap=3+w.night.extra;for(const q of avail()){if(w.night.list.length>=cap)break;if(!w.night.list.includes(q.id))w.night.list.push(q.id)}save();return w.night.list}
 const nightDoneNow=()=>{const w=wst(),l=nightTasks();return l.length>0&&l.every(id=>w.done[id])};
 let LAB=null,LABP=null,TGT=null;
 
-function escape(){stopTick();const w=wst();SC.walk(null);$('#scene').style.display='none';document.body.classList.add('fp');nightTasks();
+function escape(){stopTick();initFloor1();const w=wst();SC.walk(null);$('#scene').style.display='none';document.body.classList.add('fp');nightTasks();
  const coarse=matchMedia('(pointer:coarse)').matches;
  V().innerHTML=`<div id="lab3"></div><div class="hud panel fpH" id="hud"></div><div class="xh" aria-hidden="true"></div><div class="tgt" id="tgt" hidden></div><div class="bag" id="bag" aria-label="Carried items"></div>
  <div class="clickin" id="ci"><div class="panel"><p class="px nt">${coarse?'Tap to start':'Click to enter'}</p><p class="mute">${coarse?'Drag to look · arrows to walk · tap what glows':'<b>ZQSD / WASD</b> walk · <b>mouse</b> look · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> use · <b>N</b> notebook · <b>I</b> bag · <b>Esc</b> free the mouse'}</p><p class="mute sm">Tonight's tasks are on the green terminal, on the desk by the west windows.</p><label class="sens" id="sensl">Look sensitivity <input type="range" id="sens" min="0.4" max="2.5" step="0.1" value="${S.sens||1}"></label><label class="sens" id="bl"><input type="checkbox" id="bloom" ${S.bloom!==false?'checked':''}> Light glow (turn off if it lags)</label></div></div>
@@ -1254,13 +1327,15 @@ function escape(){stopTick();const w=wst();SC.walk(null);$('#scene').style.displ
  hud();bagUI();
  const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};$('#sensl').onclick=ev=>ev.stopPropagation();$('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bl').onclick=ev=>ev.stopPropagation();$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js?v=12'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=13'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
    {id:'pad_clone',kind:'pad',spot:'pad_clone',done:!!w.doors.d_clone},{id:'pad_cold',kind:'pad',spot:'pad_cold',done:!!w.doors.d_cold},{id:'pad_exit',kind:'pad',spot:'pad_exit'},
-   {id:'terminal',kind:'terminal',spot:'terminal'},
-   ...['st_extract','st_pcr','st_gel','st_clone','st_nano'].map(id=>({id,kind:'station',spot:id})),{id:'st_freezer',kind:'station',spot:'f_freezer'}];
+   ...W.quests.filter(q=>q.obj.startsWith('pad_')&&q.obj!=='pad_clone').map(q=>({id:q.obj,kind:'pad',spot:q.obj,done:!!w.done[q.id]})),
+   {id:'terminal',kind:'terminal',spot:'terminal'},{id:'terminal2',kind:'terminal',spot:'terminal2'},
+   ...(W.clues||[]).map(c=>({id:c.id,kind:'clue',spot:c.spot})),
+   ...['st_nano',...W.quests.filter(q=>q.obj.startsWith('st_')&&q.obj!=='st_freezer').map(q=>q.obj)].map(id=>({id,kind:'station',spot:id})),{id:'st_freezer',kind:'station',spot:'f_freezer'}];
   const st=w.pos||{x:-6.2,z:2.7,y:0,yaw:Math.PI/2};
   LAB=mod.start({container:$('#lab3'),sens:()=>S.sens||1,gfx:()=>({bloom:S.bloom!==false}),noRender:/norender/.test(location.search),objects:objs,power:w.power,doors:w.doors,start:st,snd:()=>({amb:S.snd?S.snd.amb!==false:true,fx:S.snd?S.snd.fx!==false:true}),
    onTarget:t=>{TGT=t;const el=$('#tgt');if(!el)return;el.hidden=!t;if(t)el.innerHTML=`${coarse?'Tap':'<b>E</b>'} · ${esc(label(t))}`},
@@ -1278,7 +1353,8 @@ setInterval(()=>{if(LAB&&document.body.classList.contains('fp'))savePos()},5000)
 function label(t){const w=wst();if(t.kind==='note'){const n=W.notes.find(x=>x.id===t.id);return (w.notes[t.id]?'Reread: ':'Read: ')+n.title}
  if(t.kind==='secret')return 'Something on the floor';if(t.kind==='terminal')return 'Building terminal';
  if(t.kind==='lock'){const q=W.quests.find(q=>q.obj===t.id);return LK[q.lock].name+(w.done[q.id]?' (done)':'')}
- if(t.kind==='pad')return {pad_clone:'Cloning room door',pad_cold:'Cold room door',pad_exit:'Emergency exit'}[t.id];
+ if(t.kind==='clue')return 'Sticky note';
+ if(t.kind==='pad')return {pad_clone:'Cloning room door',pad_cold:'Cold room door',pad_exit:'Emergency exit',pad_up:'Floor 1 door',pad_dark:'Darkroom door release',pad_arch:'Archive vault'}[t.id];
  if(t.kind==='station'){const q=W.quests.find(q=>q.obj===t.id);return q?LK[q.lock].name+(w.done[q.id]?' (done)':''):'NanoDrop'}return ''}
 function hud(){const w=wst(),l=nightTasks(),done=l.filter(id=>w.done[id]).length,nNotes=Object.keys(w.notes).length,nSec=Object.keys(w.secrets).length,dr=dueReviews();
  $('#hud').innerHTML=`<div class="hrow"><div class="grow"><p class="px nt">Night ${w.nights}</p><p class="mute sm">${done}/${l.length} tasks${nightDoneNow()?' · night complete: see the terminal':''}</p></div><button class="b sm2" id="hb">Notes ${nNotes}</button><button class="b sm2" id="hs">Journal ${nSec}/${W.secrets.length}</button><span class="tokc" title="Hint tokens">◆ ${tok()}</span><button class="b sm2" data-go="hub">More</button></div>
@@ -1303,6 +1379,9 @@ function useObj(id,kind){const w=wst();
  if(id==='pad_exit')return storyW('Emergency exit','The keypad shows: “SEALED. Opens when all work in the building is done.”','Back');
  if(id==='pad_cold')return w.doors.d_cold?storyW('Cold room door','Open.','OK'):storyW('Cold room door','No power. The display reads: “COLD ROOM — breaker OFF”.','Back');
  if(id==='pad_clone')return padClone();
+ if(kind==='clue'){const c=W.clues.find(x=>x.id===id);w.clues=w.clues||{};w.clues[id]=1;save();hud();return storyW('Sticky note',c.text+'\n\n*Kept in your journal.*','OK')}
+ if(id==='pad_dark')return padDark();
+ {const q=W.quests.find(q=>q.obj===id&&q.pad);if(q)return padCode(q)}
  if(id==='st_nano')return storyW('NanoDrop','A microvolume spectrophotometer. Its screen still shows a spectrum peaking at 260 nm. Nothing to do here for now.','Back');
  const q=W.quests.find(q=>q.obj===id);if(!q)return;
  if(!q.pre.every(p=>w.done[p])){return storyW(LK[q.lock].name,{st_pcr:'The thermocycler is ready, but you have nothing to put in it yet.',st_gel:'Nothing to load yet.',st_clone:'The plasmid is here, but there is no fragment to insert yet.',st_freezer:'The freezers are dark.'}[id]||'Not yet: the building has not asked for this.','Back')}
@@ -1327,20 +1406,31 @@ function challenge(){const w=wst(),read=W.notes.filter(n=>w.notes[n.id]);if(!rea
  const done=ok=>{w.chal.n++;if(ok)w.tok=tok()+1;save();hud();const d=document.createElement('div');d.className='expl '+(ok?'ok':'ko');d.innerHTML=`<p><b>${ok?'Correct. +1 hint token ◆':'Wrong.'}</b> ${md(q.e||'')}</p>${q.r?`<p class="src">Source: ${esc(q.r)}</p>`:''}`;body.appendChild(d);const b=document.createElement('button');b.className='g';b.textContent='Back to the terminal';b.onclick=close;body.appendChild(b);b.focus()};
  if(q.k==='mcq'){const o=shuf(q.o.map((t,i)=>[t,i]));body.innerHTML=`<p class="qp">${esc(q.q)}</p><div class="opts">${o.map(([t,i])=>`<button class="b opt" data-i="${i}">${esc(t)}</button>`).join('')}</div>`;body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{body.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q.c)x.classList.add('ok')});const ok=+b.dataset.i===q.c;if(!ok)b.classList.add('ko');(ok?sfx.ok:sfx.ko)();done(ok)})}
  else{body.innerHTML=`<p class="qp">True or false?</p><p>${esc(q.s)}</p><div class="row"><button class="b opt" data-v="1">True</button><button class="b opt" data-v="0">False</button></div>`;body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{body.querySelectorAll('.opt').forEach(x=>x.disabled=true);const ok=(b.dataset.v==='1')===!!q.a;b.classList.add(ok?'ok':'ko');(ok?sfx.ok:sfx.ko)();done(ok)})}}
+function padCode(q){const w=wst();if(w.done[q.id])return storyW(q.title,'Open.','OK');if(!q.pre.every(p=>w.done[p]))return storyW(q.title,'The keypad is dead for now.','Back');
+ const cl=q.pad.clues?(W.clues||[]).filter(c=>(w.clues||{})[c.id]).map(c=>`<li>${esc(c.text)}</li>`).join(''):'';
+ const {ov,close}=overlay(`<p class="px nt">${esc(q.title)}</p><p>${esc(q.pad.ask)}</p>${q.pad.clues?`<ul class="clues">${cl||'<li>No sticky note found yet.</li>'}</ul>`:''}<div class="answer"><input id="pc" inputmode="numeric" autocomplete="off" aria-label="Code"><button class="p" id="pgo">Enter</button></div><p class="mute sm" id="pm"></p>`);
+ const inp=ov.querySelector('#pc');inp.focus();const go=()=>{if(inp.value.trim()===q.pad.code){LAB.sfx.blip(1200,.12,'sine',.1);ov.remove();completeQ(q,0,true)}else{LAB.sfx.blip(180,.2,'square',.08);ov.querySelector('#pm').textContent=q.pad.miss}};
+ ov.querySelector('#pgo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}}}
+let darkT=null;
+function padDark(){const w=wst(),q=qOf('q_darkdoor');if(w.done[q.id])return storyW('Darkroom door release','The darkroom door stays open now.','OK');if(!q.pre.every(p=>w.done[p]))return storyW('Darkroom door release','No power.','Back');
+ if(darkT)return;LAB.setDoor('d_dark',true);LAB.sfx.blip(900,.1,'square',.08);const t0=performance.now(),lim=4500;const tick=()=>{const p=LAB.pos(),inside=p.x>18.9&&p.z>1.15&&p.y>3&&p.y<4.5;
+  if(inside){darkT=null;LAB.sfx.blip(1200,.12,'sine',.1);completeQ(q,0,true);return}if(performance.now()-t0>lim){darkT=null;LAB.setDoor('d_dark',false);LAB.sfx.blip(160,.25,'square',.08);storyW('Too slow','The darkroom door slams shut. Press the button and run (Shift).','Try again');return}darkT=requestAnimationFrame(tick)};darkT=requestAnimationFrame(tick)}
 function padClone(){const w=wst();if(w.doors.d_clone)return storyW('Cloning room door','Open.','OK');
  if(!w.codes.clone)return storyW('Cloning room door','A keypad asks for a code. You don\'t know it yet.','Back');
  const {ov,close}=overlay(`<p class="px nt">Cloning room door</p><p>The microscope screen said: “last code: number of bp wrapped around one nucleosome.” From memory:</p><div class="answer"><input id="pc" inputmode="numeric" autocomplete="off" aria-label="Door code"><button class="p" id="pgo">Enter</button></div><p class="mute sm" id="pm"></p>`);
  const inp=ov.querySelector('#pc');inp.focus();const go=()=>{if(inp.value.trim()==='147'){LAB.sfx.blip(1200,.12,'sine',.1);ov.remove();completeQ(qOf('q_door'),0,true)}else{LAB.sfx.blip(180,.2,'square',.08);ov.querySelector('#pm').textContent='Wrong code. Think of the nucleosome.'}};
  ov.querySelector('#pgo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}}}
 
-function runLock(q,review){const w=wst(),L=LK[q.lock],need=review?[]:(q.needs||[]).map(i=>W.notes.find(n=>n.id===i)),miss=need.filter(n=>!w.notes[n.id]);
+function expandSteps(steps){const out=[];for(const s of steps){if(s.t==='bankmcq'){const pool=shuf((L(s.l).mcq||[]).filter(x=>s.cards.includes(x.n)));for(const x of pool.slice(0,s.n))out.push({t:'choose',q:x.q,o:x.o,c:x.c,e:x.e,r:x.r||('L'+s.l)})}
+ else if(s.t==='banktf'){const pool=shuf((L(s.l).tf||[]).filter(x=>s.cards.includes(x.n))).slice(0,s.n);if(pool.length)out.push({t:'trap',p:'Flag every false statement.',items:pool.map(x=>[x.s,!!x.a,x.e||'']),r:[...new Set(pool.map(x=>x.r).filter(Boolean))].join(' ; ')||('L'+s.l)})}else out.push(s)}return out}
+function runLock(q,review){const w=wst(),L0=LK[q.lock],L={...L0,steps:expandSteps(L0.steps)};window.__steps=L.steps;const need=review?[]:(q.needs||[]).map(i=>W.notes.find(n=>n.id===i)),miss=need.filter(n=>!w.notes[n.id]);
  const {ov,close}=overlay('');let mist=0,k=0,cur=null;
  const shell=inner=>{ov.querySelector('.pzin').innerHTML=`<div class="hrow"><p class="px nt grow">${esc(L.name)}${review?' · review':''}</p><span class="shut">notebook shut</span>${inner===null?'':`<button class="b sm2" id="hint" title="Spend hint tokens">Hint ◆ <span id="hc"></span></button>`}<button class="b sm2" id="px" aria-label="Close">✕</button></div>${L.steps.length>1&&k<L.steps.length?`<div class="prog">${L.steps.map((_,j)=>`<i class="${j<k?'on':j===k?'cur':''}"></i>`).join('')}</div>`:''}<div id="pzb">${inner||''}</div>`;ov.querySelector('#px').onclick=close;const hb=ov.querySelector('#hint');if(hb){const upd=()=>{const c=hintCost(cur);hb.querySelector('#hc').textContent=c?`${c} (you have ${tok()})`:'none here';hb.disabled=!c||tok()<c};setTimeout(upd,0);hb.onclick=()=>{const c=hintCost(cur);if(!c||tok()<c)return;if(useHint(ov.querySelector('#pzb'),cur)){w.tok=tok()-c;save();hud();upd()}}};ov.scrollTop=0};
  const intro=()=>{shell(`${review?'<p class="warn">This lock sealed itself again. Reopen it from memory.</p>':''}<p class="story">${esc(L.story)}</p>${need.length?`<p class="mute sm">This draws on: ${need.map(x=>`<span class="needc ${w.notes[x.id]?'ok':''}">${esc(x.title)}${w.notes[x.id]?'':' · not found yet'}</span>`).join(' ')}</p>`:''}${miss.length?`<p class="warn">${miss.length>1?miss.length+' of these notes are':'This note is'} still somewhere in the building. Try anyway, or explore first.</p>`:''}<div class="row"><button class="g" id="go">Start</button>${miss.length?'<button class="b" id="ex">Explore first</button>':''}</div>`);
   ov.querySelector('#go').onclick=()=>step();ov.querySelector('#go').focus();const ex=ov.querySelector('#ex');if(ex)ex.onclick=close;const hb=ov.querySelector('#hint');if(hb)hb.remove()};
  const step=()=>{if(k>=L.steps.length)return finish();const s=L.steps[k];cur=s;shell('');const body=ov.querySelector('#pzb');
   const next=m=>{mist+=m;k++;const b=document.createElement('button');b.className='g';b.textContent=k<L.steps.length?'Next':'Finish';b.onclick=step;body.appendChild(b);b.scrollIntoView({block:'nearest'});b.focus()};
-  ({match:pMatch,code:pCode,order:pOrder,trap:pTrap,choose:pChoose,sanger:pSanger,take:pTake,kit:pKit,gelread:pGelRead})[s.t](body,s,next,close)};
+  ({match:pMatch,code:pCode,order:pOrder,trap:pTrap,choose:pChoose,sanger:pSanger,take:pTake,kit:pKit,gelread:pGelRead,assemble:pAssemble,switch:pSwitch})[s.t](body,s,next,close)};
  const finish=()=>{ov.remove();if(review){schedule(q);save();LAB.setObj(q.obj,{done:true});hud();sfx.win();const r=w.rev[q.id];return storyW('Reopened from memory',`${starStr(starsOf(mist))} · ${mist?mist+' mistake'+(mist>1?'s':''):'no mistakes'}\n\nIt will seal itself again on ${r.due}.`,'Back to the building')}completeQ(q,mist,false,L.after)};
  intro()}
 function completeQ(q,mist,quiet,after){const w=wst(),sc=starsOf(mist);w.done[q.id]=sc;if(isReview(q))schedule(q);const fx=q.fx;let msg=[];
@@ -1356,17 +1446,27 @@ function completeQ(q,mist,quiet,after){const w=wst(),sc=starsOf(mist);w.done[q.i
  storyW(quiet?q.title:'Done: '+q.title,(quiet?'':`${starStr(sc)} · ${mist===0?'no mistakes':mist+' mistake'+(mist>1?'s':'')}\n\n`)+msg.filter(Boolean).join('\n\n')+nightMsg,'Back to the building')}
 
 // ---------- hints (cost 1 token) ----------
-const HCOST={choose:3,trap:4,order:4,match:5,code:5,gelread:5,sanger:6};const hintCost=s=>s&&HCOST[s.t]||0;
+const HCOST={choose:3,trap:4,order:4,assemble:4,match:5,code:5,gelread:5,switch:5,sanger:6};const hintCost=s=>s&&HCOST[s.t]||0;
 function useHint(body,s){const t=s.t;
  if(t==='choose'){const w=[...body.querySelectorAll('.opt:not([disabled])')].filter(b=>+b.dataset.i!==s.c);if(!w.length)return false;const b=w[0];b.disabled=true;b.classList.add('ko');b.insertAdjacentHTML('beforeend',' · ruled out');return true}
  if(t==='match'){const sel=[...body.querySelectorAll('select:not([disabled])')];if(!sel.length)return false;const x=sel[0];x.value=s.rows[+x.dataset.i][1];x.disabled=true;x.closest('.mrow').className='mrow ok';return true}
  if(t==='code'){const d=body.querySelector('.dial:not(.ok)');if(!d)return false;const inp=d.querySelector('input');inp.value=s.dials[+inp.dataset.i].a;d.querySelector('button').click();return true}
- if(t==='order'){const left=[...body.querySelectorAll('.chipb')];if(!left.length)return false;const done=body.querySelectorAll('.seqd li').length;const b=left.find(x=>+x.dataset.i===done);if(!b)return false;b.classList.add('hintc');return true}
+ if(t==='switch'){const p=[...body.querySelectorAll('.swp:not(.hinted)')][0];if(!p)return false;const P=SWP[+p.dataset.p];P.sol.forEach((v,i)=>{const b=p.querySelectorAll('.sw')[i];b.setAttribute('aria-pressed',v);b.textContent=P.sw[i]+(v?': present':': absent')});p.classList.add('hinted','hintc');return true}
+ if(t==='order'||t==='assemble'){const left=[...body.querySelectorAll('.chipb')];if(!left.length)return false;const done=body.querySelectorAll('.seqd li').length;const b=left.find(x=>+x.dataset.i===done);if(!b)return false;b.classList.add('hintc');return true}
  if(t==='trap'){const lines=[...body.querySelectorAll('.tline:not([disabled])')];const f=lines.find(b=>{const tx=b.innerText;return s.items.some(([st,tru])=>!tru&&tx.includes(st))&&!b.classList.contains('hintc')});if(!f)return false;f.classList.add('hintc');return true}
  if(t==='gelread'){const h=body.querySelector('#gh');if(!h)return false;h.textContent=`Hint: it runs level with the ${s.band} bp ladder band.`;return true}
  if(t==='sanger'){const h=body.querySelector('#sh');if(!h)return false;h.textContent='Hint: list the fragments from 1 nt to 8 nt and read their ddNTP letters in that order.';return true}
  return false}
 // ---------- new puzzle types ----------
+function pAssemble(body,q,next){let m=0,at=0;const pool=shuf(q.reads.map((t,i)=>[t,i]));let off=0;const offs=[0];for(let i=1;i<q.reads.length;i++){const a=q.reads[i-1],b=q.reads[i];let o=0;for(let k=Math.min(a.length,b.length)-1;k>0;k--)if(a.endsWith(b.slice(0,k))){o=k;break}off+=a.length-o;offs.push(off)}
+ body.innerHTML=`<p class="qp">${esc(q.p)}</p><pre class="contig" aria-label="Assembly"></pre><div class="pool">${pool.map(([t,i])=>`<button class="b chipb mono" data-i="${i}">${t}</button>`).join('')}</div>`;const pre=body.querySelector('.contig');
+ body.querySelectorAll('.chipb').forEach(b=>b.onclick=()=>{if(+b.dataset.i===at){pre.textContent+=' '.repeat(offs[at])+q.reads[at]+'\n';at++;b.remove();sfx.ok();if(at===q.reads.length){let c=q.reads[0];for(let i=1;i<q.reads.length;i++)c=c.slice(0,offs[i])+q.reads[i];pre.textContent+='\ncontig: '+c+'  ('+c.length+' bp)';explain(body,q,m===0);next(m)}}else{m++;sfx.ko();b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk','ko')}})}
+const SWP=[{name:'lac operon',sw:['Lactose','Glucose'],f:v=>!v[0]?'OFF':v[1]?'WEAK':'FULL',target:'FULL',sol:[true,false]},{name:'trp operon',sw:['Tryptophan'],f:v=>v[0]?'OFF':'ON',target:'OFF',sol:[true]},{name:'ara operon',sw:['Arabinose','Glucose'],f:v=>!v[0]?'OFF':v[1]?'WEAK':'ON',target:'WEAK',sol:[true,true]}];
+function pSwitch(body,q,next){let m=0;
+ body.innerHTML=`<p class="qp">Set each circuit's inputs so that its output matches the target, then press Run. Outputs stay hidden until you run.</p><div class="swb">${SWP.map((P,pi)=>`<div class="swp" data-p="${pi}"><p class="px">${P.name}</p><p class="mute sm">Target: <b>${P.target}</b></p><div class="row">${P.sw.map((n,i)=>`<button class="b sw" aria-pressed="false">${n}: absent</button>`).join('')}</div><p class="out" aria-live="polite">output: ?</p></div>`).join('')}</div><button class="p" id="run">Run</button>`;
+ body.querySelectorAll('.swp').forEach(p=>p.querySelectorAll('.sw').forEach((b,i)=>b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);b.textContent=SWP[+p.dataset.p].sw[i]+(v?': present':': absent');sfx.click()}));
+ body.querySelector('#run').onclick=()=>{let ok=0;body.querySelectorAll('.swp').forEach(p=>{const P=SWP[+p.dataset.p],v=[...p.querySelectorAll('.sw')].map(b=>b.getAttribute('aria-pressed')==='true'),o=P.f(v),good=o===P.target;p.querySelector('.out').textContent='output: '+o;p.classList.toggle('good',good);p.classList.toggle('bad',!good);if(good)ok++});
+  if(ok===SWP.length){sfx.ok();body.querySelector('#run').remove();body.querySelectorAll('.sw').forEach(b=>b.disabled=true);explain(body,{e:'lac: fully ON only with lactose present AND glucose absent (repressor lifted, CAP–cAMP bound). trp: high tryptophan → the repressor binds the operator → OFF. ara: with arabinose AraC activates P_BAD, but with glucose (low cAMP, no CAP) expression stays low.',r:q.r},m===0);next(m)}else{m++;sfx.ko()}}}
 const BAGMAX=4;
 function pTake(body,q,next){const w=wst(),bag=w.bag.slice();
  const draw=()=>{const stock=W.freezerStock.filter(i=>!bag.includes(i));body.innerHTML=`<p class="qp">${esc(q.p)}</p><p class="mute sm">Your bag holds ${BAGMAX} items at most. Put one back to take another.</p><p class="lbl">In your bag (${bag.length}/${BAGMAX})</p><div class="pool">${bag.length?bag.map(i=>`<button class="b chipb on" data-out="${i}" ${W.freezerStock.includes(i)?'':'disabled'}><i class="dot" style="background:${W.items[i].color}"></i> ${esc(W.items[i].name)}${W.freezerStock.includes(i)?' · put back':''}</button>`).join(''):'<span class="mute">empty</span>'}</div><p class="lbl">In the freezer</p><div class="pool">${stock.map(i=>`<button class="b chipb" data-in="${i}" ${bag.length>=BAGMAX?'disabled':''}><i class="dot" style="background:${W.items[i].color}"></i> ${esc(W.items[i].name)}</button>`).join('')}</div><button class="p" id="tk">Close the freezer</button>`;
@@ -1391,7 +1491,7 @@ if(/debug/.test(location.search))window.__cq={W,LK,use:(id,k)=>useObj(id,k),lab:
 function srcLine(q){return `<p class="src">Source: ${esc(q.r)}</p>`}
 function explain(body,q,ok){const d=document.createElement('div');d.className='expl '+(ok?'ok':'ko');d.innerHTML=`<p>${md(q.e||'')}</p>${srcLine(q)}`;body.appendChild(d)}
 
-function pMatch(body,q,next){const opts=shuf([...q.rows.map(r=>r[1]),...(q.extra||[])]);let m=0;
+function pMatch(body,q,next){const opts=shuf([...new Set([...q.rows.map(r=>r[1]),...(q.extra||[])])]);let m=0;
  body.innerHTML=`<p class="qp">${esc(q.p)}</p><div class="mrows">${q.rows.map((r,i)=>`<label class="mrow"><span>${esc(r[0])}</span><select data-i="${i}"><option value="">Choose…</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`).join('')}</div><button class="p" id="chk">Check</button>`;
  const chk=body.querySelector('#chk');chk.onclick=()=>{const sels=[...body.querySelectorAll('select')];if(sels.some(x=>!x.value)){chk.textContent='Fill every line first';setTimeout(()=>chk.textContent='Check',1200);return}
   let bad=0;sels.forEach(x=>{const ok=x.value===q.rows[+x.dataset.i][1];x.closest('.mrow').className='mrow '+(ok?'ok':'ko');if(ok)x.disabled=true;else bad++});
