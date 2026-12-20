@@ -310,7 +310,7 @@ function escape(){stopTick();initFloor1();const w=wst();SC.walk(null);$('#scene'
  const fromMenu=f=>()=>{ci.hidden=true;f()};$('#cnb').onclick=fromMenu(()=>notebookW());$('#cjo').onclick=fromMenu(()=>secretsPanel());$('#cbag').onclick=fromMenu(()=>bagPanel());$('#chub').onclick=()=>{savePos();location.hash='hub'};
  $('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js?v=21'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=22'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
