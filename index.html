@@ -226,6 +226,11 @@ body.fp .top{position:relative;z-index:3}
 .held .mute,.held .src{color:#5e5648!important}
 body.reading .fpH,body.reading .bag,body.reading .tgt,body.reading .xh{visibility:hidden}
 </style>
+<style>
+.tokc{background:#2a2350;color:#d8c8ff;border:1px solid #6a5ab0;border-radius:12px;padding:4px 9px;font-weight:800;font-size:13px;white-space:nowrap}
+.tasks li.rev{color:#ffd98a}.term .say{color:#ffd98a;font-style:italic}
+.pzin .hintc,.tline.hintc{border-color:#7a5ad8!important;box-shadow:0 0 0 3px rgba(122,90,216,.35)}
+</style>
 <main id="view"><div class="panel hero"><p class="px" style="font-size:22px">Powering up the lab…</p><p class="mute" id="ld">Loading 137 notes and ~600 questions.</p></div></main>
 </div>
 
@@ -1144,6 +1149,10 @@ const W={
   {id:'n_rnai',spot:'f_shelf',l:9,card:9,title:'RNA interference',r:'L9 s.37-43',body:'Short RNAs (20–30 nt) guide **Argonaute** proteins to complementary RNAs → translation blocked, mRNA cleaved, or repressive chromatin.\n**miRNA**: >1000 genome-encoded, made by **Pol II**, cut by **Dicer**, loaded in **RISC**; **imperfect** pairing in the **3′ UTR**; one miRNA tunes **many** mRNAs.\n**siRNA**: from long **dsRNA** cut by **Dicer**; **perfect** pairing → cleavage; antiviral, knock-down tool.\n**piRNA** (~24–31 nt): from piRNA clusters, **no Dicer**, bound to **Piwi**, protect the **germ line** from transposons.'}
  ],
  secrets:[
+  {id:'sec_quar',spot:'s_quar',title:'Notice by the entrance',text:'BUILDING SYSTEM — PROTOCOL Q3 ACTIVE. Biological containment breach suspected. All exits sealed until the analysis is complete. Personnel on site: 0.'},
+  {id:'sec_mail',spot:'s_mail',title:'Printed email, behind the boxes',text:'From: Director. To: M. — Re: RHIZA field test. Request denied. The RHIZA lines do not leave the greenhouse. Not one seed. We discuss this on Monday.'},
+  {id:'sec_badge',spot:'s_badge',title:'Badge log, under the hood',text:'22:58  M. — entry COLD ROOM\n23:04  PROTOCOL Q3 — all doors locked\n23:05  M. — entry ███████\nNo exit recorded.'},
+  {id:'sec_torn',spot:'s_torn',title:'Torn page, cold room',text:'It isn\'t spreading through pollen. It jumps. Copy, paste, copy again, like the element we built it from. Every sample from the forest edge carries our sequence now. — M.'},
   {id:'sec_bio',title:'Bioreactor log',text:'14 Oct. Culture B7 contaminated again. Not bacteria this time: plant cells. Thin roots in the tubing. Nobody put them there. — M.'},
   {id:'sec_stairs',spot:'s_under',title:'Note under the stairs',text:'Someone left the stairwell window open all summer. The ivy came in through it. Maintenance says it is “just ivy”. It grew forty centimetres in a week, and it grows toward the freezers.'},
   {id:'sec_cold',spot:'f_corner',title:'Torn label, cold room floor',text:'The freezers are full of tubes I don\'t remember labelling. Tube 23: “FOREST — DO NOT SEQUENCE”. It is my handwriting.'},
@@ -1206,8 +1215,33 @@ LK.clone={name:'Cloning bench',story:'An open plasmid lies on the bench next to 
 // ---------- state ----------
 const wst=()=>{S.w=S.w||{notes:{},done:{},bag:[],power:{},doors:{},secrets:{},codes:{},nights:0,night:null};return S.w};
 const qOf=id=>W.quests.find(q=>q.id===id);
+// the building system speaks; what it says depends on what you have found
+const SYSLINES=[
+ [w=>!w.done.q_power,'Good evening, student. You fell asleep over your notes. The building is sealed for your safety. Personnel on site: 1 (you).'],
+ [w=>w.secrets.sec_badge&&!w.secrets.sec_torn,'Badge log entry 23:05 is corrupted. Please disregard it.'],
+ [w=>w.secrets.sec_quar&&!w.secrets.sec_badge,'Protocol Q3 is a routine precaution. There is nobody else here.'],
+ [w=>w.done.q_breaker&&!w.done.q_freezer,'Cold room temperature restored. A freezer door was found open. Probably the wind.'],
+ [w=>w.done.q_pcr,'Interesting. You work faster than the previous user.'],
+ [w=>true,'All systems nominal. The plants are not a concern.']];
+const sysLine=w=>(SYSLINES.find(([c])=>c(w))||[0,''])[1];
+// events: things that happen in the building as you progress (played once)
+const EVENTS=[
+ {id:'ev_slam',when:w=>w.done.q_power,run:()=>{LAB.event('slam');LAB.event('flicker')},say:'Somewhere below you, a heavy door slams. Then nothing.'},
+ {id:'ev_vinesA',when:w=>w.nights>=2,run:()=>LAB.event('grow','A'),say:'The ivy around the cloning door is thicker than you remember. Much thicker.'},
+ {id:'ev_freezer',when:w=>w.done.q_breaker,run:()=>{LAB.event('grow','F');LAB.event('creak')},say:''},
+ {id:'ev_vinesB',when:w=>w.done.q_freezer,run:()=>{LAB.event('grow','B');LAB.event('flicker')},say:'The lights stutter. In the stairwell, roots now run down the wall toward the cold room.'}];
+function runEvents(){const w=wst();w.ev=w.ev||{};let said=[];for(const e of EVENTS)if(!w.ev[e.id]&&e.when(w)){w.ev[e.id]=1;e.run();if(e.say)said.push(e.say)}save();return said}
+function replayEvents(){const w=wst();w.ev=w.ev||{};for(const e of EVENTS)if(w.ev[e.id]&&e.id.startsWith('ev_vines'))LAB.event('grow',e.id==='ev_vinesA'?'A':'B',true);if(w.ev.ev_freezer)LAB.event('grow','F',true)}
+// spaced reviews on the real calendar: a solved lock closes again after 1, 3, 7, 14, 30 days
+const RGAPS=[1,3,7,14,30];
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return ymd(x)};
+const isReview=q=>!!LK[q.lock]&&q.obj!=='pad_clone';
+function dueReviews(){const w=wst();w.rev=w.rev||{};const t=today();return W.quests.filter(q=>w.done[q.id]&&isReview(q)&&w.rev[q.id]&&w.rev[q.id].due<=t)}
+function schedule(q){const w=wst();w.rev=w.rev||{};const r=w.rev[q.id]||{n:-1};r.n=Math.min(r.n+1,RGAPS.length-1);r.due=addDays(today(),RGAPS[r.n]);w.rev[q.id]=r}
+// hint tokens: earned from hidden documents and terminal challenges
+const tok=()=>wst().tok||0;
 const avail=()=>{const w=wst();return W.quests.filter(q=>!w.done[q.id]&&q.pre.every(p=>w.done[p]))};
-function nightTasks(){const w=wst(),d=today();if(!w.night||w.night.d!==d){w.night={d,list:[],extra:0};w.nights=(w.nights||0)+1}
+function nightTasks(){const w=wst(),d=today();if(!w.night){w.night={d,list:[],extra:0};w.nights=(w.nights||0)+1}
  const cap=3+w.night.extra;for(const q of avail()){if(w.night.list.length>=cap)break;if(!w.night.list.includes(q.id))w.night.list.push(q.id)}save();return w.night.list}
 const nightDoneNow=()=>{const w=wst(),l=nightTasks();return l.length>0&&l.every(id=>w.done[id])};
 let LAB=null,LABP=null,TGT=null;
@@ -1220,7 +1254,7 @@ function escape(){stopTick();const w=wst();SC.walk(null);$('#scene').style.displ
  hud();bagUI();
  const ci=$('#ci');ci.onclick=()=>{ci.hidden=true;LAB&&LAB.resume()};$('#sensl').onclick=ev=>ev.stopPropagation();$('#sens').oninput=ev=>{S.sens=+ev.target.value;save()};$('#bl').onclick=ev=>ev.stopPropagation();$('#bloom').onchange=ev=>{S.bloom=ev.target.checked;save()};
  if(LAB){LAB.dispose();LAB=null}
- (LABP||(LABP=import('./lib/building.js?v=8'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
+ (LABP||(LABP=import('./lib/building.js?v=9'))).then(mod=>{const h=location.hash.replace('#','');if(h&&h!=='home')return;if(LAB){LAB.dispose();LAB=null}
   const objs=[...W.notes.map(n=>({id:n.id,kind:'note',spot:n.spot,read:!!w.notes[n.id]})),
    ...W.secrets.filter(s=>s.spot).map(s=>({id:s.id,kind:'secret',spot:s.spot,hidden:!!w.secrets[s.id]})),
    ...W.quests.filter(q=>q.obj.startsWith('k_')).map(q=>({id:q.obj,kind:'lock',spot:q.obj,done:!!w.done[q.id]})),
@@ -1235,7 +1269,8 @@ function escape(){stopTick();const w=wst();SC.walk(null);$('#scene').style.displ
    onExit:()=>{}});
   stations();
   document.querySelectorAll('.dpad button').forEach(b=>{const k=b.dataset.k,on=v=>ev=>{ev.preventDefault();LAB.setKey(k,v)};b.addEventListener('pointerdown',on(1));b.addEventListener('pointerup',on(0));b.addEventListener('pointerleave',on(0));b.addEventListener('pointercancel',on(0))});
-  if(!w.intro){w.intro=1;save();storyW('Locked in','23:04. The doors locked with the lights still off. The building system still runs on the old terminal by the west windows: it knows what needs doing tonight.\n\nNotes are scattered through the rooms. Read them when you find them: **at a lock, your notebook stays shut**.','Look around',()=>{ci.hidden=true;LAB.resume()})}
+  replayEvents();for(const q of dueReviews())LAB.setObj(q.obj,{done:false});
+  if(!w.intro2){w.intro2=1;save();storyW('Locked in','You fell asleep in the main lab, your BIO-205 notes open on the bench. When you wake up it is 23:04, the lights are out and every door is locked. Outside the windows the forest is very close. Closer than it used to be.\n\nOn the desk by the west windows, an old terminal glows green. The building system is awake. It says you are alone.\n\nNotes are scattered through the rooms: read them when you find them, because **at a lock your notebook stays shut**. Hidden documents tell what happened here, and each one gives you a **hint token ◆**.','Look around',()=>{ci.hidden=true;LAB.resume()})}
  }).catch(err=>{V().insertAdjacentHTML('beforeend',`<div class="panel" style="margin-top:80px"><p>The 3D lab could not start on this device (${esc(String(err.message||err))}).</p></div>`)});
  pills()}
 function savePos(){if(LAB){const p=LAB.pos();if(p.y>-5){wst().pos={x:+p.x.toFixed(2),z:+p.z.toFixed(2),y:+p.y.toFixed(2),yaw:+p.yaw.toFixed(2)};save()}}}
@@ -1245,9 +1280,9 @@ function label(t){const w=wst();if(t.kind==='note'){const n=W.notes.find(x=>x.id
  if(t.kind==='lock'){const q=W.quests.find(q=>q.obj===t.id);return LK[q.lock].name+(w.done[q.id]?' (done)':'')}
  if(t.kind==='pad')return {pad_clone:'Cloning room door',pad_cold:'Cold room door',pad_exit:'Emergency exit'}[t.id];
  if(t.kind==='station'){const q=W.quests.find(q=>q.obj===t.id);return q?LK[q.lock].name+(w.done[q.id]?' (done)':''):'NanoDrop'}return ''}
-function hud(){const w=wst(),l=nightTasks(),done=l.filter(id=>w.done[id]).length,nNotes=Object.keys(w.notes).length,nSec=Object.keys(w.secrets).length;
- $('#hud').innerHTML=`<div class="hrow"><div class="grow"><p class="px nt">Night ${w.nights}</p><p class="mute sm">${done}/${l.length} tonight's tasks${nightDoneNow()?' · night complete':''}</p></div><button class="b sm2" id="hb">Notes ${nNotes}</button><button class="b sm2" id="hs">Secrets ${nSec}/${W.secrets.length}</button><button class="b sm2" data-go="hub">More</button></div>
-  <ul class="tasks">${l.map(id=>{const q=qOf(id);return `<li class="${w.done[id]?'ok':''}">${w.done[id]?'✓':'○'} ${esc(q.title)} <span class="mute">· ${esc(q.where)}</span></li>`}).join('')}</ul>`;
+function hud(){const w=wst(),l=nightTasks(),done=l.filter(id=>w.done[id]).length,nNotes=Object.keys(w.notes).length,nSec=Object.keys(w.secrets).length,dr=dueReviews();
+ $('#hud').innerHTML=`<div class="hrow"><div class="grow"><p class="px nt">Night ${w.nights}</p><p class="mute sm">${done}/${l.length} tasks${nightDoneNow()?' · night complete: see the terminal':''}</p></div><button class="b sm2" id="hb">Notes ${nNotes}</button><button class="b sm2" id="hs">Journal ${nSec}/${W.secrets.length}</button><span class="tokc" title="Hint tokens">◆ ${tok()}</span><button class="b sm2" data-go="hub">More</button></div>
+  <ul class="tasks">${l.map(id=>{const q=qOf(id);return `<li class="${w.done[id]?'ok':''}">${w.done[id]?'✓':'○'} ${esc(q.title)} <span class="mute">· ${esc(q.where)}</span></li>`}).join('')}${dr.map(q=>`<li class="rev">↻ Review from memory: ${esc(LK[q.lock].name)} <span class="mute">· ${esc(q.where)}</span></li>`).join('')}</ul>`;
  $('#hb').onclick=()=>notebookW();$('#hs').onclick=()=>secretsPanel();V().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{savePos();sfx.click();location.hash=b.dataset.go})}
 function bagUI(){const w=wst(),el=$('#bag');if(!el)return;el.innerHTML=w.bag.map(i=>`<span class="bi" title="${esc(W.items[i].d)}"><i style="background:${W.items[i].color}"></i>${esc(W.items[i].name)}</span>`).join('')}
 function stations(){const w=wst();if(!LAB)return;for(const q of W.quests)if(q.obj.startsWith('st_')){const ok=q.pre.every(p=>w.done[p])&&!w.done[q.id];LAB.setObj(q.obj,{active:ok})}}
@@ -1258,12 +1293,12 @@ function storyW(t,body,btn,after){const {ov,close}=overlay(`<p class="px nt">${e
 function notebookW(){if(document.querySelector('.pz'))return;const w=wst(),got=W.notes.filter(n=>w.notes[n.id]);
  const {ov,close}=overlay(`<div class="hrow"><p class="px nt grow">Notebook</p><button class="b sm2" id="nx" aria-label="Close">✕</button></div>${got.length?got.map(noteFull).join(''):'<p>Empty for now. Look for the glowing sheets.</p>'}<p class="mute sm">${W.notes.length-got.length} notes still hidden in the open rooms.</p>`);
  ov.querySelector('#nx').onclick=close;ov.querySelector('#nx').focus();ov.addEventListener('keydown',ev=>{if(ev.key==='n'||ev.key==='N'||ev.key==='Tab'){ev.preventDefault();close()}})}
-function secretsPanel(){if(document.querySelector('.pz'))return;const w=wst();const {ov,close}=overlay(`<div class="hrow"><p class="px nt grow">What happened here</p><button class="b sm2" id="nx" aria-label="Close">✕</button></div>${W.secrets.map(s=>w.secrets[s.id]?`<div class="secret"><p class="px">${esc(s.title)}</p><p>${esc(s.text)}</p></div>`:`<div class="secret locked"><p>??? · not found yet</p></div>`).join('')}`);ov.querySelector('#nx').onclick=close;ov.querySelector('#nx').focus()}
+function secretsPanel(){if(document.querySelector('.pz'))return;const w=wst();const {ov,close}=overlay(`<div class="hrow"><p class="px nt grow">Journal · what happened here</p><button class="b sm2" id="nx" aria-label="Close">✕</button></div>${W.secrets.map(s=>w.secrets[s.id]?`<div class="secret"><p class="px">${esc(s.title)}</p><p>${esc(s.text).replace(/\n/g,'<br>')}</p></div>`:`<div class="secret locked"><p>??? · not found yet</p></div>`).join('')}`);ov.querySelector('#nx').onclick=close;ov.querySelector('#nx').focus()}
 function bagPanel(){if(document.querySelector('.pz'))return;const w=wst();const {ov,close}=overlay(`<div class="hrow"><p class="px nt grow">Bag</p><button class="b sm2" id="nx" aria-label="Close">✕</button></div>${w.bag.length?w.bag.map(i=>`<p><b>${esc(W.items[i].name)}</b> · ${esc(W.items[i].d)}</p>`).join(''):'<p>Empty.</p>'}`);ov.querySelector('#nx').onclick=close;ov.querySelector('#nx').focus()}
 
 function useObj(id,kind){const w=wst();
  if(kind==='note')return readW(id);
- if(kind==='secret'){const s=W.secrets.find(x=>x.id===id);w.secrets[id]=1;save();LAB.setObj(id,{hidden:true});hud();return storyW('Found: '+s.title,s.text,'Keep it')}
+ if(kind==='secret'){const s=W.secrets.find(x=>x.id===id);if(!w.secrets[id]){w.secrets[id]=1;w.tok=tok()+1}save();LAB.setObj(id,{hidden:true});hud();LAB.event('creak');return storyW('Found: '+s.title,s.text.replace(/\n/g,'  \n')+'\n\n*+1 hint token ◆ (it is in your journal now)*','Keep it')}
  if(kind==='terminal')return terminal();
  if(id==='pad_exit')return storyW('Emergency exit','The keypad shows: “SEALED. Opens when all work in the building is done.”','Back');
  if(id==='pad_cold')return w.doors.d_cold?storyW('Cold room door','Open.','OK'):storyW('Cold room door','No power. The display reads: “COLD ROOM — breaker OFF”.','Back');
@@ -1272,32 +1307,43 @@ function useObj(id,kind){const w=wst();
  const q=W.quests.find(q=>q.obj===id);if(!q)return;
  if(!q.pre.every(p=>w.done[p])){return storyW(LK[q.lock].name,{st_pcr:'The thermocycler is ready, but you have nothing to put in it yet.',st_gel:'Nothing to load yet.',st_clone:'The plasmid is here, but there is no fragment to insert yet.',st_freezer:'The freezers are dark.'}[id]||'Not yet: the building has not asked for this.','Back')}
  if(id==='st_freezer'&&w.done.q_freezer&&!w.done.q_pcr){const {ov,close}=overlay('<p class="px nt">Freezer −80 °C</p><div id="pzb"></div>');pTake(ov.querySelector('#pzb'),{p:'Take or swap the tubes the PCR needs.',max:4},()=>{const b=document.createElement('button');b.className='g';b.textContent='Close';b.onclick=close;ov.querySelector('#pzb').appendChild(b);b.focus()});return}
- if(w.done[q.id])return storyW(LK[q.lock].name,'Done. '+(q.fx.secret?'':'')+'This one is part of your past nights: it may come back later as a review, without notes.','Back');
+ if(w.done[q.id]){if(isReview(q)&&dueReviews().includes(q))return runLock(q,true);const r=(w.rev||{})[q.id];return storyW(LK[q.lock].name,'Solved. It will lock itself again '+(r?'on '+r.due:'soon')+': you will have to reopen it from memory.','Back')}
  runLock(q)}
 const HANDS=`<svg class="hand l" viewBox="0 0 120 150" aria-hidden="true"><path d="M10 150 L18 70 Q22 50 40 48 L92 40 Q104 39 104 50 Q104 58 94 60 L70 64 L100 62 Q112 62 112 73 Q112 82 100 83 L72 86 L98 86 Q108 87 107 97 Q106 106 96 106 L70 107 L88 109 Q97 111 95 119 Q93 127 84 126 L52 124 Q46 140 44 150 Z" fill="#e7b48f" stroke="#9a6a4a" stroke-width="2"/><path d="M0 150 L6 96 Q30 88 52 100 L48 150 Z" fill="#f4f2ec" stroke="#c9c3b5" stroke-width="2"/></svg><svg class="hand r" viewBox="0 0 120 150" aria-hidden="true"><g transform="translate(120 0) scale(-1 1)"><path d="M10 150 L18 70 Q22 50 40 48 L92 40 Q104 39 104 50 Q104 58 94 60 L70 64 L100 62 Q112 62 112 73 Q112 82 100 83 L72 86 L98 86 Q108 87 107 97 Q106 106 96 106 L70 107 L88 109 Q97 111 95 119 Q93 127 84 126 L52 124 Q46 140 44 150 Z" fill="#e7b48f" stroke="#9a6a4a" stroke-width="2"/><path d="M0 150 L6 96 Q30 88 52 100 L48 150 Z" fill="#f4f2ec" stroke="#c9c3b5" stroke-width="2"/></g></svg>`;
 function readW(id){const w=wst(),x=W.notes.find(q=>q.id===id),first=!w.notes[id];w.notes[id]=1;if(first)learnNote(x.l,x.card);save();LAB.setObj(id,{read:true});hud();LAB.pause(1);document.body.classList.add('reading');
  const ov=document.createElement('div');ov.className='held';ov.innerHTML=`<div class="sheet">${first?'<p class="mute sm">Note found</p>':''}${noteFull(x)}<p class="mute sm">Read it now: at the locks, your notebook stays shut.</p><button class="g" id="nok">Put it in the notebook</button></div>`;document.body.appendChild(ov);
  const close=()=>{document.body.classList.remove('reading');ov.classList.add('out');setTimeout(()=>ov.remove(),260);LAB.pause(0);LAB.resume()};const k=ov.querySelector('#nok');k.focus();k.onclick=close;ov.addEventListener('keydown',ev=>{if(ev.key==='Escape'||ev.key==='e'||ev.key==='E'){ev.preventDefault();close()}})}
-function terminal(){const w=wst(),l=nightTasks(),nd=nightDoneNow();
- const {ov,close}=overlay(`<div class="term"><p>BUILDING SYSTEM v2.3 · NIGHT ${w.nights}</p><p>&gt; tonight's tasks</p>${l.map(id=>{const q=qOf(id);return `<p class="${w.done[id]?'tdone':''}">[${w.done[id]?'x':' '}] ${esc(q.title.toUpperCase())}<br><span>${esc(q.term)}</span><br><span class="tw">→ ${esc(q.where)}</span></p>`}).join('')}${nd?`<p>&gt; all tasks done for tonight. Come back tomorrow night.</p>`:''}${!l.length?'<p>&gt; no task available. More of the building opens soon.</p>':''}</div><div class="row">${nd&&avail().length?'<button class="b" id="more">One more task tonight</button>':''}<button class="g" id="tk">Close</button></div>`);
- ov.querySelector('#tk').onclick=close;ov.querySelector('#tk').focus();const m=ov.querySelector('#more');if(m)m.onclick=()=>{w.night.extra++;nightTasks();save();hud();ov.remove();terminal()}}
+function terminal(){const w=wst(),l=nightTasks(),nd=nightDoneNow(),dr=dueReviews();w.chal=w.chal&&w.chal.d===today()?w.chal:{d:today(),n:0};
+ const {ov,close}=overlay(`<div class="term"><p>BUILDING SYSTEM v2.3 · NIGHT ${w.nights}</p><p class="say">SYS&gt; ${esc(sysLine(w))}</p><p>&gt; tasks</p>${l.map(id=>{const q=qOf(id);return `<p class="${w.done[id]?'tdone':''}">[${w.done[id]?'x':' '}] ${esc(q.title.toUpperCase())}<br><span>${esc(q.term)}</span><br><span class="tw">→ ${esc(q.where)}</span></p>`}).join('')}${dr.length?`<p>&gt; locks that sealed themselves again (open them from memory):</p>${dr.map(q=>`<p>[↻] ${esc(LK[q.lock].name.toUpperCase())}<br><span class="tw">→ ${esc(q.where)}</span></p>`).join('')}`:''}${nd?`<p>&gt; night ${w.nights} complete.</p>`:''}${!l.length&&!avail().length?'<p>&gt; no task available. More of the building opens soon.</p>':''}
+  <p>&gt; system check: ${3-w.chal.n} question${3-w.chal.n===1?'':'s'} left today · each right answer = 1 hint token ◆ (you have ${tok()})</p></div>
+  <div class="row">${nd&&avail().length?'<button class="p" id="nextn">Start the next night</button>':''}${w.chal.n<3?'<button class="b" id="chal">System check</button>':''}<button class="g" id="tk">Close</button></div>`);
+ ov.querySelector('#tk').onclick=close;ov.querySelector('#tk').focus();
+ const nn=ov.querySelector('#nextn');if(nn)nn.onclick=()=>{w.night={d:today(),list:[],extra:0};w.nights++;nightTasks();save();hud();ov.remove();const said=runEvents();terminal();if(said.length)setTimeout(()=>{},0)};
+ const ch=ov.querySelector('#chal');if(ch)ch.onclick=()=>{ov.remove();challenge()}}
+function challenge(){const w=wst(),read=W.notes.filter(n=>w.notes[n.id]);if(!read.length)return storyW('System check','The system has nothing to ask yet. Read some notes first.','Back',()=>terminal());
+ const pool=[];for(const n of read){const Lc=L(n.l);if(!Lc)continue;for(const q of Lc.mcq||[])if(q.n===n.card)pool.push({...q,k:'mcq'});for(const q of Lc.tf||[])if(q.n===n.card)pool.push({...q,k:'tf'})}
+ if(!pool.length)return storyW('System check','No question on these notes yet.','Back',()=>terminal());
+ const q=pool[Math.floor(Math.random()*pool.length)];const {ov,close}=overlay(`<div class="term"><p>SYSTEM CHECK ${w.chal.n+1}/3</p></div><div id="pzb"></div>`,()=>terminal());const body=ov.querySelector('#pzb');
+ const done=ok=>{w.chal.n++;if(ok)w.tok=tok()+1;save();hud();const d=document.createElement('div');d.className='expl '+(ok?'ok':'ko');d.innerHTML=`<p><b>${ok?'Correct. +1 hint token ◆':'Wrong.'}</b> ${md(q.e||'')}</p>${q.r?`<p class="src">Source: ${esc(q.r)}</p>`:''}`;body.appendChild(d);const b=document.createElement('button');b.className='g';b.textContent='Back to the terminal';b.onclick=close;body.appendChild(b);b.focus()};
+ if(q.k==='mcq'){const o=shuf(q.o.map((t,i)=>[t,i]));body.innerHTML=`<p class="qp">${esc(q.q)}</p><div class="opts">${o.map(([t,i])=>`<button class="b opt" data-i="${i}">${esc(t)}</button>`).join('')}</div>`;body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{body.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q.c)x.classList.add('ok')});const ok=+b.dataset.i===q.c;if(!ok)b.classList.add('ko');(ok?sfx.ok:sfx.ko)();done(ok)})}
+ else{body.innerHTML=`<p class="qp">True or false?</p><p>${esc(q.s)}</p><div class="row"><button class="b opt" data-v="1">True</button><button class="b opt" data-v="0">False</button></div>`;body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{body.querySelectorAll('.opt').forEach(x=>x.disabled=true);const ok=(b.dataset.v==='1')===!!q.a;b.classList.add(ok?'ok':'ko');(ok?sfx.ok:sfx.ko)();done(ok)})}}
 function padClone(){const w=wst();if(w.doors.d_clone)return storyW('Cloning room door','Open.','OK');
  if(!w.codes.clone)return storyW('Cloning room door','A keypad asks for a code. You don\'t know it yet.','Back');
  const {ov,close}=overlay(`<p class="px nt">Cloning room door</p><p>The microscope screen said: “last code: number of bp wrapped around one nucleosome.” From memory:</p><div class="answer"><input id="pc" inputmode="numeric" autocomplete="off" aria-label="Door code"><button class="p" id="pgo">Enter</button></div><p class="mute sm" id="pm"></p>`);
  const inp=ov.querySelector('#pc');inp.focus();const go=()=>{if(inp.value.trim()==='147'){LAB.sfx.blip(1200,.12,'sine',.1);ov.remove();completeQ(qOf('q_door'),0,true)}else{LAB.sfx.blip(180,.2,'square',.08);ov.querySelector('#pm').textContent='Wrong code. Think of the nucleosome.'}};
  ov.querySelector('#pgo').onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}}}
 
-function runLock(q){const w=wst(),L=LK[q.lock],need=(q.needs||[]).map(i=>W.notes.find(n=>n.id===i)),miss=need.filter(n=>!w.notes[n.id]);
- const {ov,close}=overlay('');let mist=0,k=0;
- const shell=inner=>{ov.querySelector('.pzin').innerHTML=`<div class="hrow"><p class="px nt grow">${esc(L.name)}</p><span class="shut">notebook shut</span><button class="b sm2" id="px" aria-label="Close">✕</button></div>${L.steps.length>1&&k<L.steps.length?`<div class="prog">${L.steps.map((_,j)=>`<i class="${j<k?'on':j===k?'cur':''}"></i>`).join('')}</div>`:''}<div id="pzb">${inner}</div>`;ov.querySelector('#px').onclick=close;ov.scrollTop=0};
- const intro=()=>{shell(`<p class="story">${esc(L.story)}</p>${need.length?`<p class="mute sm">This draws on: ${need.map(x=>`<span class="needc ${w.notes[x.id]?'ok':''}">${esc(x.title)}${w.notes[x.id]?'':' · not found yet'}</span>`).join(' ')}</p>`:''}${miss.length?`<p class="warn">${miss.length>1?miss.length+' of these notes are':'This note is'} still somewhere in the building. Try anyway, or explore first.</p>`:''}<div class="row"><button class="g" id="go">Start</button>${miss.length?'<button class="b" id="ex">Explore first</button>':''}</div>`);
-  ov.querySelector('#go').onclick=()=>step();ov.querySelector('#go').focus();const ex=ov.querySelector('#ex');if(ex)ex.onclick=close};
- const step=()=>{if(k>=L.steps.length)return finish();const s=L.steps[k];shell('');const body=ov.querySelector('#pzb');
+function runLock(q,review){const w=wst(),L=LK[q.lock],need=review?[]:(q.needs||[]).map(i=>W.notes.find(n=>n.id===i)),miss=need.filter(n=>!w.notes[n.id]);
+ const {ov,close}=overlay('');let mist=0,k=0,cur=null;
+ const shell=inner=>{ov.querySelector('.pzin').innerHTML=`<div class="hrow"><p class="px nt grow">${esc(L.name)}${review?' · review':''}</p><span class="shut">notebook shut</span>${inner===null?'':`<button class="b sm2" id="hint" ${tok()?'':'disabled'} title="Spend a hint token">Hint ◆ ${tok()}</button>`}<button class="b sm2" id="px" aria-label="Close">✕</button></div>${L.steps.length>1&&k<L.steps.length?`<div class="prog">${L.steps.map((_,j)=>`<i class="${j<k?'on':j===k?'cur':''}"></i>`).join('')}</div>`:''}<div id="pzb">${inner||''}</div>`;ov.querySelector('#px').onclick=close;const hb=ov.querySelector('#hint');if(hb)hb.onclick=()=>{if(!tok()||!cur)return;if(useHint(ov.querySelector('#pzb'),cur)){w.tok=tok()-1;save();hud();hb.textContent='Hint ◆ '+tok();if(!tok())hb.disabled=true}};ov.scrollTop=0};
+ const intro=()=>{shell(`${review?'<p class="warn">This lock sealed itself again. Reopen it from memory.</p>':''}<p class="story">${esc(L.story)}</p>${need.length?`<p class="mute sm">This draws on: ${need.map(x=>`<span class="needc ${w.notes[x.id]?'ok':''}">${esc(x.title)}${w.notes[x.id]?'':' · not found yet'}</span>`).join(' ')}</p>`:''}${miss.length?`<p class="warn">${miss.length>1?miss.length+' of these notes are':'This note is'} still somewhere in the building. Try anyway, or explore first.</p>`:''}<div class="row"><button class="g" id="go">Start</button>${miss.length?'<button class="b" id="ex">Explore first</button>':''}</div>`);
+  ov.querySelector('#go').onclick=()=>step();ov.querySelector('#go').focus();const ex=ov.querySelector('#ex');if(ex)ex.onclick=close;const hb=ov.querySelector('#hint');if(hb)hb.remove()};
+ const step=()=>{if(k>=L.steps.length)return finish();const s=L.steps[k];cur=s;shell('');const body=ov.querySelector('#pzb');
   const next=m=>{mist+=m;k++;const b=document.createElement('button');b.className='g';b.textContent=k<L.steps.length?'Next':'Finish';b.onclick=step;body.appendChild(b);b.scrollIntoView({block:'nearest'});b.focus()};
   ({match:pMatch,code:pCode,order:pOrder,trap:pTrap,choose:pChoose,sanger:pSanger,take:pTake,kit:pKit,gelread:pGelRead})[s.t](body,s,next,close)};
- const finish=()=>{const sc=starsOf(mist);ov.remove();completeQ(q,mist,false,L.after)};
+ const finish=()=>{ov.remove();if(review){schedule(q);save();LAB.setObj(q.obj,{done:true});hud();sfx.win();const r=w.rev[q.id];return storyW('Reopened from memory',`${starStr(starsOf(mist))} · ${mist?mist+' mistake'+(mist>1?'s':''):'no mistakes'}\n\nIt will seal itself again on ${r.due}.`,'Back to the building')}completeQ(q,mist,false,L.after)};
  intro()}
-function completeQ(q,mist,quiet,after){const w=wst(),sc=starsOf(mist);w.done[q.id]=sc;const fx=q.fx;let msg=[];
+function completeQ(q,mist,quiet,after){const w=wst(),sc=starsOf(mist);w.done[q.id]=sc;if(isReview(q))schedule(q);const fx=q.fx;let msg=[];
  if(fx.take)w.bag=w.bag.filter(i=>!fx.take.includes(i));if(fx.give){for(const i of fx.give)if(!w.bag.includes(i))w.bag.push(i);msg.push('Added to your bag: '+fx.give.map(i=>W.items[i].name).join(', ')+'.')}
  if(fx.power){w.power[fx.power]=true;LAB.setPower(fx.power,true);msg.push({main:'The main lab lights come back on.',cold:'Down in the basement, the cold room powers up.',clone:'The cloning room lights come on.'}[fx.power])}
  if(fx.door){w.doors[fx.door]=true;LAB.setDoor(fx.door,true);msg.push({d_clone:'The cloning room door slides open.',d_cold:'The cold room door unlocks.'}[fx.door])}
@@ -1305,9 +1351,20 @@ function completeQ(q,mist,quiet,after){const w=wst(),sc=starsOf(mist);w.done[q.i
  if(fx.secret){w.secrets[fx.secret]=1;const s=W.secrets.find(x=>x.id===fx.secret);msg.push(`You found something: **${s.title}**. “${s.text}”`)}
  if(q.obj.startsWith('k_'))LAB.setObj(q.obj,{done:true});if(q.obj==='pad_clone')LAB.setObj('pad_clone',{done:true});if(fx.door==='d_cold')LAB.setObj('pad_cold',{done:true});
  const wasDone=nightDoneNow();save();nightTasks();hud();bagUI();stations();sfx.win();
- let nightMsg='';if(nightDoneNow()&&!w.night.closed){w.night.closed=1;if(S.last!==today()){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ymd(y)?S.streak+1:1;S.last=today()}save();pills();nightMsg=`\n\n**Night ${w.nights} complete.** Streak: ${S.streak} night${S.streak>1?'s':''}. The terminal will have new tasks tomorrow night.`}
+ let nightMsg='';if(nightDoneNow()&&!w.night.closed){w.night.closed=1;if(S.last!==today()){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ymd(y)?S.streak+1:1;S.last=today()}save();pills();nightMsg=`\n\n**Night ${w.nights} complete.** Streak: ${S.streak} day${S.streak>1?'s':''}. The terminal can start the next night whenever you want.`}
+ const said=runEvents();if(said.length)msg.push(...said.map(x=>'*'+x+'*'));
  storyW(quiet?q.title:'Done: '+q.title,(quiet?'':`${starStr(sc)} · ${mist===0?'no mistakes':mist+' mistake'+(mist>1?'s':'')}\n\n`)+msg.filter(Boolean).join('\n\n')+nightMsg,'Back to the building')}
 
+// ---------- hints (cost 1 token) ----------
+function useHint(body,s){const t=s.t;
+ if(t==='choose'){const w=[...body.querySelectorAll('.opt:not([disabled])')].filter(b=>+b.dataset.i!==s.c);if(!w.length)return false;const b=w[0];b.disabled=true;b.classList.add('ko');b.insertAdjacentHTML('beforeend',' · ruled out');return true}
+ if(t==='match'){const sel=[...body.querySelectorAll('select:not([disabled])')];if(!sel.length)return false;const x=sel[0];x.value=s.rows[+x.dataset.i][1];x.disabled=true;x.closest('.mrow').className='mrow ok';return true}
+ if(t==='code'){const d=body.querySelector('.dial:not(.ok)');if(!d)return false;const inp=d.querySelector('input');inp.value=s.dials[+inp.dataset.i].a;d.querySelector('button').click();return true}
+ if(t==='order'){const left=[...body.querySelectorAll('.chipb')];if(!left.length)return false;const done=body.querySelectorAll('.seqd li').length;const b=left.find(x=>+x.dataset.i===done);if(!b)return false;b.classList.add('hintc');return true}
+ if(t==='trap'){const lines=[...body.querySelectorAll('.tline:not([disabled])')];const f=lines.find(b=>{const tx=b.innerText;return s.items.some(([st,tru])=>!tru&&tx.includes(st))&&!b.classList.contains('hintc')});if(!f)return false;f.classList.add('hintc');return true}
+ if(t==='gelread'){const h=body.querySelector('#gh');if(!h)return false;h.textContent=`Hint: it runs level with the ${s.band} bp ladder band.`;return true}
+ if(t==='sanger'){const h=body.querySelector('#sh');if(!h)return false;h.textContent='Hint: list the fragments from 1 nt to 8 nt and read their ddNTP letters in that order.';return true}
+ return false}
 // ---------- new puzzle types ----------
 const BAGMAX=4;
 function pTake(body,q,next){const w=wst(),bag=w.bag.slice();
